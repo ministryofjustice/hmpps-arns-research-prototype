@@ -134,6 +134,17 @@ router.use((req, res, next) => {
   next()
 })
 
+// TODO: Remove Temporary workaround - serve Prototype Kit core scripts outside the blocked /plugin-assets/govuk-prototype-kit path
+router.get('/public/kit-fallback/:filename', (req, res, next) => {
+  const allowedFiles = ['kit.js', 'auto-store-data.js']
+  if (!allowedFiles.includes(req.params.filename)) {
+    return next()
+  }
+  res.sendFile(
+      path.join(__dirname, '../node_modules/govuk-prototype-kit/lib/assets/javascripts', req.params.filename)
+  )
+})
+
 router.get('/san-training/:variant/:page', (req, res, next) => {
   const variant = req.params.variant
   const view = String(req.params.page || '').replace(/\.html$/, '')
