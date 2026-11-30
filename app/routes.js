@@ -134,7 +134,7 @@ router.use((req, res, next) => {
   next()
 })
 
-// TODO: Remove Temporary workaround - serve Prototype Kit core scripts outside the blocked /plugin-assets/govuk-prototype-kit path
+// TODO ACT-879: Temporary workaround - serve Prototype Kit core scripts outside the blocked /plugin-assets/govuk-prototype-kit path
 router.get('/public/kit-fallback/:filename', (req, res, next) => {
   const allowedFiles = ['kit.js', 'auto-store-data.js']
   if (!allowedFiles.includes(req.params.filename)) {
