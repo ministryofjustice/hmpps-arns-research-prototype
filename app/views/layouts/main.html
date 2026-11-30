@@ -4,3 +4,13 @@ https://prototype-kit.service.gov.uk/docs/how-to-use-layouts
 #}
 
 {% extends "layouts/tiering-branded.njk" %}
+
+{#
+TODO: Remove Temporary workaround
+Serve Prototype Kit core scripts outside the blocked /plugin-assets/govuk-prototype-kit path
+#}
+{% block bodyEnd %}
+{{ super() }}
+<script src="/public/kit-fallback/kit.js"></script>
+<script src="/public/kit-fallback/auto-store-data.js"></script>
+{% endblock %}
