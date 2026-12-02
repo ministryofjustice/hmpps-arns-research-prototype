@@ -1,0 +1,11 @@
+{% extends "san-pa-experiment/community/layout.html" %}
+{% set pageName = "Previous versions" %}
+{% set sanHideSideNav = true %}
+{% set hideViewPreviousVersionsLink = true %}
+{% set hideViewAllAnswersLink = true %}
+{% set backLinkHref = sanPreviousReturnTo | default("accommodation.html") %}
+{% block content %}
+{% include "san-pa-experiment/community/includes/assessment-journey-page-open.html" %}
+{% include "san-pa-experiment/previous-versions.html" %}
+{% include "san-pa-experiment/community/includes/assessment-page-close.html" %}
+{% endblock %}

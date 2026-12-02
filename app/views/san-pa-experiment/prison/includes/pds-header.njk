@@ -1,0 +1,10 @@
+{%- from "san-pa-experiment/prison/includes/pds-header/macro.njk" import pdsHeader -%}
+
+{{ pdsHeader({
+  environmentName: 'PRODUCTION',
+  name: 'Amari Kim',
+  manageDetailsLink: '#',
+  servicesLink: '#',
+  services: [],
+  titleLink: sanHeaderTitleLink | default('/san#prison-experiments')
+}) }}

@@ -1,0 +1,49 @@
+{% extends "san-pa-experiment/community/layout.html" %}
+
+{% set pageName = "Personal relationships and community" %}
+{% set sanCaption = "Personal relationships and community" %}
+{% set sanSection = "relationships" %}
+{% set backLinkHref = "personal-relationships-children.html" %}
+
+{% macro detailsTextarea(id, label) %}
+<div class="govuk-form-group">
+  <label class="govuk-label" for="{{ id }}">{{ label }}</label>
+  <textarea class="govuk-textarea" id="{{ id }}" name="{{ id | replace('-', '_') }}" rows="5" maxlength="2000"></textarea>
+  <div class="govuk-hint san-character-count" data-san-character-count="{{ id }}">You have 2,000 characters remaining</div>
+</div>
+{% endmacro %}
+
+{% block content %}
+{% include "san-pa-experiment/community/includes/assessment-journey-page-open.html" %}
+<div data-san-error-summary hidden></div>
+{% include "san-pa-experiment/community/includes/content-header.html" %}
+
+<form id="san-relationships-child-details-form" novalidate data-pc-page="child-details">
+  <div class="govuk-form-group" data-san-error-group="relationships-parenting">
+    <fieldset class="govuk-fieldset" id="relationships-parenting">
+      <legend class="govuk-fieldset__legend govuk-fieldset__legend--l"><h1 class="govuk-fieldset__heading">Does Alex have any parenting responsibilities?</h1></legend>
+      <div class="govuk-radios" data-module="govuk-radios">
+        <div class="govuk-radios__item">
+          <input class="govuk-radios__input" id="parenting-yes" name="relationships_parenting" type="radio" value="yes" data-aria-controls="conditional-parenting-yes">
+          <label class="govuk-label govuk-radios__label" for="parenting-yes">Yes</label>
+        </div>
+        <div class="govuk-radios__conditional govuk-radios__conditional--hidden" id="conditional-parenting-yes">
+          {{ detailsTextarea("parenting-yes-details", "Give details") | safe }}
+        </div>
+        <div class="govuk-radios__item">
+          <input class="govuk-radios__input" id="parenting-no" name="relationships_parenting" type="radio" value="no">
+          <label class="govuk-label govuk-radios__label" for="parenting-no">No</label>
+        </div>
+        <div class="govuk-radios__item">
+          <input class="govuk-radios__input" id="parenting-unknown" name="relationships_parenting" type="radio" value="unknown">
+          <label class="govuk-label govuk-radios__label" for="parenting-unknown">Unknown</label>
+        </div>
+      </div>
+    </fieldset>
+  </div>
+
+  <button type="submit" class="govuk-button govuk-!-margin-top-6" data-module="govuk-button">Save and continue</button>
+</form>
+
+{% include "san-pa-experiment/community/includes/assessment-page-close.html" %}
+{% endblock %}

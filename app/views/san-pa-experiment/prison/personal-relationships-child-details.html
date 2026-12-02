@@ -1,0 +1,75 @@
+{% extends "san-pa-experiment/prison/layout.html" %}
+
+{% set pageName = "Personal relationships and community" %}
+{% set sanHeading = "Personal relationships and community" %}
+{% set sanHeadingHint = "This refers to any children (under 18), even if Alex does not have parental responsibility." %}
+{% set sanSection = "relationships" %}
+{% set backLinkHref = "personal-relationships-children.html" %}
+
+{% macro detailsTextarea(id, label, hint) %}
+<div class="govuk-form-group">
+  <label class="govuk-label" for="{{ id }}">{{ label }}</label>
+  {% if hint %}<div id="{{ id }}-hint" class="govuk-hint">{{ hint }}</div>{% endif %}
+  <textarea class="govuk-textarea" id="{{ id }}" name="{{ id | replace('-', '_') }}" rows="5" maxlength="2000"{% if hint %} aria-describedby="{{ id }}-hint"{% endif %}></textarea>
+  <div class="govuk-hint san-character-count" data-san-character-count="{{ id }}">You have 2,000 characters remaining</div>
+</div>
+{% endmacro %}
+
+{% block content %}
+{% include "san-pa-experiment/prison/includes/assessment-journey-page-open.html" %}
+<div data-san-error-summary hidden></div>
+{% include "san-pa-experiment/prison/includes/content-header.html" %}
+
+<form id="san-relationships-child-details-form" novalidate data-pc-page="child-details">
+  <div class="govuk-form-group">
+    <h2 class="govuk-heading-m govuk-!-margin-top-6">
+      <label class="govuk-label govuk-label--m" for="relationships-children-impact">How are the children identified affected by Alex's sentence? (optional)</label>
+    </h2>
+    <p class="govuk-hint" id="relationships-children-impact-hint">Give details</p>
+    <textarea class="govuk-textarea" id="relationships-children-impact" name="relationships_children_impact" rows="5" maxlength="2000" aria-describedby="relationships-children-impact-hint"></textarea>
+    <div class="govuk-hint san-character-count" data-san-character-count="relationships-children-impact">You have 2,000 characters remaining</div>
+  </div>
+
+  <div class="govuk-form-group" data-san-error-group="relationships-children-visiting">
+    <fieldset class="govuk-fieldset" id="relationships-children-visiting">
+      <legend class="govuk-fieldset__legend govuk-fieldset__legend--m"><h2 class="govuk-fieldset__heading">Are there any children visiting Alex in custody?</h2></legend>
+      <div class="govuk-radios" data-module="govuk-radios">
+        <div class="govuk-radios__item">
+          <input class="govuk-radios__input" id="children-visiting-yes" name="relationships_children_visiting" type="radio" value="yes" data-aria-controls="conditional-children-visiting-yes">
+          <label class="govuk-label govuk-radios__label" for="children-visiting-yes">Yes</label>
+        </div>
+        <div class="govuk-radios__conditional govuk-radios__conditional--hidden" id="conditional-children-visiting-yes">
+          {{ detailsTextarea("children-visiting-yes-details", "Give details", "Include the name, age and sex of all children, how often they visit, and their relationship to Alex.") | safe }}
+        </div>
+        <div class="govuk-radios__item">
+          <input class="govuk-radios__input" id="children-visiting-no" name="relationships_children_visiting" type="radio" value="no">
+          <label class="govuk-label govuk-radios__label" for="children-visiting-no">No</label>
+        </div>
+      </div>
+    </fieldset>
+  </div>
+
+  <div class="govuk-form-group" data-san-error-group="relationships-parenting">
+    <fieldset class="govuk-fieldset" id="relationships-parenting">
+      <legend class="govuk-fieldset__legend govuk-fieldset__legend--m"><h2 class="govuk-fieldset__heading">Did Alex have any parenting responsibilities?</h2></legend>
+      <div class="govuk-radios" data-module="govuk-radios">
+        <div class="govuk-radios__item">
+          <input class="govuk-radios__input" id="parenting-yes" name="relationships_parenting" type="radio" value="yes">
+          <label class="govuk-label govuk-radios__label" for="parenting-yes">Yes</label>
+        </div>
+        <div class="govuk-radios__item">
+          <input class="govuk-radios__input" id="parenting-no" name="relationships_parenting" type="radio" value="no" data-aria-controls="conditional-parenting-no">
+          <label class="govuk-label govuk-radios__label" for="parenting-no">No</label>
+        </div>
+        <div class="govuk-radios__conditional govuk-radios__conditional--hidden" id="conditional-parenting-no">
+          {{ detailsTextarea("parenting-no-details", "Give details (optional)", "") | safe }}
+        </div>
+      </div>
+    </fieldset>
+  </div>
+
+  <button type="submit" class="govuk-button govuk-!-margin-top-6" data-module="govuk-button">Save and continue</button>
+</form>
+
+{% include "san-pa-experiment/prison/includes/assessment-page-close.html" %}
+{% endblock %}

@@ -77,6 +77,41 @@ the question as its main heading, retaining the before-custody wording for No.
 Community training's current drug-support screen uses "Drug use" as its main
 heading, with the support and motivation questions as subheadings.
 
+## SAN PA experiment
+
+The SAN PA experiment is an isolated copy of the Community and Prison training
+journeys. Its templates and browser modules live under
+`app/views/san-pa-experiment/` and `app/assets/javascripts/san-pa-experiment/`,
+and its routes start at `/san-pa-experiment/community/` and
+`/san-pa-experiment/prison/`. It uses separate session-storage keys from both
+training and research journeys.
+
+Health and Personal relationships pages have sub-navigation between the question
+journey and practitioner analysis, with the section's Complete/Incomplete tag at
+the right-hand end of the navigation row rather than beside the section heading.
+Saving the final "Does Alex want to make changes..." question opens a separate
+Check your answers page with Change links and a "Go to practitioner analysis"
+button. Saving changes made from that review returns to Check your answers.
+Practitioner analysis answers and details are saved as drafts as they are entered,
+so switching to assessment questions and back retains them without marking the
+section complete. Drafts are separate for each section and variant and are cleared
+when starting a fresh experiment.
+Assessment question forms in these sections also retain unfinished selections and
+text when switching views or refreshing. Successful Save and continue submissions
+replace those page drafts with the journey's saved answers.
+While assessment questions remain unfinished, practitioner analysis shows a
+secondary "Continue with assessment questions" button that returns to the same
+screen as the Assessment questions navigation link. Once the questions are saved
+and complete, the green "Mark as complete" action is available.
+An Important notification banner above the practitioner analysis heading also
+appears while assessment questions are unfinished and is hidden when complete.
+
+With the prototype running, run
+`node --test scripts/test-san-pa-experiment.mjs` to check the routes and session
+isolation, navigation, copied page routes, and analysis draft persistence.
+The draft test requires Playwright and Chromium, or an installed Chrome browser
+with `PLAYWRIGHT_CHANNEL=chrome`.
+
 Both training variants ask about changes to thinking, behaviours and attitudes
 on a separate page after the main questions and before the sexual-harm questions.
 Employment status uses current-employment wording in Community training and

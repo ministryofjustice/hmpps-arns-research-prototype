@@ -1,0 +1,33 @@
+{#
+  SAN Prison research journey pages.
+  This layout and its SAN-specific includes are kept separate from the community journey.
+#}
+
+{% extends "layouts/assessment.html" %}
+
+{% set showReturnToOasysButton = true %}
+{% set hideSideNav = sanHideSideNav | default(false) %}
+{% set hideJourneyServiceHeader = true %}
+{% set contentColumnPageHeader = true %}
+{% set stickySideNav = false %}
+{% set predictorsSectionCaption = false %}
+{% set usePdsHeader = true %}
+{% set usePdsFooter = true %}
+{% set hideServiceNavigation = true %}
+{% set phaseBannerBelowHeader = true %}
+{% set pdsHeaderInclude = "san-pa-experiment/prison/includes/pds-header.njk" %}
+{% set pdsFooterInclude = "san-pa-experiment/prison/includes/footer.njk" %}
+{% set offenderHeaderInclude = "san-pa-experiment/prison/includes/offender-header.html" %}
+{% set sideNavigationInclude = "san-pa-experiment/prison/includes/side-navigation.html" %}
+
+{% block pageTitle %}{{ pageName | default("Strengths and Needs") }} - Strengths and Needs{% endblock %}
+
+{% block headerEnd %}
+  {% include "san-pa-experiment/prison/includes/phase-banner.html" %}
+{% endblock %}
+
+{% block footer %}
+  <footer class="govuk-template__footer">
+    {% include pdsFooterInclude %}
+  </footer>
+{% endblock %}

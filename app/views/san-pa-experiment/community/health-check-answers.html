@@ -1,0 +1,17 @@
+{% extends "san-pa-experiment/community/layout.html" %}
+
+{% set pageName = "Health and wellbeing" %}
+{% set sanHeading = "Health and wellbeing" %}
+{% set sanSection = "health" %}
+
+{% block content %}
+{% include "san-pa-experiment/community/includes/assessment-journey-page-open.html" %}
+{% include "san-pa-experiment/community/includes/content-header.html" %}
+
+<div data-hw-page="check-answers">
+  <div data-hw-summary></div>
+  <a href="health-summary.html#practitioner-analysis" role="button" class="govuk-button govuk-button--secondary" data-module="govuk-button">Go to practitioner analysis</a>
+</div>
+
+{% include "san-pa-experiment/community/includes/assessment-page-close.html" %}
+{% endblock %}
