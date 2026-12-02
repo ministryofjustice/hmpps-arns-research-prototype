@@ -60,6 +60,22 @@
 </div>
 {% endmacro %}
 
+{% macro sanPaExperimentCard(variant, label) %}
+<div class="assessment-research-prototypes__start-card">
+  <div class="assessment-research-prototypes__start-card-header">
+    <strong class="govuk-tag assessment-research-prototypes__title-tag assessment-research-prototypes__title-tag--prototype">SAN PA experiment</strong>
+  </div>
+  <div class="assessment-research-prototypes__start-actions">
+    <a href="/san-pa-experiment/{{ variant }}/accommodation" class="govuk-button govuk-button--start assessment-research-prototypes__start-link" data-clear-session-on-start data-prototype-version="san-pa-experiment-{{ variant }}">
+      <span>Start SAN {{ label }} experiment</span>
+      <svg class="govuk-button__start-icon" xmlns="http://www.w3.org/2000/svg" width="17.5" height="19" viewBox="0 0 33 40" aria-hidden="true" focusable="false">
+        <path fill="currentColor" d="M0 0h13l20 20-20 20H0l20-20z"></path>
+      </svg>
+    </a>
+  </div>
+</div>
+{% endmacro %}
+
 <div class="govuk-tabs assessment-home-tabs" data-module="govuk-tabs">
   <h2 class="govuk-tabs__title">Contents</h2>
   <ul class="govuk-tabs__list">
@@ -75,6 +91,8 @@
     {{ sanSectionSubnav("community") }}
 
     <div class="assessment-home-topic" id="community-research" data-topic-panel="community-research">
+      {# Uncomment this include to show the SAN Practitioner Analysis Prototype 2 panel again. #}
+      {# {% include "includes/san-pa-experiment-community-prototype-2.html" %} #}
       {# /san-research — community SAN research. JS lives in app/assets/javascripts/san-research/. #}
       <div class="assessment-research-prototypes__start-card">
         <div class="assessment-research-prototypes__start-card-header">
@@ -142,6 +160,9 @@
             </div>
           </div>
         </li>
+        <li class="assessment-research-prototypes__item">
+          {{ sanPaExperimentCard("community", "Community") }}
+        </li>
       </ul>
     </div>
   </div>
@@ -173,7 +194,11 @@
     </div>
 
     <div class="assessment-home-topic" id="prison-experiments" data-topic-panel="prison-experiments" hidden>
-      <p class="govuk-body">There are no prison SAN experiments yet.</p>
+      <ul class="govuk-list assessment-research-prototypes">
+        <li class="assessment-research-prototypes__item">
+          {{ sanPaExperimentCard("prison", "Prison") }}
+        </li>
+      </ul>
     </div>
   </div>
 </div>

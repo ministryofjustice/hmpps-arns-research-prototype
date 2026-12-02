@@ -1,0 +1,31 @@
+{% from "moj/components/sub-navigation/macro.njk" import mojSubNavigation %}
+
+{% if sanSection == "health" or sanSection == "relationships" %}
+  {% if sanVariant == "prison" %}
+    {% set sectionBase = sanPrisonBase | default("/san-pa-experiment/prison") %}
+  {% else %}
+    {% set sectionBase = sanResearchBase | default("/san-pa-experiment/community") %}
+  {% endif %}
+
+  {% if sanSection == "health" %}
+    {% set assessmentQuestionsHref = sectionBase + "/health.html" %}
+    {% set practitionerAnalysisHref = sectionBase + "/health-summary.html" %}
+  {% else %}
+    {% set assessmentQuestionsHref = sectionBase + "/personal-relationships-children.html" %}
+    {% set practitionerAnalysisHref = sectionBase + "/personal-relationships-summary.html" %}
+  {% endif %}
+
+  {% set activeSection = sanSectionSubnavActive | default("questions") %}
+  <div class="san-pa-experiment-section-sub-navigation-row">
+  {{ mojSubNavigation({
+    label: "Section navigation",
+    classes: "san-pa-experiment-section-sub-navigation",
+    attributes: { "data-san-section-sub-navigation": sanSection },
+    items: [
+      { text: "Assessment questions", href: assessmentQuestionsHref, active: activeSection == "questions", attributes: { "data-san-section-questions": "true" } },
+      { text: "Practitioner analysis", href: practitionerAnalysisHref, active: activeSection == "analysis" }
+    ]
+  }) }}
+    <strong class="govuk-tag govuk-tag--light-grey san-status-tag" data-san-status aria-hidden="true">Incomplete</strong>
+  </div>
+{% endif %}
