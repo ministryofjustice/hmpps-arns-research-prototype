@@ -140,7 +140,8 @@ Every scenario includes its completion flow: summary, practitioner analysis,
 three answered questions and the completed state with the blue navigation tick.
 The existing exceptions remain: no further financial assessment, no drug use and
 never drunk alcohol show "Practitioner analysis not required"; offence analysis
-completes directly without a practitioner-analysis tab. Completion is checked
+also shows this message and is marked complete from its Practitioner analysis
+tab after reviewing the summary. Completion is checked
 immediately after submission and again after refresh. Community training now
 updates the completed state immediately, matching Prison.
 
@@ -152,6 +153,10 @@ and victim details.
 Children are described in the first two steps, without individual child-list or
 delete screens. Victim cards retain their detail and removal screens. Prison
 finance captures include the separate income-in-custody question.
+Both Training drug-use journeys show per-drug questions without period headings
+or a divider, and hide period headings on the drug-use summary.
+Employment captures show the heading layout for both one and multiple support
+areas, with answers selected in each.
 
 With the prototype running and Playwright installed, run
 `node --test scripts/test-san-training.mjs` for training, deep-link and isolation checks.

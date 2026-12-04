@@ -14,15 +14,18 @@ export const escapeHtml = (value) => String(value)
   .replace(/"/g, '&quot;')
 
 export const revealCheckedConditionals = () => {
-  document.querySelectorAll('[data-aria-controls]').forEach((input) => {
-    const controls = input.getAttribute('data-aria-controls')
+  document.querySelectorAll('input[data-aria-controls], input[aria-controls]').forEach((input) => {
+    const controls = input.getAttribute('aria-controls') || input.getAttribute('data-aria-controls')
     if (!controls) return
     controls.split(' ').forEach((id) => {
       const panel = document.getElementById(id)
       if (!panel) return
       const hidden = !(input instanceof HTMLInputElement && input.checked)
-      panel.classList.toggle('govuk-radios__conditional--hidden', hidden)
-      panel.classList.toggle('govuk-checkboxes__conditional--hidden', hidden)
+      const conditional = ['govuk-radios__conditional', 'govuk-checkboxes__conditional']
+        .find((className) => panel.classList.contains(className))
+      if (!conditional) return
+      panel.classList.toggle(`${conditional}--hidden`, hidden)
+      if (input.hasAttribute('aria-controls')) input.setAttribute('aria-expanded', String(!hidden))
     })
   })
 }

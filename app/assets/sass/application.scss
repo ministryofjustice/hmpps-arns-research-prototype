@@ -5025,7 +5025,7 @@ body.assessment-page {
 @media (max-width: $tablet) {
   .san-offender-header__meta,
   .san-offender-header__identity,
-  .san-content-header__row,
+  .san-content-header__row:not(.san-content-header__row--inline),
   .san-all-answers__header {
     flex-direction: column;
     align-items: flex-start;

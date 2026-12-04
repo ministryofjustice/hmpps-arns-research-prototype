@@ -75,9 +75,9 @@ const syncExtraDrugSeq = (extras) => {
   })
 }
 
-const LAST_USED_BEFORE_CUSTODY_LABELS = {
-  'last-six': 'In the 6 months before custody',
-  'more-than-six': 'More than 6 months before custody'
+const DRUG_TIMING_LABELS = {
+  'last-six': 'In the last 6 months',
+  'more-than-six': 'More than 6 months ago'
 }
 
 const FREQUENCY_LABELS = {
@@ -85,11 +85,6 @@ const FREQUENCY_LABELS = {
   weekly: 'Weekly',
   monthly: 'Monthly',
   occasionally: 'Occasionally'
-}
-
-const INJECTED_WHEN_LABELS = {
-  'last-six': 'In the 6 months before custody',
-  'more-than-six': 'More than 6 months before custody'
 }
 
 const MOTIVATION_LABELS = {
@@ -115,8 +110,6 @@ export const EXAMPLE_COMPLETE = {
   olderDrugDetails: '',
   injectedDrugs: ['heroin'],
   injectedWhen: { heroin: ['last-six'] },
-  drugsInCustody: 'yes',
-  drugsInCustodyDetails: 'There are reports from prison staff that Alex has been using drugs in custody.',
   treatment: 'no',
   treatmentDetails: '',
   whyDrugUse: ['curiosity'],
@@ -125,6 +118,8 @@ export const EXAMPLE_COMPLETE = {
   affectDetails: '',
   helpedReduce: 'no',
   helpedReduceDetails: '',
+  custodyDrugIndications: 'yes',
+  custodyDrugIndicationsDetails: 'Prison staff reported indications of drug use in custody.',
   drugChanges: 'active',
   drugChangesDetails: '',
   drugAnalysisMotivation: 'unknown',
@@ -212,7 +207,6 @@ const beforeFieldsAnswered = (session) => {
 }
 
 const nextDrugQuestion = (session) => {
-  if (!['yes', 'no'].includes(session.drugsInCustody)) return 'drugs-custody.html'
   if (!typesChosen(session)) return 'drugs-types.html'
   if (!typesAnswered(session)) return 'drugs-when.html'
   if (!beforeFieldsAnswered(session)) return 'drugs-before.html'
@@ -240,10 +234,14 @@ const helpQuestion = (session) => hasRecentHelpContext(session)
 
 const helpPage = (session) => hasRecentHelpContext(session) ? 'drugs-help.html' : 'drugs-help-past.html'
 
+const custodyDrugIndicationsQuestion = 'Are there any indications Alex has used drugs in custody?'
+
 const helpAnswered = (session) => {
   if (!session.helpedReduce) return false
   if (session.helpedReduce === 'yes' && !session.helpedReduceDetails) return false
-  return !hasRecentHelpContext(session) || !!session.drugAnalysisMotivation
+  if (!hasRecentHelpContext(session)) return true
+  if (!session.custodyDrugIndications || (session.custodyDrugIndications === 'yes' && !session.custodyDrugIndicationsDetails)) return false
+  return !!session.drugAnalysisMotivation
 }
 
 const backgroundAnswered = (session) => {
@@ -256,14 +254,11 @@ const backgroundAnswered = (session) => {
 const questionsAnswered = (session) => {
   if (session.drugUse === 'no') return true
   if (session.drugUse !== 'yes') return false
-  if (!['yes', 'no'].includes(session.drugsInCustody)) return false
   return beforeAnswered(session) && backgroundAnswered(session)
 }
 
 const analysisNotRequired = (session) => session.drugUse === 'no'
 
-const beforeCustodyJourney = (session) => session.drugsInCustody === 'no'
-const lastUsedLabels = () => LAST_USED_BEFORE_CUSTODY_LABELS
 const frequencyHeading = () => 'How often was Alex using this drug?'
 
 const summaryRow = (question, lines, href, options = {}) => {
@@ -291,7 +286,7 @@ const drugCard = (session, id) => {
   const lastUsed = lastUsedFor(session, id)
   const rows = [summaryRow(
     'Last used',
-    [labelled(lastUsedLabels(session), lastUsed)],
+    [labelled(DRUG_TIMING_LABELS, lastUsed)],
       summaryChangeHref('drugs-when', `last-used-${id}`)
   )]
 
@@ -322,7 +317,7 @@ const drugCard = (session, id) => {
       const when = session.injectedWhen && session.injectedWhen[id]
       rows.push(summaryRow(
         'When',
-        Array.isArray(when) ? when.map((value) => labelled(INJECTED_WHEN_LABELS, value)) : [],
+        Array.isArray(when) ? when.map((value) => labelled(DRUG_TIMING_LABELS, value)) : [],
         summaryChangeHref('drugs-injected', `injected-when-${id}`)
       ))
     }
@@ -330,7 +325,7 @@ const drugCard = (session, id) => {
 
   return `<div class="govuk-summary-card">
     <div class="govuk-summary-card__title-wrapper">
-      <h3 class="govuk-summary-card__title">${escapeHtml(drugLabel(session, id))}</h3>
+      <h2 class="govuk-summary-card__title">${escapeHtml(drugLabel(session, id))}</h2>
       <ul class="govuk-summary-card__actions">
         <li class="govuk-summary-card__action">
           <a class="govuk-link" href="${id.startsWith('extra-') ? summaryChangeHref('drugs-when', `last-used-${id}`) : summaryChangeHref('drugs-types', 'drug-types')}">Change<span class="govuk-visually-hidden"> (${escapeHtml(drugLabel(session, id))})</span></a>
@@ -360,42 +355,33 @@ const drugRows = (session) => {
     summaryChangeHref('drugs', 'drug-use')
   )}</dl>`]
 
-  if (session.drugsInCustody) {
-    const custodyLines = [labelled(YES_NO, session.drugsInCustody)]
-    if (session.drugsInCustodyDetails) custodyLines.push(session.drugsInCustodyDetails)
-    parts.push(`<dl class="govuk-summary-list san-summary-list">${summaryRow(
-      'Is there evidence Alex has been using drugs in custody?',
-      custodyLines,
-      summaryChangeHref('drugs-custody', 'custody-evidence'),
-      { secondaryFrom: 1 }
-    )}</dl>`)
-  }
-
-  if (beforeCustodyJourney(session) && typesChosen(session)) {
-    const names = assessedDrugs(session).map((id) => drugLabel(session, id))
-    parts.push(`<dl class="govuk-summary-list san-summary-list">${summaryRow(
-      'Which drugs did Alex use before custody?',
-      names,
-      summaryChangeHref('drugs-types', 'drug-types')
-    )}</dl>`)
-  }
-
   const recent = recentDrugs(session)
   const older = olderDrugs(session)
 
   if (recent.length) {
-    parts.push('<h2 class="govuk-heading-m">Used in the 6 months before custody</h2>')
+    parts.push('<h2 class="govuk-heading-m san-is-hidden" hidden>Used in the 6 months before custody</h2>')
     parts.push(recent.map((id) => drugCard(session, id)).join(''))
   }
 
   if (older.length) {
-    parts.push('<h2 class="govuk-heading-m">Not used in the 6 months before custody</h2>')
+    parts.push('<h2 class="govuk-heading-m san-is-hidden" hidden>Not used in the 6 months before custody</h2>')
     parts.push(older.map((id) => drugCard(session, id)).join(''))
   }
 
-  if (session.helpedReduce || (hasRecentHelpContext(session) && session.drugAnalysisMotivation) || session.drugChanges) {
+  const recentHelp = hasRecentHelpContext(session)
+  if (session.helpedReduce || (recentHelp && (session.custodyDrugIndications || session.drugAnalysisMotivation)) || session.drugChanges) {
     parts.push('<h2 class="govuk-heading-m">More information</h2>')
     const rows = []
+    if (recentHelp && session.custodyDrugIndications) {
+      const lines = [labelled(YES_NO, session.custodyDrugIndications)]
+      if (session.custodyDrugIndicationsDetails) lines.push(session.custodyDrugIndicationsDetails)
+      rows.push(summaryRow(
+        custodyDrugIndicationsQuestion,
+        lines,
+        summaryChangeHref('drugs-help', 'custody-drug-indications'),
+        { secondaryFrom: 1 }
+      ))
+    }
     if (session.helpedReduce) {
       const lines = [labelled(YES_NO, session.helpedReduce)]
       if (session.helpedReduceDetails) lines.push(session.helpedReduceDetails)
@@ -563,8 +549,6 @@ const emptyFollowOnAnswers = () => ({
   olderDrugDetails: '',
   injectedDrugs: [],
   injectedWhen: {},
-  drugsInCustody: '',
-  drugsInCustodyDetails: '',
   treatment: '',
   treatmentDetails: '',
   whyDrugUse: [],
@@ -573,6 +557,8 @@ const emptyFollowOnAnswers = () => ({
   affectDetails: '',
   helpedReduce: '',
   helpedReduceDetails: '',
+  custodyDrugIndications: '',
+  custodyDrugIndicationsDetails: '',
   drugChanges: '',
   drugChangesDetails: '',
   drugAnalysisMotivation: '',
@@ -588,16 +574,6 @@ const emptyFollowOnAnswers = () => ({
 const readUseAnswers = () => ({
   drugUse: checkedValue('drug_use')
 })
-
-const readCustodyAnswers = () => {
-  const drugsInCustody = checkedValue('drugs_in_custody')
-  return {
-    drugsInCustody,
-    drugsInCustodyDetails: drugsInCustody
-      ? fieldValue(`drugs-in-custody-${drugsInCustody}-details`)
-      : ''
-  }
-}
 
 const readTypesAnswers = () => ({
   drugTypes: checkedValues('drug_types'),
@@ -683,9 +659,14 @@ const readBackgroundAnswers = () => {
   }
 }
 
-const readHelpAnswers = () => {
+const readHelpAnswers = (session) => {
   const helpedReduce = checkedValue('helped_reduce')
+  const custodyDrugIndications = checkedValue('custody_drug_indications')
   return {
+    ...(hasRecentHelpContext(session) ? {
+      custodyDrugIndications,
+      custodyDrugIndicationsDetails: custodyDrugIndications === 'yes' ? fieldValue('custody-drug-indications-details') : ''
+    } : {}),
     helpedReduce,
     helpedReduceDetails: helpedReduce === 'yes' ? fieldValue('helped-reduce-yes-details') : '',
     drugAnalysisMotivation: checkedValue('analysis_motivation')
@@ -720,15 +701,6 @@ const validateUse = (answers) => {
     group: 'drug-use',
     href: '#drug-use',
     text: 'Select if Alex has ever used illegal drugs or misused medication'
-  }]
-}
-
-const validateCustody = (answers) => {
-  if (answers.drugsInCustody) return []
-  return [{
-    group: 'drugs-in-custody',
-    href: '#drugs-in-custody',
-    text: 'Select if there is evidence Alex has been using drugs in custody'
   }]
 }
 
@@ -824,6 +796,21 @@ const validateBackground = () => []
 
 const validateHelp = (answers, session) => {
   const errors = []
+  if (hasRecentHelpContext(session)) {
+    if (!answers.custodyDrugIndications) {
+      errors.push({
+        group: 'custody-drug-indications',
+        href: '#custody-drug-indications',
+        text: 'Select if there are any indications Alex has used drugs in custody'
+      })
+    } else if (answers.custodyDrugIndications === 'yes' && !answers.custodyDrugIndicationsDetails) {
+      errors.push({
+        group: 'custody-drug-indications-details',
+        href: '#custody-drug-indications-details',
+        text: 'Enter details of the indications of drug use in custody'
+      })
+    }
+  }
   if (!answers.helpedReduce) {
     errors.push({
       group: 'helped-reduce',
@@ -896,7 +883,7 @@ const extraFrequencyHtml = (session, id, withSpacing) => {
   return `<div class="govuk-form-group${withSpacing ? ' san-question' : ''}" data-du-frequency="${escapeHtml(id)}" data-du-frequency-extra-item data-san-error-group="frequency-${escapeHtml(id)}">
       <fieldset class="govuk-fieldset" id="frequency-${escapeHtml(id)}">
         <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
-          <h3 class="govuk-fieldset__heading">${label}</h3>
+          <h2 class="govuk-fieldset__heading">${label}</h2>
         </legend>
         <p class="govuk-body govuk-!-font-weight-bold govuk-!-margin-bottom-2" data-du-frequency-heading>${escapeHtml(frequencyHeading(session, id))}</p>
         <div class="govuk-radios govuk-radios--inline" data-module="govuk-radios">
@@ -905,8 +892,7 @@ const extraFrequencyHtml = (session, id, withSpacing) => {
       </fieldset>
       <div class="govuk-form-group san-question" id="frequency-${escapeHtml(id)}-use">
         <label class="govuk-label govuk-!-font-weight-bold" for="frequency-${escapeHtml(id)}-details">Give details about Alex's use of ${sentenceDrugLabel(label)} (optional)</label>
-        <div id="frequency-${escapeHtml(id)}-details-hint" class="govuk-hint">Consider why they started using, their history, and any triggers.</div>
-        <textarea class="govuk-textarea" id="frequency-${escapeHtml(id)}-details" name="frequency_${escapeHtml(id)}_details" rows="5" maxlength="2000" aria-describedby="frequency-${escapeHtml(id)}-details-hint"></textarea>
+        <textarea class="govuk-textarea" id="frequency-${escapeHtml(id)}-details" name="frequency_${escapeHtml(id)}_details" rows="5" maxlength="2000"></textarea>
         <div class="govuk-hint san-character-count" data-san-character-count="frequency-${escapeHtml(id)}-details">You have 2,000 characters remaining</div>
       </div>
     </div>`
@@ -932,11 +918,11 @@ const injectedWhenHtml = (id, label) => {
         <div class="govuk-radios">
           <div class="govuk-radios__item">
             <input class="govuk-radios__input" id="injected-when-${safeId}-last-six" name="injected_when_${safeId}" type="radio" value="last-six">
-            <label class="govuk-label govuk-radios__label" for="injected-when-${safeId}-last-six">${INJECTED_WHEN_LABELS['last-six']}</label>
+            <label class="govuk-label govuk-radios__label" for="injected-when-${safeId}-last-six">${DRUG_TIMING_LABELS['last-six']}</label>
           </div>
           <div class="govuk-radios__item">
             <input class="govuk-radios__input" id="injected-when-${safeId}-more-than-six" name="injected_when_${safeId}" type="radio" value="more-than-six">
-            <label class="govuk-label govuk-radios__label" for="injected-when-${safeId}-more-than-six">${INJECTED_WHEN_LABELS['more-than-six']}</label>
+            <label class="govuk-label govuk-radios__label" for="injected-when-${safeId}-more-than-six">${DRUG_TIMING_LABELS['more-than-six']}</label>
           </div>
         </div>
       </fieldset>
@@ -965,7 +951,6 @@ const applyBeforePage = (session) => {
   setHidden(recentSection, !recent.length)
   setHidden(olderSection, !older.length)
   setHidden(document.querySelector('[data-du-frequency-help]'), !recent.length && !older.length)
-  setHidden(document.querySelector('[data-du-older-break]'), !recent.length)
 
   DRUG_IDS.forEach((id) => {
     const heading = frequencyHeading(session, id)
@@ -1006,8 +991,6 @@ const applyBeforePage = (session) => {
 
   const injectSection = document.querySelector('[data-du-inject-section]')
   setHidden(injectSection, injectableAssessedDrugs(session).length === 0)
-  const injectHeading = document.querySelector('[data-du-injected-drugs-heading]')
-  if (injectHeading && beforeCustodyJourney(session)) injectHeading.textContent = 'Which drugs did Alex inject before custody?'
 }
 
 const applyInjectedPage = (session) => {
@@ -1062,11 +1045,11 @@ const extraDrugItemHtml = (drug, session = {}) => {
         <div class="govuk-radios" data-module="govuk-radios">
           <div class="govuk-radios__item">
             <input class="govuk-radios__input" id="last-used-${id}-last-six" name="last_used_${id}" type="radio" value="last-six"${lastSix}>
-            <label class="govuk-label govuk-radios__label" for="last-used-${id}-last-six">${escapeHtml(lastUsedLabels(session)['last-six'])}</label>
+            <label class="govuk-label govuk-radios__label" for="last-used-${id}-last-six">${escapeHtml(DRUG_TIMING_LABELS['last-six'])}</label>
           </div>
           <div class="govuk-radios__item">
             <input class="govuk-radios__input" id="last-used-${id}-more-than-six" name="last_used_${id}" type="radio" value="more-than-six"${moreThan}>
-            <label class="govuk-label govuk-radios__label" for="last-used-${id}-more-than-six">${escapeHtml(lastUsedLabels(session)['more-than-six'])}</label>
+            <label class="govuk-label govuk-radios__label" for="last-used-${id}-more-than-six">${escapeHtml(DRUG_TIMING_LABELS['more-than-six'])}</label>
           </div>
         </div>
       </fieldset>
@@ -1093,11 +1076,11 @@ const applyWhenPage = (session) => {
   const pageHeading = document.querySelector('[data-du-when-heading]')
   if (pageHeading) {
     pageHeading.textContent = onlyOther
-      ? beforeCustodyJourney(session) ? 'What other drugs did Alex use before custody?' : 'What other drugs did Alex use?'
+      ? 'What other drugs did Alex use?'
       : 'When did Alex last use these drugs?'
   }
 
-  const labels = lastUsedLabels(session)
+  const labels = DRUG_TIMING_LABELS
   document.querySelectorAll('[data-du-when] input[type="radio"]').forEach((input) => {
     if (!(input instanceof HTMLInputElement)) return
     const label = document.querySelector(`label[for="${CSS.escape(input.id)}"]`)
@@ -1171,6 +1154,8 @@ const restoreBackground = (session) => {
 }
 
 const restoreHelp = (session) => {
+  selectRadio('custody_drug_indications', session.custodyDrugIndications)
+  if (session.custodyDrugIndications === 'yes') setField('custody-drug-indications-details', session.custodyDrugIndicationsDetails)
   selectRadio('helped_reduce', session.helpedReduce)
   if (session.helpedReduce === 'yes') setField('helped-reduce-yes-details', session.helpedReduceDetails)
   selectRadio('analysis_motivation', session.drugAnalysisMotivation)
@@ -1226,39 +1211,11 @@ const initDrugs = () => {
   if (fromSummary()) ensureBackLink('drugs-summary.html')
 
   const pageName = page.getAttribute('data-du-page')
-  if (
-    !['use', 'custody', 'summary'].includes(pageName)
-    && session.drugUse === 'yes'
-    && !['yes', 'no'].includes(session.drugsInCustody)
-  ) {
-    window.location.assign(fromSummary() ? 'drugs-custody.html?from=summary' : 'drugs-custody.html')
-    return
-  }
   if (pageName === 'use') restoreUse(session)
-  if (pageName === 'custody') {
-    if (session.drugUse !== 'yes') {
-      window.location.assign('drugs.html')
-      return
-    }
-    selectRadio('drugs_in_custody', session.drugsInCustody)
-    if (session.drugsInCustody) {
-      setField(`drugs-in-custody-${session.drugsInCustody}-details`, session.drugsInCustodyDetails)
-    }
-    if (!fromSummary()) ensureBackLink('drugs.html')
-  }
   if (pageName === 'types') {
     if (session.drugUse !== 'yes') {
       window.location.assign('drugs.html')
       return
-    }
-    const beforeCustody = beforeCustodyJourney(session)
-    const heading = document.querySelector('[data-du-types-heading]')
-    if (heading && beforeCustody) heading.textContent = 'Which drugs did Alex use before custody?'
-    if (beforeCustody) {
-      const custodyHint = document.getElementById('drug-types-custody-hint')
-      const fieldset = document.getElementById('drug-types')
-      if (custodyHint) custodyHint.hidden = true
-      if (fieldset) fieldset.setAttribute('aria-describedby', 'drug-types-hint')
     }
     restoreTypes(session)
   }
@@ -1397,28 +1354,6 @@ const initDrugs = () => {
       : answers.drugUse === 'yes' ? nextDrugQuestion(getSanSession()) : 'drugs-summary.html')
   })
 
-  const custodyForm = document.getElementById('san-drugs-custody-form')
-  custodyForm?.addEventListener('submit', (event) => {
-    event.preventDefault()
-    const answers = readCustodyAnswers()
-    const errors = validateCustody(answers)
-    if (errors.length) {
-      showErrors(errors)
-      return
-    }
-    clearErrors()
-    const previous = getSanSession()
-    const changed = previous.drugsInCustody !== answers.drugsInCustody
-    const updates = changed
-      ? { ...emptyFollowOnAnswers(), ...answers, drugComplete: false }
-      : { ...answers, drugComplete: false }
-    setSanSession(updates)
-    const next = getSanSession()
-    window.location.assign(fromSummary() && !changed && questionsAnswered(next)
-      ? 'drugs-summary.html'
-      : nextDrugQuestion(next))
-  })
-
   const typesForm = document.getElementById('san-drugs-types-form')
   typesForm?.addEventListener('submit', (event) => {
     event.preventDefault()
@@ -1524,7 +1459,7 @@ const initDrugs = () => {
     event.preventDefault()
     revealCheckedConditionals()
     const current = getSanSession()
-    const answers = readHelpAnswers()
+    const answers = readHelpAnswers(current)
     const errors = validateHelp(answers, current)
     if (errors.length) {
       showErrors(errors)

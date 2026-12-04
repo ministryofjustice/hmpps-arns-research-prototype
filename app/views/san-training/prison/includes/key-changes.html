@@ -24,7 +24,8 @@
       {
         name: "Drug use",
         changes: [
-          { type: "IxD", level: "medium", text: "Give details about Alex's use of each drug is its own question, optional, with a hint about history and triggers" }
+          { type: "IxD", level: "medium", text: "Give details about Alex's use of each drug is its own optional question" },
+          { type: "IxD", level: "medium", text: "Drug use goes straight to drug types after Yes. The help page asks about indications of drug use in custody before asking about support and motivation" }
         ]
       },
       {
@@ -46,6 +47,8 @@
           { type: "CD", level: "small", text: "Sense of belonging hint covers positive and negative influences, including friends, neighbours, communities, faith groups, extremist groups and gangs" },
           { type: "IxD", level: "medium", text: "Childhood behavioural issues or challenges is asked after childhood experience" },
           { type: "IxD", level: "medium", text: "Parenting responsibilities is asked above family relationship, only when there are children in Alex's life" },
+          { type: "IxD", level: "medium", text: "The children question explains contact in custody and gives each Yes option its own 2,000-character details box" },
+          { type: "IxD", level: "medium", text: "Child details ask about day-to-day parenting responsibilities before custody and no longer ask about visits in custody" },
           { type: "CD", level: "small", text: "Child details use the caption, the heading ‘What are the children's details?’ and the hint ‘You can add multiple children.’" },
           { type: "IxD", level: "medium", text: "Child details also ask whether Alex lives with this child, and whether Alex has any parental responsibility for this child" },
           { type: "IxD", level: "medium", text: "Removing a child asks for confirmation. The only child returns to ‘Add children's details to continue’ and Add a child" },
@@ -65,8 +68,10 @@
         name: "Offence analysis",
         changes: [
           { type: "IxD", level: "medium", text: "Motivations is asked before why the current index offence(s) happened" },
-          { type: "CD", level: "small", text: "Victim details use the caption Offence analysis, the heading ‘What are the victim's details?’ and the hint ‘You can add multiple victims.’" },
-          { type: "CD", level: "small", text: "Who is the victim? includes Alex's friend, after Other family member" },
+          { type: "IxD", level: "medium", text: "The final questions lead to Summary. Mark as complete is on the Practitioner analysis tab" },
+          { type: "CD", level: "small", text: "Unknown replaces No, none of these motivations and cannot be selected with other motivations" },
+          { type: "CD", level: "small", text: "Victim details use the heading Offence analysis and the hint ‘You can add multiple victims.’" },
+          { type: "CD", level: "small", text: "Who is the victim? includes Alex's friend, before Other family member" },
           { type: "IxD", level: "medium", text: "Removing a victim asks for confirmation. The only victim returns to ‘Add victim's details to continue’ and Add a victim" },
           { type: "IxD", level: "large", a11y: true, text: "The victim list uses the add to a list pattern. Only who the victim is is shown, with change and remove, then ‘Do you need to add another victim?’. The summary still shows the full victim cards" }
         ]

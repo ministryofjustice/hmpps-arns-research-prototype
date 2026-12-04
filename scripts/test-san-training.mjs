@@ -268,6 +268,117 @@ for (const width of [1280, 390]) {
   }, { viewport: { width, height: 900 } }))
 }
 
+test('prison: drug summary hides custody headings but keeps timing on the cards', async () => withPage(async page => {
+  await seedSession(page, 'sanTrainingPrisonAssessment', {
+    drugUse: 'yes', drugTypes: ['cannabis', 'heroin'],
+    drugLastUsed: { heroin: 'last-six', cannabis: 'more-than-six' },
+    drugFrequency: { heroin: 'daily', cannabis: 'weekly' }, injectedDrugs: ['none']
+  })
+  await page.goto(`${baseUrl}/san-training/prison/drugs-summary`)
+  const summary = page.locator('#summary [data-du-summary]')
+  await summary.getByRole('heading', { name: 'Cannabis', level: 2, exact: true }).waitFor()
+  assert.deepEqual(await summary.locator('h2[hidden]').allTextContents(), [
+    'Used in the 6 months before custody', 'Not used in the 6 months before custody'
+  ])
+  assert.equal(await summary.locator('h2[hidden]:visible').count(), 0)
+  assert.deepEqual(await summary.getByRole('heading', { level: 2 }).allTextContents(), ['Heroin', 'Cannabis'])
+  assert.deepEqual(await summary.locator('.govuk-summary-card').getByText(/^(In the last 6 months|More than 6 months ago)$/).allTextContents(), [
+    'In the last 6 months', 'More than 6 months ago'
+  ])
+}))
+
+test('prison: drug use goes straight to drug types without custody screening', async () => withPage(async page => {
+  const prefix = `${baseUrl}/san-training/prison/`
+  const response = await page.request.get(`${prefix}drugs-custody.html`)
+  assert.equal(response.status(), 404)
+  await page.goto(`${prefix}drugs.html`)
+  await page.locator('#drug-use [data-govuk-radios-init]').waitFor()
+  await page.getByRole('radio', { name: 'Yes', exact: true }).press('Space')
+  await page.getByRole('button', { name: 'Save and continue', exact: true }).press('Enter')
+  await page.waitForURL(/drugs-types\.html$/)
+  await page.getByRole('heading', { name: 'Which drugs has Alex used?', exact: true }).waitFor()
+  assert.equal(await page.getByRole('link', { name: 'Back', exact: true }).getAttribute('href'), 'drugs.html')
+}))
+
+test('prison: past drug help details accept up to 2,000 characters', async () => withPage(async page => {
+  const key = 'sanTrainingPrisonAssessment'
+  await seedSession(page, key, {
+    drugUse: 'yes', drugTypes: ['heroin'],
+    drugLastUsed: { heroin: 'more-than-six' }, drugFrequency: { heroin: 'daily' },
+    injectedDrugs: ['none'], helpedReduce: 'yes'
+  })
+  await page.goto(`${baseUrl}/san-training/prison/drugs-help-past.html`)
+  const field = page.locator('#helped-reduce-yes-details')
+  const counter = page.locator('#conditional-helped-reduce-yes .govuk-character-count__status')
+  await counter.waitFor()
+  assert.equal(await counter.innerText(), 'You have 2,000 characters remaining')
+  const save = page.getByRole('button', { name: 'Save and continue', exact: true })
+  await field.fill('x'.repeat(2001))
+  await save.press('Enter')
+  await page.locator('.govuk-error-summary').getByText('Give details must be 2,000 characters or fewer', { exact: true }).waitFor()
+  await field.fill('x'.repeat(2000))
+  await save.press('Enter')
+  await page.waitForURL(/drugs-changes\.html$/)
+  assert.equal((await savedSession(page, key)).helpedReduceDetails.length, 2000)
+}))
+
+test('prison: drug help asks about custody indications before support and motivation', async () => withPage(async page => {
+  const key = 'sanTrainingPrisonAssessment'
+  const prefix = `${baseUrl}/san-training/prison/`
+  await seedSession(page, key, {
+    drugUse: 'yes', drugTypes: ['heroin'],
+    drugLastUsed: { heroin: 'last-six' }, drugFrequency: { heroin: 'daily' },
+    injectedDrugs: ['none']
+  })
+  await page.goto(`${prefix}drugs-help.html`)
+  const question = 'Are there any indications Alex has used drugs in custody?'
+  const form = page.locator('#san-drugs-help-form')
+  const indications = form.getByRole('group', { name: question, exact: true })
+  const details = indications.getByRole('textbox', { name: 'Give details', exact: true })
+  await page.locator('[data-san-error-group="character-count-custody-drug-indications-details"][data-govuk-character-count-init]').waitFor({ state: 'attached' })
+  await page.getByRole('heading', { name: /^Drug use\b/, level: 1 }).waitFor()
+  assert.deepEqual(await form.locator('h2').allTextContents(), [
+    question,
+    'Does anything help Alex to stop or reduce their drug use?',
+    'Does Alex seem motivated to stop or reduce their drug use?'
+  ])
+  assert.equal(await details.count(), 0)
+  await form.locator('#helped-reduce-no').press('Space')
+  await form.locator('#analysis-motivation-unknown').press('Space')
+  const save = form.getByRole('button', { name: 'Save and continue', exact: true })
+  await save.press('Enter')
+  const errors = page.locator('.govuk-error-summary')
+  await errors.getByText('Select if there are any indications Alex has used drugs in custody', { exact: true }).waitFor()
+  await indications.getByRole('radio', { name: 'Yes', exact: true }).press('Space')
+  await indications.getByText('You have 2,000 characters remaining', { exact: true }).first().waitFor()
+  await save.press('Enter')
+  await errors.getByText('Enter details of the indications of drug use in custody', { exact: true }).waitFor()
+  await form.locator('#helped-reduce-yes').press('Space')
+  const supportDetails = form.locator('#helped-reduce-yes-details')
+  await details.fill('x'.repeat(2001))
+  await supportDetails.fill('x'.repeat(2001))
+  await save.press('Enter')
+  for (const id of ['custody-drug-indications-details', 'helped-reduce-yes-details']) {
+    assert.equal(await errors.locator(`a[href="#${id}"]`).innerText(), 'Give details must be 2,000 characters or fewer')
+  }
+  const custodyAnswer = 'Staff reported indications of use. '.padEnd(2000, 'x')
+  const supportAnswer = 'Support from a treatment service. '.padEnd(2000, 'x')
+  await details.fill(custodyAnswer)
+  await supportDetails.fill(supportAnswer)
+  await save.press('Enter')
+  await page.waitForURL(/drugs-changes\.html$/)
+  const session = await savedSession(page, key)
+  assert.equal(session.drugsInCustody, undefined)
+  assert.equal(session.custodyDrugIndications, 'yes')
+  assert.equal(session.custodyDrugIndicationsDetails, custodyAnswer)
+  assert.equal(session.helpedReduceDetails, supportAnswer)
+  await page.goto(`${prefix}drugs-summary`)
+  await page.getByText(session.custodyDrugIndicationsDetails, { exact: true }).waitFor()
+  await page.getByRole('link', { name: `Change ${question}` }).click()
+  await details.waitFor()
+  assert.equal(await details.inputValue(), session.custodyDrugIndicationsDetails)
+}))
+
 for (const custody of ['yes', 'no']) {
   for (const width of [1280, 390]) {
     test(`prison drugs-injected/${custody}/${width}: reference layout preserves wording, validation and radio answers`, async () => withPage(async page => {
@@ -285,9 +396,10 @@ for (const custody of ['yes', 'no']) {
       assert.equal(await heading.innerText(), 'When did Alex inject drugs?')
       assert.match(await page.locator('.san-content-header .govuk-caption-l').innerText(), /^Drug use/)
       const group = page.locator('[data-du-injected-when="heroin"]')
+      await group.waitFor()
       assert.equal(await group.locator('legend').innerText(), 'Heroin')
       assert.equal(await group.locator('.govuk-hint').count(), 0)
-      assert.deepEqual(await group.locator('label').allTextContents(), ['In the 6 months before custody', 'More than 6 months before custody'])
+      assert.deepEqual(await group.locator('label').allTextContents(), ['In the last 6 months', 'More than 6 months ago'])
       assert.equal(await page.locator('[data-du-injected-when]:visible').count(), 1)
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
       const submit = page.getByRole('button', { name: 'Save and continue', exact: true })
@@ -298,6 +410,7 @@ for (const custody of ['yes', 'no']) {
       await page.waitForURL(/drugs-help\.html$/)
       assert.deepEqual((await savedSession(page, key)).injectedWhen, { heroin: ['last-six'] })
       await page.goto(url)
+      await group.locator('input[value="last-six"]:checked').waitFor()
       assert.equal(await group.locator('input:checked').count(), 1)
       await group.locator('input[value="more-than-six"]').check()
       await submit.click()
@@ -322,8 +435,9 @@ for (const custody of ['yes', 'no']) {
       await page.goto(`${prefix}drugs-when`)
       assert.equal(await page.locator('main h1').count(), 1)
       assert.equal(await page.locator('main h1').innerText(), 'When did Alex last use these drugs?')
+      assert.equal(await page.locator('main h1 + .govuk-hint').innerText(), 'Consider use before and during custody.')
       assert.match(await page.locator('.san-content-header .govuk-caption-l').innerText(), /^Drug use/)
-      const labels = ['In the 6 months before custody', 'More than 6 months before custody']
+      const labels = ['In the last 6 months', 'More than 6 months ago']
       assert.deepEqual(await page.locator('[data-du-when="heroin"] label').allTextContents(), labels)
       await page.locator('#last-used-heroin-last-six').check()
       const add = page.locator('[data-du-add-drug]')
@@ -350,11 +464,12 @@ for (const custody of ['yes', 'no']) {
       assert.deepEqual(saved.extraDrugs, [
         { id: 'extra-1', name: 'First example substance', lastUsed: 'last-six' }
       ])
+      await page.locator('[data-du-frequency-extra-item]').waitFor()
       assert.equal(await page.locator('[data-du-frequency-extra-item]').count(), 1)
       await page.goto(`${prefix}drugs-summary`)
-      assert.match(await page.locator('main').innerText(), /First example substance/)
+      await page.getByText('First example substance', { exact: true }).first().waitFor()
       await page.goto(`${prefix}drugs-types`)
-      assert.equal(await page.locator('input[name="drug_types"][value="other"]').isChecked(), true)
+      await page.locator('input[name="drug_types"][value="other"]:checked').waitFor()
       await submit.click()
       await page.waitForURL(/drugs-when(?:\.html)?$/)
       await page.reload()
@@ -431,6 +546,29 @@ for (const variant of variants) {
     }))
   }
 
+  test(`${variant.name}: per-drug details have a character count but no history hint`, async () => withPage(async page => {
+    await seedSession(page, variant.key, {
+      drugUse: 'yes', drugsInCustody: 'no', drugTypes: ['benzodiazepines', 'other'],
+      drugLastUsed: { benzodiazepines: 'last-six' },
+      extraDrugs: [{ id: 'extra-1', name: 'Example substance', lastUsed: 'more-than-six' }]
+    })
+    await page.goto(`${baseUrl}/san-training/${variant.name}/drugs-before`)
+    for (const id of ['benzodiazepines', 'extra-1']) {
+      const field = page.locator(`#frequency-${id}-details`)
+      const count = page.locator(`[data-san-character-count="frequency-${id}-details"][id="frequency-${id}-details-info"]`)
+      await field.waitFor()
+      await count.waitFor({ state: 'attached' })
+      assert.equal(await field.getAttribute('aria-describedby'), `frequency-${id}-details-info`)
+    }
+    assert.equal(await page.getByText('Consider why they started using, their history, and any triggers.', { exact: true }).count(), 0)
+    const recent = page.locator('[data-du-recent-section]')
+    const older = page.locator('[data-du-older-section]')
+    await recent.getByRole('heading', { name: /benzodiazepines/i, level: 2 }).waitFor()
+    await older.getByRole('heading', { name: 'Example substance', level: 2 }).waitFor()
+    assert.equal(await recent.locator('.govuk-heading-m').count(), 0)
+    assert.equal(await older.locator('.govuk-heading-m, hr').count(), 0)
+  }))
+
   test(`${variant.name}: Other drug is available alone and removed by deselecting Other`, async () => withPage(async page => {
     await seedSession(page, variant.key, {
       drugUse: 'yes', drugsInCustody: 'no', drugTypes: ['other'],
@@ -468,8 +606,18 @@ for (const variant of variants) {
       drugFrequency: { heroin: 'occasionally', 'extra-1': 'occasionally', 'extra-2': 'occasionally' }, injectedDrugs: ['none']
     })
     await page.goto(`${baseUrl}/san-training/${variant.name}/drugs-summary`)
+    const summary = page.locator('[data-du-summary]')
+    await summary.getByRole('heading', { name: 'First substance', exact: true }).waitFor()
+    await summary.getByRole('heading', { name: 'Second substance', exact: true }).waitFor()
+    const periodHeadings = variant.name === 'prison'
+      ? ['Used in the 6 months before custody', 'Not used in the 6 months before custody']
+      : ['Used in the last 6 months', 'Used more than 6 months ago']
+    for (const name of periodHeadings) {
+      assert.equal(await summary.getByRole('heading', { name, exact: true }).count(), 0)
+    }
     await page.locator('a[href*="drugs-when"][href*="extra-1"]').first().click()
     await page.waitForURL(/drugs-when/)
+    await page.locator('[data-du-extra-item]').first().waitFor()
     assert.equal(await page.locator('[data-du-extra-item]').count(), 1)
     assert.equal(await page.locator('[data-du-extra-item] h3').innerText(), 'First substance')
     await page.locator('[data-du-extra-item] input[value="more-than-six"]').check()
@@ -558,6 +706,42 @@ for (const variant of variants) {
     await page.goto(`${baseUrl}/san-training/${variant.name}/accommodation`)
     await page.locator('input[type="radio"][value="no"]:checked').waitFor()
     for (const key of sessionKeys.filter(key => key !== variant.key)) assert.equal(await savedSession(page, key), null)
+  }))
+
+  test(`${variant.name}: Unknown offence motivation is exclusive and appears in the summary`, async () => withPage(async page => {
+    const section = `${baseUrl}/san-training/${variant.name}`
+    await page.goto(`${section}/offence-analysis`)
+    const motivations = page.getByRole('group', { name: /Did the current index offences involve any of the following motivations/ })
+    const unknown = motivations.getByRole('checkbox', { name: 'Unknown', exact: true })
+    const financial = motivations.getByRole('checkbox', { name: 'Financial motivation', exact: true })
+    await financial.press('Space')
+    assert.equal(await financial.isChecked(), true)
+    await unknown.press('Space')
+    assert.equal(await unknown.isChecked(), true)
+    assert.equal(await financial.isChecked(), false)
+    await financial.press('Space')
+    assert.equal(await financial.isChecked(), true)
+    assert.equal(await unknown.isChecked(), false)
+
+    await seedSession(page, variant.key, { offenceMotivations: [await unknown.getAttribute('value')] })
+    await page.goto(`${section}/offence-analysis-summary`)
+    await page.locator('[data-oa-summary]').getByText('Unknown', { exact: true }).waitFor()
+  }))
+
+  test(`${variant.name}: victim details and summary cards show Remove victim links`, async () => withPage(async page => {
+    await seedSession(page, variant.key, {
+      offenceCommittedAgainst: ['people'],
+      offenceVictims: [{ relationship: 'staff' }, { relationship: 'friend' }]
+    })
+    await page.goto(`${baseUrl}/san-training/${variant.name}/offence-analysis-victim-details`)
+    await page.getByRole('link', { name: 'Remove victim for First victim', exact: true }).waitFor()
+    await page.getByRole('link', { name: 'Remove victim for Second victim', exact: true }).click()
+    await page.waitForURL(/offence-analysis-victim-delete(?:\.html)?#victim=1&from=details$/)
+
+    await page.goto(`${baseUrl}/san-training/${variant.name}/offence-analysis-summary#summary`)
+    await page.getByRole('link', { name: 'Remove victim for First victim', exact: true }).waitFor()
+    await page.getByRole('link', { name: 'Remove victim for Second victim', exact: true }).click()
+    await page.waitForURL(/offence-analysis-victim-delete(?:\.html)?#victim=1&from=summary$/)
   }))
 
   test(`${variant.name}: victim Change restores and updates without duplicates`, async () => withPage(async page => {
@@ -781,7 +965,6 @@ test('every journey PNG is a verified capture of its own training variant, not a
       assert.ok(paths.some(path => path.endsWith(`/${required}`)), `${variant} missing ${required}`)
     }
     if (variant === 'prison') {
-      assert.ok(paths.some(path => path.endsWith('/drugs-custody')))
       assert.equal(captures.filter(capture => capture.section === 'finances' && new URL(capture.url).pathname.replace(/\.html$/, '').endsWith('/finances-custody-income')).length, 2)
       assert.ok(captures.some(capture => capture.title === 'Where does Alex get their money from in custody?'))
       assert.ok(captures.some(capture => capture.title === "What was Alex's employment status before custody?"))

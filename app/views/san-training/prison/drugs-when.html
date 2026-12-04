@@ -32,8 +32,9 @@
   { id: "other", label: "Other" }
 ] %}
 
-<form id="san-drugs-when-form" novalidate data-du-page="when">
-  <h1 class="govuk-heading-l" data-du-when-heading>When did Alex last use these drugs?</h1>
+<form id="san-drugs-when-form" novalidate data-du-page="when" aria-describedby="drugs-when-hint">
+  <h1 class="govuk-heading-l govuk-!-margin-bottom-2" data-du-when-heading>When did Alex last use these drugs?</h1>
+  <p class="govuk-hint" id="drugs-when-hint">Consider use before and during custody.</p>
 
   {% for drug in drugOptions %}
   <div class="govuk-form-group" data-du-when="{{ drug.id }}" data-san-error-group="last-used-{{ drug.id }}" hidden>
@@ -44,11 +45,11 @@
       <div class="govuk-radios" data-module="govuk-radios">
         <div class="govuk-radios__item">
           <input class="govuk-radios__input" id="last-used-{{ drug.id }}-last-six" name="last_used_{{ drug.id }}" type="radio" value="last-six">
-          <label class="govuk-label govuk-radios__label" for="last-used-{{ drug.id }}-last-six">In the 6 months before custody</label>
+          <label class="govuk-label govuk-radios__label" for="last-used-{{ drug.id }}-last-six">In the last 6 months</label>
         </div>
         <div class="govuk-radios__item">
           <input class="govuk-radios__input" id="last-used-{{ drug.id }}-more-than-six" name="last_used_{{ drug.id }}" type="radio" value="more-than-six">
-          <label class="govuk-label govuk-radios__label" for="last-used-{{ drug.id }}-more-than-six">More than 6 months before custody</label>
+          <label class="govuk-label govuk-radios__label" for="last-used-{{ drug.id }}-more-than-six">More than 6 months ago</label>
         </div>
       </div>
     </fieldset>

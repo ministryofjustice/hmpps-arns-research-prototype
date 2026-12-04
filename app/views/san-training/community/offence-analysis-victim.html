@@ -11,12 +11,11 @@
 
 <div data-san-error-summary hidden></div>
 <div class="san-content-header">
-  <div class="san-content-header__row">
-    <p class="govuk-caption-l govuk-!-margin-bottom-0">Offence analysis<span class="govuk-visually-hidden">, <span data-san-status-text>Incomplete</span></span></p>
+  <div class="san-content-header__row san-content-header__row--inline">
+    <h1 class="govuk-heading-l govuk-!-margin-bottom-0">Offence analysis<span class="govuk-visually-hidden">, <span data-san-status-text>Incomplete</span></span></h1>
     <strong class="govuk-tag govuk-tag--light-grey san-status-tag" data-san-status aria-hidden="true">Incomplete</strong>
   </div>
-  <h1 class="govuk-heading-l govuk-!-margin-bottom-2">What are the victim's details?</h1>
-  <p class="govuk-hint govuk-!-margin-bottom-0">You can add multiple victims.</p>
+  <p class="govuk-hint govuk-!-margin-top-2 govuk-!-margin-bottom-0">You can add multiple victims.</p>
 </div>
 
 <form id="san-offence-victim-form" novalidate data-oa-page="victim">
@@ -35,10 +34,6 @@
           <label class="govuk-label govuk-radios__label" for="relationship-staff">Criminal justice staff</label>
         </div>
         <div class="govuk-radios__item">
-          <input class="govuk-radios__input" id="relationship-friend" name="victim_relationship" type="radio" value="friend">
-          <label class="govuk-label govuk-radios__label" for="relationship-friend">Alex's friend</label>
-        </div>
-        <div class="govuk-radios__item">
           <input class="govuk-radios__input" id="relationship-parent" name="victim_relationship" type="radio" value="parent">
           <label class="govuk-label govuk-radios__label" for="relationship-parent">Alex's parent or step-parent</label>
         </div>
@@ -53,6 +48,10 @@
         <div class="govuk-radios__item">
           <input class="govuk-radios__input" id="relationship-child" name="victim_relationship" type="radio" value="child">
           <label class="govuk-label govuk-radios__label" for="relationship-child">Alex's child or step-child</label>
+        </div>
+        <div class="govuk-radios__item">
+          <input class="govuk-radios__input" id="relationship-friend" name="victim_relationship" type="radio" value="friend">
+          <label class="govuk-label govuk-radios__label" for="relationship-friend">Alex's friend</label>
         </div>
         <div class="govuk-radios__item">
           <input class="govuk-radios__input" id="relationship-family" name="victim_relationship" type="radio" value="family">

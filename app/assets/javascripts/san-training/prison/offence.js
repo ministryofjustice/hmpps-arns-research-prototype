@@ -34,7 +34,7 @@ const MOTIVATION_LABELS = {
   sexual: 'Sexual motivation',
   thrill: 'Thrill seeking',
   other: 'Other',
-  none: 'No, none of these motivations'
+  none: 'Unknown'
 }
 
 const COMMITTED_LABELS = {
@@ -223,10 +223,10 @@ const victimRows = (victim, index, from, withActions = true) => {
   ].join('')
 }
 
-const victimCardHtml = (victim, index, from, withActions = true) => {
+const victimCardHtml = (victim, index, from, { withActions = true } = {}) => {
   const title = victimTitle(index)
   const actions = withActions ? `<ul class="govuk-summary-card__actions">
-        <li class="govuk-summary-card__action"><a class="govuk-link" href="${victimDeleteHref(index, from)}">Remove victim details<span class="govuk-visually-hidden"> for ${escapeHtml(title)}</span></a></li>
+        <li class="govuk-summary-card__action"><a class="govuk-link" href="${victimDeleteHref(index, from)}">Remove victim<span class="govuk-visually-hidden"> for ${escapeHtml(title)}</span></a></li>
       </ul>` : ''
   return `<div class="govuk-summary-card">
     <div class="govuk-summary-card__title-wrapper">
@@ -336,12 +336,11 @@ export const renderSectionSummary = (session, target) => {
 
   mount.innerHTML = `<dl class="govuk-summary-list san-summary-list">${rows.join('')}</dl>${people}`
 
-  const markComplete = document.querySelector('[data-oa-mark-complete]')
-  if (markComplete) {
-    const show = !session.offenceComplete && rows.length > 0
-    markComplete.hidden = !show
-    markComplete.classList.toggle('san-is-hidden', !show)
-  }
+  const canComplete = !session.offenceComplete && sectionQuestionsComplete(session)
+  document.querySelectorAll('[data-oa-go-analysis], [data-oa-mark-complete]').forEach((button) => {
+    button.hidden = !canComplete
+    button.classList.toggle('san-is-hidden', !canComplete)
+  })
 }
 
 const victimListLabel = (victim, index) => {
@@ -580,6 +579,9 @@ const initOffence = () => {
   }
   if (summary) {
     renderSectionSummary(session)
+    document.querySelector('[data-oa-go-analysis]')?.addEventListener('click', () => {
+      document.querySelector('.govuk-tabs__tab[href="#practitioner-analysis"]')?.click()
+    })
     document.querySelector('[data-oa-mark-complete]')?.addEventListener('click', () => {
       setSanSession({ offenceComplete: true })
       applyProgress(getSanSession())
@@ -619,7 +621,7 @@ const initOffence = () => {
     document.querySelector('[data-oa-victim-delete-update]')?.setAttribute('href', victimFormHref(index, fromSummary() ? 'summary' : 'details'))
     document.querySelector('[data-oa-victim-delete-cancel]')?.setAttribute('href', cancelHref)
     const card = document.querySelector('[data-oa-victim-delete-card]')
-    if (card) card.innerHTML = victimCardHtml(victim, index, fromSummary() ? 'summary' : 'details', false)
+    if (card) card.innerHTML = victimCardHtml(victim, index, fromSummary() ? 'summary' : 'details', { withActions: false })
     document.querySelector('[data-oa-victim-delete-confirm]')?.addEventListener('click', () => {
       const latest = victims(getSanSession()).filter((_, itemIndex) => itemIndex !== index)
       setSanSession({ offenceVictims: latest, offenceComplete: false })
@@ -702,7 +704,7 @@ const initOffence = () => {
       return
     }
     clearErrors()
-    setSanSession({ ...answers, offenceComplete: true })
+    setSanSession({ ...answers, offenceComplete: false })
     window.location.assign('offence-analysis-summary.html')
   })
 }

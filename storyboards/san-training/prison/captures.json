@@ -660,6 +660,21 @@
     "sha256": "5788726c33affa8e5566ee0ea0be16340ad2458bd917cafb6bc3fbde108b90b4"
   },
   {
+    "section": "employment",
+    "scenario": "03-reading-support",
+    "file": "03-reading-support__09__employment-difficulty-multiple-support.png",
+    "title": "Employment and education",
+    "url": "http://localhost:3000/san-training/prison/employment-difficulty.html",
+    "note": "Alternate layout: when more than one support area is selected, the section name is the heading and the questions sit below it.",
+    "heading": "Employment and education",
+    "tab": "",
+    "stage": "multiple-support",
+    "complete": false,
+    "answeredAnalysisQuestions": 0,
+    "phase": "beta",
+    "sha256": "940e405286da86967d5ea076b40a70fe69500585af1c7183b38ff115e1ec76fe"
+  },
+  {
     "section": "finances",
     "scenario": "01-full-follow-on",
     "file": "01-full-follow-on__01__finances.png",
@@ -927,27 +942,12 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "76539c5cfdfae1b16f7dc13c110f8ccf59dcc4fbcb8a270572ecd8767d65f1bb"
+    "sha256": "1d8b0626ee8bf33f9090d73bf06520f8928471b7d88639682e1d41e8bfe3e6a2"
   },
   {
     "section": "drugs",
     "scenario": "01-injects",
-    "file": "01-injects__02__drugs-custody.png",
-    "title": "Is there evidence Alex has been using drugs in custody?",
-    "url": "http://localhost:3000/san-training/prison/drugs-custody.html",
-    "note": "",
-    "heading": "Is there evidence Alex has been using drugs in custody?",
-    "tab": "",
-    "stage": "questions",
-    "complete": false,
-    "answeredAnalysisQuestions": 0,
-    "phase": "beta",
-    "sha256": "aafbd3830d3757a45d37ba4e56729b386964534de8f84482b1dad68518b1613a"
-  },
-  {
-    "section": "drugs",
-    "scenario": "01-injects",
-    "file": "01-injects__03__drugs-types.png",
+    "file": "01-injects__02__drugs-types.png",
     "title": "Which drugs has Alex used?",
     "url": "http://localhost:3000/san-training/prison/drugs-types.html",
     "note": "",
@@ -957,12 +957,12 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "b3df9b70ddc38ea69aced44a5bc76c3b2f4904e1822b50d8236bdcd748ce742d"
+    "sha256": "570e325557274664b86da31849ea4ceb97ffb0606de46b4462805e0304c6644a"
   },
   {
     "section": "drugs",
     "scenario": "01-injects",
-    "file": "01-injects__04__drugs-when.png",
+    "file": "01-injects__03__drugs-when.png",
     "title": "When did Alex last use these drugs?",
     "url": "http://localhost:3000/san-training/prison/drugs-when.html",
     "note": "",
@@ -972,12 +972,12 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "2eaeb87e42a312bd83a3b69e7e9ea00282575edceae47dbf3a88c1b318b6ebf7"
+    "sha256": "3d31397f4df833f2c5c185b8fb719d9bb33d2d61acfba1dfa9eb2bfca8009655"
   },
   {
     "section": "drugs",
     "scenario": "01-injects",
-    "file": "01-injects__05__drugs-before.png",
+    "file": "01-injects__04__drugs-before.png",
     "title": "Drug use background",
     "url": "http://localhost:3000/san-training/prison/drugs-before.html",
     "note": "",
@@ -987,12 +987,12 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "eaa208649c37114dcc7ff1c01d689a7dcb44ad5e3d165289c6827ba646691fd4"
+    "sha256": "92fac21a64b7f2c5834065369eef52b6aef74a11edf3f705524bc82c9da90597"
   },
   {
     "section": "drugs",
     "scenario": "01-injects",
-    "file": "01-injects__06__drugs-injected.png",
+    "file": "01-injects__05__drugs-injected.png",
     "title": "When did Alex inject drugs?",
     "url": "http://localhost:3000/san-training/prison/drugs-injected.html",
     "note": "",
@@ -1002,27 +1002,27 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "e054f489dcac0a4fde6f35d5308a221d34917d1514e2060fbd2e073786361657"
+    "sha256": "2cf9e5e191b3634728fa98a77587e6dc50113b00a84da7383fde9b687a5eec40"
   },
   {
     "section": "drugs",
     "scenario": "01-injects",
-    "file": "01-injects__07__drugs-help.png",
-    "title": "Does anything help Alex to stop or reduce their drug use?",
+    "file": "01-injects__06__drugs-help.png",
+    "title": "Drug use",
     "url": "http://localhost:3000/san-training/prison/drugs-help.html",
     "note": "",
-    "heading": "Does anything help Alex to stop or reduce their drug use?",
+    "heading": "Drug use",
     "tab": "",
     "stage": "questions",
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "5fadd8bd1d25b6cff52a90426f759f97501b623e91554d37ffafedbefc0cf904"
+    "sha256": "91fd0c9b86e0d3d3fcb9e3e1f17edcb77877ee5fbef91245443b5840cba03402"
   },
   {
     "section": "drugs",
     "scenario": "01-injects",
-    "file": "01-injects__08__drugs-changes.png",
+    "file": "01-injects__07__drugs-changes.png",
     "title": "Does Alex want to make changes to their drug use?",
     "url": "http://localhost:3000/san-training/prison/drugs-changes.html",
     "note": "",
@@ -1037,7 +1037,7 @@
   {
     "section": "drugs",
     "scenario": "01-injects",
-    "file": "01-injects__09__drugs-summary-summary.png",
+    "file": "01-injects__08__drugs-summary-summary.png",
     "title": "Drug use - Summary",
     "url": "http://localhost:3000/san-training/prison/drugs-summary.html",
     "note": "",
@@ -1047,12 +1047,12 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "b85732e1a56f98ea3cd97fdc153e233408529c488178082c8538e4417ed0a6e4"
+    "sha256": "8e7331f02ec477f33341b0035bb2ed3c31e69645b8acd9a24a4bd86ba4a6c5e1"
   },
   {
     "section": "drugs",
     "scenario": "01-injects",
-    "file": "01-injects__10__drugs-summary-analysis.png",
+    "file": "01-injects__09__drugs-summary-analysis.png",
     "title": "Drug use - Practitioner analysis",
     "url": "http://localhost:3000/san-training/prison/drugs-summary.html#practitioner-analysis",
     "note": "Practitioner analysis: answer the three questions.",
@@ -1067,7 +1067,7 @@
   {
     "section": "drugs",
     "scenario": "01-injects",
-    "file": "01-injects__11__drugs-summary-analysis-answered.png",
+    "file": "01-injects__10__drugs-summary-analysis-answered.png",
     "title": "Drug use - Practitioner analysis",
     "url": "http://localhost:3000/san-training/prison/drugs-summary.html#practitioner-analysis",
     "note": "All three questions answered No. Select Mark as complete.",
@@ -1082,7 +1082,7 @@
   {
     "section": "drugs",
     "scenario": "01-injects",
-    "file": "01-injects__12__drugs-summary-complete.png",
+    "file": "01-injects__11__drugs-summary-complete.png",
     "title": "Drug use - Practitioner analysis - Complete",
     "url": "http://localhost:3000/san-training/prison/drugs-summary.html#practitioner-analysis",
     "note": "Marked as complete. The blue tick confirms completion, which persists after refresh.",
@@ -1107,42 +1107,27 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "76539c5cfdfae1b16f7dc13c110f8ccf59dcc4fbcb8a270572ecd8767d65f1bb"
+    "sha256": "1d8b0626ee8bf33f9090d73bf06520f8928471b7d88639682e1d41e8bfe3e6a2"
   },
   {
     "section": "drugs",
     "scenario": "02-no-inject",
-    "file": "02-no-inject__02__drugs-custody.png",
-    "title": "Is there evidence Alex has been using drugs in custody?",
-    "url": "http://localhost:3000/san-training/prison/drugs-custody.html",
-    "note": "",
-    "heading": "Is there evidence Alex has been using drugs in custody?",
-    "tab": "",
-    "stage": "questions",
-    "complete": false,
-    "answeredAnalysisQuestions": 0,
-    "phase": "beta",
-    "sha256": "92fa0a4d291957212c5f7599df609e621ecd995f96bf6e7e81a52886abd5ab76"
-  },
-  {
-    "section": "drugs",
-    "scenario": "02-no-inject",
-    "file": "02-no-inject__03__drugs-types.png",
-    "title": "Which drugs did Alex use before custody?",
+    "file": "02-no-inject__02__drugs-types.png",
+    "title": "Which drugs has Alex used?",
     "url": "http://localhost:3000/san-training/prison/drugs-types.html",
     "note": "",
-    "heading": "Which drugs did Alex use before custody?",
+    "heading": "Which drugs has Alex used?",
     "tab": "",
     "stage": "questions",
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "b736108bf07e516e401aa2b4414f2634d76727ba17a70975feac544a9f3560cb"
+    "sha256": "a3d98dd84b1d5d004e64450118e278b657b58fdbd5424bc9df8f9eeb04ff0e83"
   },
   {
     "section": "drugs",
     "scenario": "02-no-inject",
-    "file": "02-no-inject__04__drugs-when.png",
+    "file": "02-no-inject__03__drugs-when.png",
     "title": "When did Alex last use these drugs?",
     "url": "http://localhost:3000/san-training/prison/drugs-when.html",
     "note": "",
@@ -1152,12 +1137,12 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "5bf0e28c6d275f8fad77db8c1cb58dccc81796840d908690b95ee0484a0606c5"
+    "sha256": "6744ed4d3737ecec5c606bb01ff42fa71bb6301eb13d78a6a93e711d08fa9d12"
   },
   {
     "section": "drugs",
     "scenario": "02-no-inject",
-    "file": "02-no-inject__05__drugs-before.png",
+    "file": "02-no-inject__04__drugs-before.png",
     "title": "Drug use background",
     "url": "http://localhost:3000/san-training/prison/drugs-before.html",
     "note": "",
@@ -1167,12 +1152,12 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "4aa0cdbd1d5201b16a14e4d5ee2070577b86fdf32a7495eccef71ef671a43196"
+    "sha256": "dad2c9661535c1852dc5ac15c9e948e27e873136e20dcf369678b3c5d3906897"
   },
   {
     "section": "drugs",
     "scenario": "02-no-inject",
-    "file": "02-no-inject__06__drugs-help-past.png",
+    "file": "02-no-inject__05__drugs-help-past.png",
     "title": "Has anything helped Alex to stop or reduce their drug use in the past?",
     "url": "http://localhost:3000/san-training/prison/drugs-help-past.html",
     "note": "",
@@ -1187,7 +1172,7 @@
   {
     "section": "drugs",
     "scenario": "02-no-inject",
-    "file": "02-no-inject__07__drugs-changes.png",
+    "file": "02-no-inject__06__drugs-changes.png",
     "title": "Does Alex want to make changes to their drug use?",
     "url": "http://localhost:3000/san-training/prison/drugs-changes.html",
     "note": "",
@@ -1202,7 +1187,7 @@
   {
     "section": "drugs",
     "scenario": "02-no-inject",
-    "file": "02-no-inject__08__drugs-summary-summary.png",
+    "file": "02-no-inject__07__drugs-summary-summary.png",
     "title": "Drug use - Summary",
     "url": "http://localhost:3000/san-training/prison/drugs-summary.html",
     "note": "",
@@ -1212,12 +1197,12 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "43aa481a01fa85418793eb83ad4c6b264b5f6a3bc88be178e537a35a8ab5c430"
+    "sha256": "cc5e3592a43942c366d51bd5fabf42b498b3ebcc73af6e2934e7892371a99eea"
   },
   {
     "section": "drugs",
     "scenario": "02-no-inject",
-    "file": "02-no-inject__09__drugs-summary-analysis.png",
+    "file": "02-no-inject__08__drugs-summary-analysis.png",
     "title": "Drug use - Practitioner analysis",
     "url": "http://localhost:3000/san-training/prison/drugs-summary.html#practitioner-analysis",
     "note": "Practitioner analysis: answer the three questions.",
@@ -1232,7 +1217,7 @@
   {
     "section": "drugs",
     "scenario": "02-no-inject",
-    "file": "02-no-inject__10__drugs-summary-analysis-answered.png",
+    "file": "02-no-inject__09__drugs-summary-analysis-answered.png",
     "title": "Drug use - Practitioner analysis",
     "url": "http://localhost:3000/san-training/prison/drugs-summary.html#practitioner-analysis",
     "note": "All three questions answered No. Select Mark as complete.",
@@ -1247,7 +1232,7 @@
   {
     "section": "drugs",
     "scenario": "02-no-inject",
-    "file": "02-no-inject__11__drugs-summary-complete.png",
+    "file": "02-no-inject__10__drugs-summary-complete.png",
     "title": "Drug use - Practitioner analysis - Complete",
     "url": "http://localhost:3000/san-training/prison/drugs-summary.html#practitioner-analysis",
     "note": "Marked as complete. The blue tick confirms completion, which persists after refresh.",
@@ -1262,55 +1247,25 @@
   {
     "section": "drugs",
     "scenario": "02-no-inject",
-    "file": "02-no-inject__12__drugs-custody-previous-custody.png",
-    "title": "Is there evidence Alex has been using drugs in custody?",
-    "url": "http://localhost:3000/san-training/prison/drugs-custody.html",
-    "note": "Alternate route: no evidence of drug use in custody. The No radio and optional details are restored.",
-    "heading": "Is there evidence Alex has been using drugs in custody?",
-    "tab": "",
-    "stage": "previous-custody",
-    "complete": false,
-    "answeredAnalysisQuestions": 0,
-    "phase": "beta",
-    "sha256": "92fa0a4d291957212c5f7599df609e621ecd995f96bf6e7e81a52886abd5ab76"
-  },
-  {
-    "section": "drugs",
-    "scenario": "02-no-inject",
-    "file": "02-no-inject__13__drugs-types-previous-types.png",
-    "title": "Which drugs did Alex use before custody?",
-    "url": "http://localhost:3000/san-training/prison/drugs-types.html",
-    "note": "With custody use set to No, the heading refers to use before custody and the custody hint is removed.",
-    "heading": "Which drugs did Alex use before custody?",
-    "tab": "",
-    "stage": "previous-types",
-    "complete": false,
-    "answeredAnalysisQuestions": 0,
-    "phase": "beta",
-    "sha256": "47b3b2740952cc779d68721e6c3c198ed2b2183422c74ed7bccc9ad85944d15d"
-  },
-  {
-    "section": "drugs",
-    "scenario": "02-no-inject",
-    "file": "02-no-inject__14__drugs-injected-previous-injection.png",
+    "file": "02-no-inject__11__drugs-injected-previous-injection.png",
     "title": "When did Alex inject drugs?",
     "url": "http://localhost:3000/san-training/prison/drugs-injected.html",
-    "note": "Alternate route: the injection timing question uses radios and no longer has the select hint.",
+    "note": "Alternate route: injection was more than 6 months ago.",
     "heading": "When did Alex inject drugs?",
     "tab": "",
     "stage": "previous-injection",
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "c089ab9c81ba3786be9032510053112731ff2375f2ca2124db16020748e1e078"
+    "sha256": "f483a4c6991113fa6252cfd1fd4ac6981e0d121f52243a56c334bbe7a9df9fa4"
   },
   {
     "section": "drugs",
     "scenario": "02-no-inject",
-    "file": "02-no-inject__15__drugs-help-past-previous-help.png",
+    "file": "02-no-inject__12__drugs-help-past-previous-help.png",
     "title": "Has anything helped Alex to stop or reduce their drug use in the past?",
     "url": "http://localhost:3000/san-training/prison/drugs-help-past.html",
-    "note": "More than 6 months before custody routes to the past-help page with the past-tense question as the H1.",
+    "note": "More than 6 months ago routes to the past-help page with the past-tense question as the H1.",
     "heading": "Has anything helped Alex to stop or reduce their drug use in the past?",
     "tab": "",
     "stage": "previous-help",
@@ -1322,32 +1277,32 @@
   {
     "section": "drugs",
     "scenario": "02-no-inject",
-    "file": "02-no-inject__16__drugs-types-other-selected.png",
-    "title": "Which drugs did Alex use before custody?",
+    "file": "02-no-inject__13__drugs-types-other-selected.png",
+    "title": "Which drugs has Alex used?",
     "url": "http://localhost:3000/san-training/prison/drugs-types.html",
     "note": "Selecting Other reveals a drug name field. Save and continue adds the named drug to the next page.",
-    "heading": "Which drugs did Alex use before custody?",
+    "heading": "Which drugs has Alex used?",
     "tab": "",
     "stage": "other-selected",
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "22edeef86459b3ad7f9e995c8d8173d0a976e28c5d0471ebaefd178e4f0c9da8"
+    "sha256": "dfe4280e3489d6c00661f8407b1b1ff86058233b71e521c8bb720655e3d534bd"
   },
   {
     "section": "drugs",
     "scenario": "02-no-inject",
-    "file": "02-no-inject__17__drugs-when-other-when.png",
-    "title": "What other drugs did Alex use before custody?",
+    "file": "02-no-inject__14__drugs-when-other-when.png",
+    "title": "What other drugs did Alex use?",
     "url": "http://localhost:3000/san-training/prison/drugs-when.html",
     "note": "The named drug appears as a normal item in the list with radios. The Add another drug button is hidden.",
-    "heading": "What other drugs did Alex use before custody?",
+    "heading": "What other drugs did Alex use?",
     "tab": "",
     "stage": "other-when",
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "4811c85e238634e0c0b547a6c65d13184e0f4913a767166e307737f46ccac6da"
+    "sha256": "635ee74d9d6a763b7d21d8881f46c49496feb811180c41f1dbf7ca61bbd19419"
   },
   {
     "section": "drugs",
@@ -1362,7 +1317,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "7a9fa8e104cdf6297b350ef3d167cb54e7eb628baaa0acf1b844b5f5925264b1"
+    "sha256": "311ec192239e544fe420327533cff6ff54f6a84a132618d1d30dc2e1d948b9c4"
   },
   {
     "section": "drugs",
@@ -1827,7 +1782,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "2f14bbb35d0ea2a4d81efcdc361522b2b34cd2547cabaaefad45ec2ffd857681"
+    "sha256": "ba9918d2802d586cce8e83c43a59479930df403dd869102c240c3e670a4976fd"
   },
   {
     "section": "relationships",
@@ -1842,7 +1797,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "fdbd4a28e8ab314ed655e55eafc141972bf93d6667091917262a66b24d857345"
+    "sha256": "ba3826c4d7edc24f44aaff8eafc7cf9acd2ba81ab360d1dcfd7f159462e7edc6"
   },
   {
     "section": "relationships",
@@ -1962,7 +1917,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "23f6b927e6c2d7e0d3fc776efcc43143b0c7b65d53b230fb5adae499c6fd9e3c"
+    "sha256": "7ca1dea5e0fab89f0ff9329a1ae59761d5edfd838215d881acde73666886e1cf"
   },
   {
     "section": "relationships",
@@ -2022,7 +1977,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "4aad98eea1f5791ab3e691a3156e6602ad7c24e50e2dd2e2ca73f82bb081a2fe"
+    "sha256": "84691270c27263ed0b553e020c623cb2f87b970a944372b9d5bc55f80318c221"
   },
   {
     "section": "relationships",
@@ -2382,22 +2337,22 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "414bb3ae9dfc3ca82cf1a4e9b4a394052e707e1fc84e2d9d9e4058667a475d28"
+    "sha256": "e8d7d456dbbe34e81fa27fb008974f1f92626a2550d3ea104433b76d99490921"
   },
   {
     "section": "offence",
     "scenario": "01-direct-victim",
     "file": "01-direct-victim__02__offence-analysis-victim.png",
-    "title": "What are the victim's details?",
+    "title": "Offence analysis",
     "url": "http://localhost:3000/san-training/prison/offence-analysis-victim?victim=0",
-    "note": "",
-    "heading": "What are the victim's details?",
+    "note": "Victim details with Alex's friend selected.",
+    "heading": "Offence analysis",
     "tab": "",
     "stage": "questions",
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "6f7d7750632c1d5793902cd3304388a891ded4d26fb2bd839246c1233c949555"
+    "sha256": "f9a7e14206396434b162044e462ad08e4e6ce64fc59e8bbe08c11c9e457065b9"
   },
   {
     "section": "offence",
@@ -2412,7 +2367,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "06c093c3ed2cd2fd95e95e966546521d6f5ccff91097c4c4036a44bd8323f630"
+    "sha256": "24e4c5d697f614334510e373d04cadf1f8404d36e5f0a26fc20d2d3db98d9abc"
   },
   {
     "section": "offence",
@@ -2427,7 +2382,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "d84e32ec026f77962507b4ce75e7aed60a32392b003a7c8325bd1c97b4a0c271"
+    "sha256": "3b5b88020c45a4e92e510c32cab14ef7a3caa5461445b870e535719855835fe8"
   },
   {
     "section": "offence",
@@ -2457,7 +2412,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "fb5f595de65a8b40ef59be6d4010e7c647b247fecf754e918358bb94723cc161"
+    "sha256": "265533ab50b74d6a0b074c5cb0e133afa9398ce4db2d263723fde630bb628566"
   },
   {
     "section": "offence",
@@ -2465,29 +2420,44 @@
     "file": "01-direct-victim__07__offence-analysis-summary-summary.png",
     "title": "Offence analysis - Summary",
     "url": "http://localhost:3000/san-training/prison/offence-analysis-summary.html",
-    "note": "",
+    "note": "Review the answers, then go to Practitioner analysis to mark the section as complete.",
     "heading": "Offence analysis",
     "tab": "Summary",
     "stage": "summary",
-    "complete": true,
+    "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "1b179a2321f2f9405a7a3dbd539789d74cbd3d8e313fc964e0f086703f644501"
+    "sha256": "48c25882fa7effc3179a03d85007f9e47e28499c57e5b3f4566a806006f061ab"
   },
   {
     "section": "offence",
     "scenario": "01-direct-victim",
-    "file": "01-direct-victim__08__offence-analysis-summary-complete.png",
-    "title": "Offence analysis - Summary - Complete",
-    "url": "http://localhost:3000/san-training/prison/offence-analysis-summary.html",
-    "note": "Offence analysis completes directly from the final questions, without a practitioner-analysis tab. The blue tick confirms completion.",
+    "file": "01-direct-victim__08__offence-analysis-summary-analysis.png",
+    "title": "Offence analysis - Practitioner analysis",
+    "url": "http://localhost:3000/san-training/prison/offence-analysis-summary.html#practitioner-analysis",
+    "note": "Select Mark as complete on the Practitioner analysis tab.",
     "heading": "Offence analysis",
-    "tab": "Summary",
+    "tab": "Practitioner analysis",
+    "stage": "analysis",
+    "complete": false,
+    "answeredAnalysisQuestions": 0,
+    "phase": "beta",
+    "sha256": "b6856b5447dcf6946048e6a2ac348ef1b3e40baed448191d4f9c5856721bdc46"
+  },
+  {
+    "section": "offence",
+    "scenario": "01-direct-victim",
+    "file": "01-direct-victim__09__offence-analysis-summary-complete.png",
+    "title": "Offence analysis - Practitioner analysis - Complete",
+    "url": "http://localhost:3000/san-training/prison/offence-analysis-summary.html#practitioner-analysis",
+    "note": "Marked as complete. The blue tick confirms completion, which persists after refresh.",
+    "heading": "Offence analysis",
+    "tab": "Practitioner analysis",
     "stage": "complete",
     "complete": true,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "1b179a2321f2f9405a7a3dbd539789d74cbd3d8e313fc964e0f086703f644501"
+    "sha256": "98bd69bf7f91e9257ba67059f46876ae4ec8a2c20c64172e0d19ac5233b5ba72"
   },
   {
     "section": "offence",
@@ -2502,7 +2472,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "7fe5a6027eece863adf5dde9d1801165c34044f4e1f21a907da2455c2835d4f9"
+    "sha256": "eae45d97960a35b93cf8836e4e8dbfcf801e6ad8e63f9441be0b87fab245e963"
   },
   {
     "section": "offence",
@@ -2532,7 +2502,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "fb5f595de65a8b40ef59be6d4010e7c647b247fecf754e918358bb94723cc161"
+    "sha256": "265533ab50b74d6a0b074c5cb0e133afa9398ce4db2d263723fde630bb628566"
   },
   {
     "section": "offence",
@@ -2540,29 +2510,44 @@
     "file": "02-other__04__offence-analysis-summary-summary.png",
     "title": "Offence analysis - Summary",
     "url": "http://localhost:3000/san-training/prison/offence-analysis-summary.html",
-    "note": "",
+    "note": "Review the answers, then go to Practitioner analysis to mark the section as complete.",
     "heading": "Offence analysis",
     "tab": "Summary",
     "stage": "summary",
-    "complete": true,
+    "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "0f7b26a05bcd50e5ee1ef673d8633e94176a3ce8376d8f50adb3fc1a6823b8a1"
+    "sha256": "3bfddea2571934c6943b3de17d74b6152b785ecd96d7cf901fb0aa19f157264a"
   },
   {
     "section": "offence",
     "scenario": "02-other",
-    "file": "02-other__05__offence-analysis-summary-complete.png",
-    "title": "Offence analysis - Summary - Complete",
-    "url": "http://localhost:3000/san-training/prison/offence-analysis-summary.html",
-    "note": "Offence analysis completes directly from the final questions, without a practitioner-analysis tab. The blue tick confirms completion.",
+    "file": "02-other__05__offence-analysis-summary-analysis.png",
+    "title": "Offence analysis - Practitioner analysis",
+    "url": "http://localhost:3000/san-training/prison/offence-analysis-summary.html#practitioner-analysis",
+    "note": "Select Mark as complete on the Practitioner analysis tab.",
     "heading": "Offence analysis",
-    "tab": "Summary",
+    "tab": "Practitioner analysis",
+    "stage": "analysis",
+    "complete": false,
+    "answeredAnalysisQuestions": 0,
+    "phase": "beta",
+    "sha256": "b6856b5447dcf6946048e6a2ac348ef1b3e40baed448191d4f9c5856721bdc46"
+  },
+  {
+    "section": "offence",
+    "scenario": "02-other",
+    "file": "02-other__06__offence-analysis-summary-complete.png",
+    "title": "Offence analysis - Practitioner analysis - Complete",
+    "url": "http://localhost:3000/san-training/prison/offence-analysis-summary.html#practitioner-analysis",
+    "note": "Marked as complete. The blue tick confirms completion, which persists after refresh.",
+    "heading": "Offence analysis",
+    "tab": "Practitioner analysis",
     "stage": "complete",
     "complete": true,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "0f7b26a05bcd50e5ee1ef673d8633e94176a3ce8376d8f50adb3fc1a6823b8a1"
+    "sha256": "98bd69bf7f91e9257ba67059f46876ae4ec8a2c20c64172e0d19ac5233b5ba72"
   },
   {
     "section": "assessment",
