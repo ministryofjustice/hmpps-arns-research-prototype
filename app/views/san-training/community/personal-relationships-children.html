@@ -18,23 +18,30 @@
         <h1 class="govuk-fieldset__heading">Are there any children in Alex’s life?</h1>
       </legend>
       <div id="relationships-children-hint" class="govuk-hint">
-        <p class="govuk-hint">This refers to any children (under 18) Alex has regular contact with, even if they do not have parental responsibility.</p>
+        <p class="govuk-hint">This refers to any children (under 18 years) Alex has regular contact with, even if they do not have parental responsibility.</p>
+        <p class="govuk-hint">Contact can be in person, by phone or by video call.</p>
         <p class="govuk-hint">Select all that apply.</p>
       </div>
       <div class="govuk-checkboxes" data-module="govuk-checkboxes">
         <div class="govuk-checkboxes__item">
           <input class="govuk-checkboxes__input" id="children-lived-with" name="relationships_children" type="checkbox" value="lived-with" data-aria-controls="conditional-children-lived-with">
           <label class="govuk-label govuk-checkboxes__label" for="children-lived-with">Yes, children that live with them</label>
-          <div class="govuk-checkboxes__conditional govuk-checkboxes__conditional--hidden" id="conditional-children-lived-with">
-            <label class="govuk-label" for="relationships-children-details">Details of children living with Alex</label>
-            <div class="govuk-hint" id="relationships-children-details-hint">Include the name, age and sex of any children, and their relationship to Alex.</div>
-            <textarea class="govuk-textarea" id="relationships-children-details" name="relationships_children_details" rows="5" maxlength="400" aria-describedby="relationships-children-details-hint relationships-children-details-info"></textarea>
-            <div class="govuk-hint san-character-count" data-san-character-count="relationships-children-details" id="relationships-children-details-info">You have 400 characters remaining</div>
-          </div>
+        </div>
+        <div class="govuk-checkboxes__conditional govuk-checkboxes__conditional--hidden" id="conditional-children-lived-with">
+          <label class="govuk-label govuk-visually-hidden" for="relationships-children-details">Details of children living with Alex</label>
+          <div class="govuk-hint" id="relationships-children-details-hint">Include the name, age and sex of any children, their relationship to Alex and details of any current contact.</div>
+          <textarea class="govuk-textarea" id="relationships-children-details" name="relationships_children_details" rows="5" maxlength="2000" aria-describedby="relationships-children-details-hint relationships-children-details-info"></textarea>
+          <div class="govuk-hint san-character-count" data-san-character-count="relationships-children-details" id="relationships-children-details-info">You have 2,000 characters remaining</div>
         </div>
         <div class="govuk-checkboxes__item">
-          <input class="govuk-checkboxes__input" id="children-not-lived-with" name="relationships_children" type="checkbox" value="not-lived-with">
+          <input class="govuk-checkboxes__input" id="children-not-lived-with" name="relationships_children" type="checkbox" value="not-lived-with" data-aria-controls="conditional-children-not-lived-with">
           <label class="govuk-label govuk-checkboxes__label" for="children-not-lived-with">Yes, children they have regular contact with, but do not live with</label>
+        </div>
+        <div class="govuk-checkboxes__conditional govuk-checkboxes__conditional--hidden" id="conditional-children-not-lived-with">
+          <label class="govuk-label govuk-visually-hidden" for="relationships-children-not-lived-with-details">Details of children Alex has regular contact with but does not live with</label>
+          <div class="govuk-hint" id="relationships-children-not-lived-with-details-hint">Include the name, age and sex of any children, their relationship to Alex and details of any current contact.</div>
+          <textarea class="govuk-textarea" id="relationships-children-not-lived-with-details" name="relationships_children_not_lived_with_details" rows="5" maxlength="2000" aria-describedby="relationships-children-not-lived-with-details-hint relationships-children-not-lived-with-details-info"></textarea>
+          <div class="govuk-hint san-character-count" data-san-character-count="relationships-children-not-lived-with-details" id="relationships-children-not-lived-with-details-info">You have 2,000 characters remaining</div>
         </div>
         <div class="govuk-checkboxes__divider">or</div>
         <div class="govuk-checkboxes__item">

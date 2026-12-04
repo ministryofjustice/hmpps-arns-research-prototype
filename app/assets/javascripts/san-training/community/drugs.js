@@ -325,7 +325,7 @@ const drugCard = (session, id) => {
 
   return `<div class="govuk-summary-card">
     <div class="govuk-summary-card__title-wrapper">
-      <h3 class="govuk-summary-card__title">${escapeHtml(drugLabel(session, id))}</h3>
+      <h2 class="govuk-summary-card__title">${escapeHtml(drugLabel(session, id))}</h2>
       <ul class="govuk-summary-card__actions">
         <li class="govuk-summary-card__action">
           <a class="govuk-link" href="${id.startsWith('extra-') ? summaryChangeHref('drugs-when', `last-used-${id}`) : summaryChangeHref('drugs-types', 'drug-types')}">Change<span class="govuk-visually-hidden"> (${escapeHtml(drugLabel(session, id))})</span></a>
@@ -359,12 +359,12 @@ const drugRows = (session) => {
   const older = olderDrugs(session)
 
   if (recent.length) {
-    parts.push('<h2 class="govuk-heading-m">Used in the last 6 months</h2>')
+    parts.push('<h2 class="govuk-heading-m san-is-hidden" hidden>Used in the last 6 months</h2>')
     parts.push(recent.map((id) => drugCard(session, id)).join(''))
   }
 
   if (older.length) {
-    parts.push('<h2 class="govuk-heading-m">Used more than 6 months ago</h2>')
+    parts.push('<h2 class="govuk-heading-m san-is-hidden" hidden>Used more than 6 months ago</h2>')
     parts.push(older.map((id) => drugCard(session, id)).join(''))
   }
 
@@ -852,7 +852,7 @@ const extraFrequencyHtml = (session, id, withSpacing) => {
   return `<div class="govuk-form-group${withSpacing ? ' san-question' : ''}" data-du-frequency="${escapeHtml(id)}" data-du-frequency-extra-item data-san-error-group="frequency-${escapeHtml(id)}">
       <fieldset class="govuk-fieldset" id="frequency-${escapeHtml(id)}">
         <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
-          <h3 class="govuk-fieldset__heading">${label}</h3>
+          <h2 class="govuk-fieldset__heading">${label}</h2>
         </legend>
         <p class="govuk-body govuk-!-font-weight-bold govuk-!-margin-bottom-2">How often was Alex using this drug?</p>
         <div class="govuk-radios govuk-radios--inline" data-module="govuk-radios">
@@ -861,8 +861,7 @@ const extraFrequencyHtml = (session, id, withSpacing) => {
       </fieldset>
       <div class="govuk-form-group san-question" id="frequency-${escapeHtml(id)}-use">
         <label class="govuk-label govuk-!-font-weight-bold" for="frequency-${escapeHtml(id)}-details">Give details about Alex's use of ${sentenceDrugLabel(label)} (optional)</label>
-        <div id="frequency-${escapeHtml(id)}-details-hint" class="govuk-hint">Consider why they started using, their history, and any triggers.</div>
-        <textarea class="govuk-textarea" id="frequency-${escapeHtml(id)}-details" name="frequency_${escapeHtml(id)}_details" rows="5" maxlength="2000" aria-describedby="frequency-${escapeHtml(id)}-details-hint"></textarea>
+        <textarea class="govuk-textarea" id="frequency-${escapeHtml(id)}-details" name="frequency_${escapeHtml(id)}_details" rows="5" maxlength="2000"></textarea>
         <div class="govuk-hint san-character-count" data-san-character-count="frequency-${escapeHtml(id)}-details">You have 2,000 characters remaining</div>
       </div>
     </div>`
@@ -921,7 +920,6 @@ const applyBeforePage = (session) => {
   setHidden(recentSection, !recent.length)
   setHidden(olderSection, !older.length)
   setHidden(document.querySelector('[data-du-frequency-help]'), !recent.length && !older.length)
-  setHidden(document.querySelector('[data-du-older-break]'), !recent.length)
 
   DRUG_IDS.forEach((id) => {
     document.querySelectorAll(`[data-du-frequency="${id}"]`).forEach((block) => {

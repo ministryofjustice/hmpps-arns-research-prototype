@@ -615,6 +615,21 @@
     "sha256": "5788726c33affa8e5566ee0ea0be16340ad2458bd917cafb6bc3fbde108b90b4"
   },
   {
+    "section": "employment",
+    "scenario": "03-reading-support",
+    "file": "03-reading-support__09__employment-difficulty-multiple-support.png",
+    "title": "Employment and education",
+    "url": "http://localhost:3000/san-training/community/employment-difficulty.html",
+    "note": "Alternate layout: when more than one support area is selected, the section name is the heading and the questions sit below it.",
+    "heading": "Employment and education",
+    "tab": "",
+    "stage": "multiple-support",
+    "complete": false,
+    "answeredAnalysisQuestions": 0,
+    "phase": "beta",
+    "sha256": "940e405286da86967d5ea076b40a70fe69500585af1c7183b38ff115e1ec76fe"
+  },
+  {
     "section": "finances",
     "scenario": "01-full-follow-on",
     "file": "01-full-follow-on__01__finances.png",
@@ -867,7 +882,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "cd85161ccca29d2bef21aecb668a7eb22ebefb675bf4d5d589111cc5666a0e36"
+    "sha256": "7dd2aad027b031637aa9ea4cf06271e0c71c3959d34d308b75c1e309dbb7c25b"
   },
   {
     "section": "drugs",
@@ -882,7 +897,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "31fbfc3d8f163f3127ef60cb459418e22b9ceccd867017a1d3ab2bdf025eb0e9"
+    "sha256": "a0c3f26196039f1037e0bb85ae63c2cce7dc94bdfd789311276344ed0577dd29"
   },
   {
     "section": "drugs",
@@ -897,7 +912,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "350bd2d2a1d1ca37b2baf914320538d257af08c7860be75b28a72ab29443181e"
+    "sha256": "92fac21a64b7f2c5834065369eef52b6aef74a11edf3f705524bc82c9da90597"
   },
   {
     "section": "drugs",
@@ -918,16 +933,16 @@
     "section": "drugs",
     "scenario": "01-injects",
     "file": "01-injects__06__drugs-help.png",
-    "title": "Does anything help Alex to stop or reduce their drug use?",
+    "title": "Drug use",
     "url": "http://localhost:3000/san-training/community/drugs-help.html",
     "note": "",
-    "heading": "Does anything help Alex to stop or reduce their drug use?",
+    "heading": "Drug use",
     "tab": "",
     "stage": "questions",
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "5fadd8bd1d25b6cff52a90426f759f97501b623e91554d37ffafedbefc0cf904"
+    "sha256": "edd8561e654a5e7ecf1fc36671d9d757bd7d4ae5201196e98b6558dda4dbd165"
   },
   {
     "section": "drugs",
@@ -957,7 +972,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "456000e9148f51b8a1fd2ac5adb5097b057d87632b4c74be46aeb6ecc45ffc0a"
+    "sha256": "95f527bf8fd8e2862f7dfd2968e439f47317f33793ceaa76fdf413968f5b2261"
   },
   {
     "section": "drugs",
@@ -1062,7 +1077,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "450033507ae25b8fa7c7c008f3d3d0d3df8e40a0351797773f723cc480e4b11d"
+    "sha256": "dad2c9661535c1852dc5ac15c9e948e27e873136e20dcf369678b3c5d3906897"
   },
   {
     "section": "drugs",
@@ -1107,7 +1122,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "ff784dbe7d3a95cd10e8d49cd67207d3c344f392f0a0aa34a276cbf9dd57acde"
+    "sha256": "57d20ba183e78bb1a24527faf3a59b5dec44111fe6d653f4d175c80d83139f73"
   },
   {
     "section": "drugs",
@@ -1160,14 +1175,14 @@
     "file": "02-no-inject__11__drugs-injected-previous-injection.png",
     "title": "When did Alex inject drugs?",
     "url": "http://localhost:3000/san-training/community/drugs-injected.html",
-    "note": "Alternate route: the injection timing question uses radios and no longer has the select hint.",
+    "note": "Alternate route: injection was more than 6 months ago.",
     "heading": "When did Alex inject drugs?",
     "tab": "",
     "stage": "previous-injection",
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "7293b3d93de5136d668691b9e136453447427f001f33c252e73d7d8e5cc93605"
+    "sha256": "f483a4c6991113fa6252cfd1fd4ac6981e0d121f52243a56c334bbe7a9df9fa4"
   },
   {
     "section": "drugs",
@@ -1175,7 +1190,7 @@
     "file": "02-no-inject__12__drugs-help-past-previous-help.png",
     "title": "Has anything helped Alex to stop or reduce their drug use in the past?",
     "url": "http://localhost:3000/san-training/community/drugs-help-past.html",
-    "note": "More than 6 months before custody routes to the past-help page with the past-tense question as the H1.",
+    "note": "More than 6 months ago routes to the past-help page with the past-tense question as the H1.",
     "heading": "Has anything helped Alex to stop or reduce their drug use in the past?",
     "tab": "",
     "stage": "previous-help",
@@ -1212,7 +1227,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "5036511ab8417b279c19d216e4f925572bfa8c2bf79391fa6d3b9681e328fa59"
+    "sha256": "c9063792b40f0181cbf15163a7c7f0be59d6ff48e37bc79ed1311f5aa23fb8a3"
   },
   {
     "section": "drugs",
@@ -1692,7 +1707,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "2f14bbb35d0ea2a4d81efcdc361522b2b34cd2547cabaaefad45ec2ffd857681"
+    "sha256": "00f3932b7778083fcb8c6d4b43bd0d2d2d30ad2bae61fa7bb8d5dbbe3e765964"
   },
   {
     "section": "relationships",
@@ -1827,7 +1842,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "138858394caf43c5729806e8b655d7e91ddddbeb70b15ba729cd6b49290a4a12"
+    "sha256": "d7b9b9a52931d9971f525a075afd349bb1738fc1a2d83929a44c4e119911dddd"
   },
   {
     "section": "relationships",
@@ -1887,7 +1902,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "4aad98eea1f5791ab3e691a3156e6602ad7c24e50e2dd2e2ca73f82bb081a2fe"
+    "sha256": "8ed765ad9ca076483bf493c1ce089df8f089592b778c06053b2e252ef54392b1"
   },
   {
     "section": "relationships",
@@ -2247,22 +2262,22 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "414bb3ae9dfc3ca82cf1a4e9b4a394052e707e1fc84e2d9d9e4058667a475d28"
+    "sha256": "e8d7d456dbbe34e81fa27fb008974f1f92626a2550d3ea104433b76d99490921"
   },
   {
     "section": "offence",
     "scenario": "01-direct-victim",
     "file": "01-direct-victim__02__offence-analysis-victim.png",
-    "title": "What are the victim's details?",
+    "title": "Offence analysis",
     "url": "http://localhost:3000/san-training/community/offence-analysis-victim?victim=0",
-    "note": "",
-    "heading": "What are the victim's details?",
+    "note": "Victim details with Alex's friend selected.",
+    "heading": "Offence analysis",
     "tab": "",
     "stage": "questions",
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "6f7d7750632c1d5793902cd3304388a891ded4d26fb2bd839246c1233c949555"
+    "sha256": "f9a7e14206396434b162044e462ad08e4e6ce64fc59e8bbe08c11c9e457065b9"
   },
   {
     "section": "offence",
@@ -2277,7 +2292,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "06c093c3ed2cd2fd95e95e966546521d6f5ccff91097c4c4036a44bd8323f630"
+    "sha256": "24e4c5d697f614334510e373d04cadf1f8404d36e5f0a26fc20d2d3db98d9abc"
   },
   {
     "section": "offence",
@@ -2292,7 +2307,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "d84e32ec026f77962507b4ce75e7aed60a32392b003a7c8325bd1c97b4a0c271"
+    "sha256": "3b5b88020c45a4e92e510c32cab14ef7a3caa5461445b870e535719855835fe8"
   },
   {
     "section": "offence",
@@ -2322,7 +2337,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "fb5f595de65a8b40ef59be6d4010e7c647b247fecf754e918358bb94723cc161"
+    "sha256": "265533ab50b74d6a0b074c5cb0e133afa9398ce4db2d263723fde630bb628566"
   },
   {
     "section": "offence",
@@ -2330,29 +2345,44 @@
     "file": "01-direct-victim__07__offence-analysis-summary-summary.png",
     "title": "Offence analysis - Summary",
     "url": "http://localhost:3000/san-training/community/offence-analysis-summary.html",
-    "note": "",
+    "note": "Review the answers, then go to Practitioner analysis to mark the section as complete.",
     "heading": "Offence analysis",
     "tab": "Summary",
     "stage": "summary",
-    "complete": true,
+    "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "1b179a2321f2f9405a7a3dbd539789d74cbd3d8e313fc964e0f086703f644501"
+    "sha256": "48c25882fa7effc3179a03d85007f9e47e28499c57e5b3f4566a806006f061ab"
   },
   {
     "section": "offence",
     "scenario": "01-direct-victim",
-    "file": "01-direct-victim__08__offence-analysis-summary-complete.png",
-    "title": "Offence analysis - Summary - Complete",
-    "url": "http://localhost:3000/san-training/community/offence-analysis-summary.html",
-    "note": "Offence analysis completes directly from the final questions, without a practitioner-analysis tab. The blue tick confirms completion.",
+    "file": "01-direct-victim__08__offence-analysis-summary-analysis.png",
+    "title": "Offence analysis - Practitioner analysis",
+    "url": "http://localhost:3000/san-training/community/offence-analysis-summary.html#practitioner-analysis",
+    "note": "Select Mark as complete on the Practitioner analysis tab.",
     "heading": "Offence analysis",
-    "tab": "Summary",
+    "tab": "Practitioner analysis",
+    "stage": "analysis",
+    "complete": false,
+    "answeredAnalysisQuestions": 0,
+    "phase": "beta",
+    "sha256": "b6856b5447dcf6946048e6a2ac348ef1b3e40baed448191d4f9c5856721bdc46"
+  },
+  {
+    "section": "offence",
+    "scenario": "01-direct-victim",
+    "file": "01-direct-victim__09__offence-analysis-summary-complete.png",
+    "title": "Offence analysis - Practitioner analysis - Complete",
+    "url": "http://localhost:3000/san-training/community/offence-analysis-summary.html#practitioner-analysis",
+    "note": "Marked as complete. The blue tick confirms completion, which persists after refresh.",
+    "heading": "Offence analysis",
+    "tab": "Practitioner analysis",
     "stage": "complete",
     "complete": true,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "1b179a2321f2f9405a7a3dbd539789d74cbd3d8e313fc964e0f086703f644501"
+    "sha256": "98bd69bf7f91e9257ba67059f46876ae4ec8a2c20c64172e0d19ac5233b5ba72"
   },
   {
     "section": "offence",
@@ -2367,7 +2397,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "7fe5a6027eece863adf5dde9d1801165c34044f4e1f21a907da2455c2835d4f9"
+    "sha256": "eae45d97960a35b93cf8836e4e8dbfcf801e6ad8e63f9441be0b87fab245e963"
   },
   {
     "section": "offence",
@@ -2397,7 +2427,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "fb5f595de65a8b40ef59be6d4010e7c647b247fecf754e918358bb94723cc161"
+    "sha256": "265533ab50b74d6a0b074c5cb0e133afa9398ce4db2d263723fde630bb628566"
   },
   {
     "section": "offence",
@@ -2405,29 +2435,44 @@
     "file": "02-other__04__offence-analysis-summary-summary.png",
     "title": "Offence analysis - Summary",
     "url": "http://localhost:3000/san-training/community/offence-analysis-summary.html",
-    "note": "",
+    "note": "Review the answers, then go to Practitioner analysis to mark the section as complete.",
     "heading": "Offence analysis",
     "tab": "Summary",
     "stage": "summary",
-    "complete": true,
+    "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "0f7b26a05bcd50e5ee1ef673d8633e94176a3ce8376d8f50adb3fc1a6823b8a1"
+    "sha256": "3bfddea2571934c6943b3de17d74b6152b785ecd96d7cf901fb0aa19f157264a"
   },
   {
     "section": "offence",
     "scenario": "02-other",
-    "file": "02-other__05__offence-analysis-summary-complete.png",
-    "title": "Offence analysis - Summary - Complete",
-    "url": "http://localhost:3000/san-training/community/offence-analysis-summary.html",
-    "note": "Offence analysis completes directly from the final questions, without a practitioner-analysis tab. The blue tick confirms completion.",
+    "file": "02-other__05__offence-analysis-summary-analysis.png",
+    "title": "Offence analysis - Practitioner analysis",
+    "url": "http://localhost:3000/san-training/community/offence-analysis-summary.html#practitioner-analysis",
+    "note": "Select Mark as complete on the Practitioner analysis tab.",
     "heading": "Offence analysis",
-    "tab": "Summary",
+    "tab": "Practitioner analysis",
+    "stage": "analysis",
+    "complete": false,
+    "answeredAnalysisQuestions": 0,
+    "phase": "beta",
+    "sha256": "b6856b5447dcf6946048e6a2ac348ef1b3e40baed448191d4f9c5856721bdc46"
+  },
+  {
+    "section": "offence",
+    "scenario": "02-other",
+    "file": "02-other__06__offence-analysis-summary-complete.png",
+    "title": "Offence analysis - Practitioner analysis - Complete",
+    "url": "http://localhost:3000/san-training/community/offence-analysis-summary.html#practitioner-analysis",
+    "note": "Marked as complete. The blue tick confirms completion, which persists after refresh.",
+    "heading": "Offence analysis",
+    "tab": "Practitioner analysis",
     "stage": "complete",
     "complete": true,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "0f7b26a05bcd50e5ee1ef673d8633e94176a3ce8376d8f50adb3fc1a6823b8a1"
+    "sha256": "98bd69bf7f91e9257ba67059f46876ae4ec8a2c20c64172e0d19ac5233b5ba72"
   },
   {
     "section": "assessment",
