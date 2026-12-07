@@ -17,9 +17,16 @@
     <li class="govuk-tabs__list-item govuk-tabs__list-item--selected">
       <a class="govuk-tabs__tab" href="#summary" id="tab-summary">Summary</a>
     </li>
+    <li class="govuk-tabs__list-item">
+      <a class="govuk-tabs__tab" href="#practitioner-analysis" id="tab-practitioner-analysis">Practitioner analysis</a>
+    </li>
   </ul>
   <div class="govuk-tabs__panel" id="summary">
     <div data-oa-summary></div>
+    <button type="button" class="govuk-button govuk-button--secondary san-is-hidden" data-oa-go-analysis data-module="govuk-button" hidden>Go to practitioner analysis</button>
+  </div>
+  <div class="govuk-tabs__panel govuk-tabs__panel--hidden" id="practitioner-analysis">
+    <p class="govuk-body">Practitioner analysis not required.</p>
     <button type="button" class="govuk-button san-is-hidden" data-oa-mark-complete data-module="govuk-button" hidden>Mark as complete</button>
   </div>
 </div>

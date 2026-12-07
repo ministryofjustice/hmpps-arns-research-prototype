@@ -10,6 +10,7 @@ import { resetSanSessionForFreshStart } from './san/session.js'
 import { resetSanSessionForFreshStart as resetSanResearchSession } from './san-research/session.js'
 import { resetSanSessionForFreshStart as resetSanPrisonSession } from './san-prison/session.js'
 import { resetSanSessionForFreshStart as resetSanTrainingSession } from './san-training/session.js'
+import { resetSanSessionForFreshStart as resetSanPaExperimentSession } from './san-pa-experiment/session.js'
 
 const PROTOTYPE_BASE_PATHS = {
   '01': '/01',
@@ -20,7 +21,9 @@ const PROTOTYPE_BASE_PATHS = {
   'san-research': '/san-research',
   'san-prison': '/san-prison',
   'san-training-community': '/san-training/community',
-  'san-training-prison': '/san-training/prison'
+  'san-training-prison': '/san-training/prison',
+  'san-pa-experiment-community': '/san-pa-experiment/community',
+  'san-pa-experiment-prison': '/san-pa-experiment/prison'
 }
 
 const clearSessionForPrototypeVersion = (version) => {
@@ -32,6 +35,8 @@ const clearSessionForPrototypeVersion = (version) => {
   if (version === 'san-prison') return resetSanPrisonSession('prison')
   if (version === 'san-training-community') return resetSanTrainingSession('community')
   if (version === 'san-training-prison') return resetSanTrainingSession('prison')
+  if (version === 'san-pa-experiment-community') return resetSanPaExperimentSession('community')
+  if (version === 'san-pa-experiment-prison') return resetSanPaExperimentSession('prison')
   return clearPrototypeDataForTiering()
 }
 
@@ -39,7 +44,7 @@ const resolvePrototypeHref = (version, href) => {
   const basePath = PROTOTYPE_BASE_PATHS[version]
   if (!basePath || !href) return href
 
-  const pagePath = href.replace(/^\/(san-training\/(?:community|prison)|01|02|03|dev|san-prison|san-research|san)\//, '')
+  const pagePath = href.replace(/^\/(san-training\/(?:community|prison)|san-pa-experiment\/(?:community|prison)|01|02|03|dev|san-prison|san-research|san)\//, '')
   return `${basePath}/${pagePath}`
 }
 

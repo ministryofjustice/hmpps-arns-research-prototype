@@ -1,12 +1,13 @@
 {% extends "san-training/prison/layout.html" %}
 
 {% set pageName = "Drug use" %}
-{% set sanCaption = "Drug use" %}
+{% set sanHeading = "Drug use" %}
 {% set sanSection = "drugs" %}
 {% set backLinkHref = "drugs-before.html" %}
 {% set helpQuestion = "Does anything help Alex to stop or reduce their drug use?" %}
 {% set helpHint = "Consider any treatment, support networks or lifestyle changes." %}
 {% set showMotivation = true %}
+{% set helpQuestionIsSubheading = true %}
 
 {% block content %}
 
@@ -16,6 +17,31 @@
 {% include "san-training/prison/includes/content-header.html" %}
 
 <form id="san-drugs-help-form" novalidate data-du-page="help" data-du-help-version="recent">
+  <div class="govuk-form-group" data-san-error-group="custody-drug-indications">
+    <fieldset class="govuk-fieldset" id="custody-drug-indications">
+      <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
+        <h2 class="govuk-fieldset__heading">Are there any indications Alex has used drugs in custody?</h2>
+      </legend>
+      <div class="govuk-radios" data-module="govuk-radios">
+        <div class="govuk-radios__item">
+          <input class="govuk-radios__input" id="custody-drug-indications-yes" name="custody_drug_indications" type="radio" value="yes" data-aria-controls="conditional-custody-drug-indications-yes">
+          <label class="govuk-label govuk-radios__label" for="custody-drug-indications-yes">Yes</label>
+        </div>
+        <div class="govuk-radios__conditional govuk-radios__conditional--hidden" id="conditional-custody-drug-indications-yes">
+          <div class="govuk-form-group" data-san-error-group="custody-drug-indications-details">
+            <label class="govuk-label" for="custody-drug-indications-details">Give details</label>
+            <textarea class="govuk-textarea" id="custody-drug-indications-details" name="custody_drug_indications_details" rows="5" maxlength="2000"></textarea>
+            <div class="govuk-hint san-character-count" data-san-character-count="custody-drug-indications-details">You have 2,000 characters remaining</div>
+          </div>
+        </div>
+        <div class="govuk-radios__item">
+          <input class="govuk-radios__input" id="custody-drug-indications-no" name="custody_drug_indications" type="radio" value="no">
+          <label class="govuk-label govuk-radios__label" for="custody-drug-indications-no">No</label>
+        </div>
+      </div>
+    </fieldset>
+  </div>
+
   {% include "san-training/prison/includes/drugs-help-question.html" %}
 
   <button type="submit" class="govuk-button" data-module="govuk-button">Save and continue</button>

@@ -1,0 +1,16 @@
+{% extends "san-pa-experiment/community/layout.html" %}
+
+{% set pageName = "Alex's Strengths and Needs" %}
+{% set sanHideSideNav = true %}
+{% set hideOffenderHeader = true %}
+{% set backLinkHref = "accommodation.html" %}
+
+{% block content %}
+
+{% include "san-pa-experiment/community/includes/assessment-journey-page-open.html" %}
+
+{% include "san-pa-experiment/all-answers.html" %}
+
+{% include "san-pa-experiment/community/includes/assessment-page-close.html" %}
+
+{% endblock %}

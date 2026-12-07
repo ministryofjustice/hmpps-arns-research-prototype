@@ -13,8 +13,8 @@ import { applySanProgress } from './progress.js'
 
 // Display labels for children, people and domestic abuse answers.
 const CHILD_LABELS = {
-  'lived-with': 'Yes, children they have lived with or plan to live with',
-  'not-lived-with': 'Yes, children they have not lived with or do not plan to live with',
+  'lived-with': 'Yes, children that live with them',
+  'not-lived-with': 'Yes, children they have regular contact with, but do not live with',
   no: 'No, there are no children in their life'
 }
 
@@ -297,7 +297,14 @@ const childrenQuestionRow = (session) => {
   if (!Array.isArray(session.relationshipsChildren) || !session.relationshipsChildren.length) return ''
   return summaryRow(
     "Are there any children in Alex's life?",
-    session.relationshipsChildren.map((answer) => ({ text: labelled(CHILD_LABELS, answer) })),
+    session.relationshipsChildren.flatMap((answer) => {
+      const details = answer === 'lived-with'
+        ? session.relationshipsChildrenDetails
+        : answer === 'not-lived-with'
+          ? session.relationshipsChildrenNotLivedWithDetails
+          : ''
+      return answerLines(labelled(CHILD_LABELS, answer), details)
+    }),
     summaryChangeHref('personal-relationships-children', 'relationships-children')
   )
 }
@@ -593,7 +600,8 @@ const readPeople = () => {
 const readChildren = () => {
   return {
     relationshipsChildren: checkedValues('relationships_children'),
-    relationshipsChildrenDetails: fieldValue('relationships-children-details')
+    relationshipsChildrenDetails: fieldValue('relationships-children-details'),
+    relationshipsChildrenNotLivedWithDetails: fieldValue('relationships-children-not-lived-with-details')
   }
 }
 
@@ -1092,6 +1100,7 @@ const initSanRelationships = () => {
   if (pageName === 'children') {
     selectChecks('relationships_children', session.relationshipsChildren)
     setField('relationships-children-details', session.relationshipsChildrenDetails)
+    setField('relationships-children-not-lived-with-details', session.relationshipsChildrenNotLivedWithDetails)
   }
 
   if (pageName === 'child-details') {

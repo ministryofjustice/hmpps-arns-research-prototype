@@ -41,11 +41,14 @@ const answers = {
     financeChanges: 'need-help', financeChangesDetails: 'Would like help budgeting.'
   },
   drugs: {
-    drugUse: 'yes', drugTypes: ['heroin'], drugLastUsed: { heroin: 'last-six' },
-    drugFrequency: { heroin: 'daily' }, injectedDrugs: ['heroin'],
+    drugUse: 'yes', drugTypes: ['cocaine', 'heroin'],
+    drugLastUsed: { cocaine: 'more-than-six', heroin: 'last-six' },
+    drugFrequency: { cocaine: 'weekly', heroin: 'daily' },
+    drugFrequencyDetails: { cocaine: 'Previously used at weekends.', heroin: 'Used most days before custody.' },
+    injectedDrugs: ['heroin'],
     injectedWhen: { heroin: ['last-six'] }, extraDrugs: [],
-    drugsInCustody: 'yes',
-    drugsInCustodyDetails: 'Reports from prison staff show recent drug use in custody.',
+    custodyDrugIndications: 'yes',
+    custodyDrugIndicationsDetails: 'Reports from prison staff show recent drug use in custody.',
     treatment: 'no', whyDrugUse: ['curiosity'],
     drugAffect: ['behaviour'], helpedReduce: 'no', drugAnalysisMotivation: 'unknown', drugChanges: 'thinking',
     drugChangesDetails: 'Considering support to reduce drug use.'
@@ -65,12 +68,11 @@ const answers = {
     healthChanges: 'maintain', healthChangesDetails: 'Continue attending GP appointments.'
   },
   relationships: {
-    relationshipsChildren: ['lived-with'],
+    relationshipsChildren: ['lived-with', 'not-lived-with'],
     relationshipsChildrenDetails: 'Example child, aged 10, sex unknown. Alex is their parent.',
+    relationshipsChildrenNotLivedWithDetails: 'Example child, aged 12, sex unknown. Alex is their uncle and they speak regularly.',
     relationshipsChildrenList: [],
     relationshipsChildrenImpact: 'The child misses regular contact with Alex.',
-    relationshipsChildrenVisiting: 'yes',
-    relationshipsChildrenVisitingDetails: 'Example child, aged 10, visits their parent Alex once a month.',
     relationshipsParenting: 'yes',
     relationshipsParentingDetails: 'Shared parenting responsibilities.',
     relationshipsParentingManagement: 'sometimes',
@@ -101,7 +103,7 @@ const answers = {
     offenceElements: ['violence'], offenceMotivations: ['financial'],
     offenceWhy: 'Financial difficulties contributed to the offence.',
     offenceCommittedAgainst: ['people'],
-    offenceVictims: [{ relationship: 'stranger', age: '26-49', sex: 'unknown', ethnicity: 'unknown' }],
+    offenceVictims: [{ relationship: 'friend', age: '26-49', sex: 'unknown', ethnicity: 'unknown' }],
     offenceInvolved: '1', offenceLeader: 'no', offenceRecognise: 'yes',
     offenceResponsibility: 'yes', offencePatterns: 'Similar offences have occurred during financial difficulties.',
     offenceEscalation: 'no', offenceLinked: 'no'
@@ -117,17 +119,16 @@ const overrides = {
   '02-no-further': { financeIncome: ['employment'], financeOverreliant: '', financeFurtherAssessment: 'no' },
   '02-no-inject': {
     drugTypes: ['cannabis'], drugLastUsed: { cannabis: 'more-than-six' },
-    drugFrequency: { cannabis: 'weekly' }, injectedDrugs: ['none'], injectedWhen: {},
-    drugsInCustody: 'no',
-    drugsInCustodyDetails: 'No reports or evidence of drug use during custody.'
+    drugFrequency: { cannabis: 'weekly' }, drugFrequencyDetails: { cannabis: 'Previously used once a week.' },
+    injectedDrugs: ['none'], injectedWhen: {},
+    custodyDrugIndications: 'no', custodyDrugIndicationsDetails: ''
   },
   '03-none': { drugUse: 'no', drugTypes: [], injectedDrugs: [] },
   '02-past-issues': { alcoholUse: 'none' },
   '03-never': { alcoholUse: 'never' },
   '02-no-children': {
     relationshipsChildren: ['no'], relationshipsChildrenList: [],
-    relationshipsChildrenDetails: '', relationshipsChildrenImpact: '',
-    relationshipsChildrenVisiting: '', relationshipsChildrenVisitingDetails: '',
+    relationshipsChildrenDetails: '', relationshipsChildrenNotLivedWithDetails: '', relationshipsChildrenImpact: '',
     relationshipsParenting: '', relationshipsParentingDetails: '',
     relationshipsParentingManagement: '',
     relationshipsBehaviour: 'no', relationshipsCoercive: 'no',
@@ -136,7 +137,7 @@ const overrides = {
   '02-risk-sexual-harm': { thinkingSexualConcerns: 'yes' },
   '02-other': {
     offenceDescription: 'Example index offence without a direct victim.',
-    offenceElements: ['none'], offenceCommittedAgainst: ['other'],
+    offenceElements: ['none'], offenceMotivations: ['none'], offenceCommittedAgainst: ['other'],
     offenceCommittedOtherDetails: 'Damage to an unoccupied property.', offenceVictims: []
   }
 }
@@ -214,6 +215,15 @@ ${step.note ? `<p class="card__note">${escapeHtml(step.note)}</p>` : ''}
       viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1, reducedMotion: 'reduce'
     })
     await context.addInitScript(() => {
+      // The training modules update the status tag when restoring the page's answers.
+      const observer = new MutationObserver(records => {
+        if (records.some(({ target, removedNodes }) => target instanceof HTMLElement &&
+          target.hasAttribute('data-san-status') && removedNodes.length)) {
+          window.trainingStoryboardRestored = true
+          observer.disconnect()
+        }
+      })
+      observer.observe(document, { childList: true, subtree: true })
       const scenario = JSON.parse(sessionStorage.getItem('trainingStoryboardScenario') || 'null')
       if (scenario) {
         const current = JSON.parse(sessionStorage.getItem(scenario.key) || '{}')
@@ -234,8 +244,9 @@ ${step.note ? `<p class="card__note">${escapeHtml(step.note)}</p>` : ''}
       assert.ok(new URL(page.url()).pathname.startsWith(prefix), `Not a ${variant} training screen: ${page.url()}`)
       await page.locator('[data-san-status]').waitFor()
       assert.equal((await page.locator('.govuk-phase-banner__content strong').innerText()).trim().toLowerCase(), 'beta', page.url())
-      const scripts = await page.evaluate(() => performance.getEntriesByType('resource').map(resource => new URL(resource.name).pathname))
-      assert.ok(scripts.some(src => src.startsWith(`/public/javascripts/san-training/${variant}/`)), `Missing ${variant} training scripts: ${page.url()}`)
+      await page.waitForFunction(pathPrefix => window.trainingStoryboardRestored &&
+        performance.getEntriesByType('resource').some(resource => new URL(resource.name).pathname.startsWith(pathPrefix)),
+      `/public/javascripts/san-training/${variant}/`)
       assert.deepEqual(errors, [], `Browser errors on ${page.url()}`)
     }
 
@@ -283,6 +294,7 @@ ${step.note ? `<p class="card__note">${escapeHtml(step.note)}</p>` : ''}
           assert.equal(await page.evaluate(({ key, completeKey }) => JSON.parse(sessionStorage.getItem(key))[completeKey],
             { key, completeKey: completeKeys[section.id] }), true, `${variant}/${section.id} completion not saved`)
         }
+        const expectSelected = selector => page.locator(`${selector}:checked`).waitFor()
         const capture = async (stage = 'questions', note = '') => {
           await verifyTraining()
           await page.evaluate(async () => {
@@ -321,36 +333,53 @@ ${step.note ? `<p class="card__note">${escapeHtml(step.note)}</p>` : ''}
           visited.add(url)
           const pathname = new URL(url).pathname.replace(/\.html$/, '')
           const victimList = pathname.endsWith('/offence-analysis-victim-details')
+          if (pathname.endsWith('/offence-analysis') && scenario.id === '02-other') {
+            await expectSelected('#motivation-none')
+            assert.equal(await page.locator('#offence-motivations input:checked').count(), 1)
+          }
+          if (pathname.endsWith('/personal-relationships-children') && scenario.id === '01-children-and-abuse') {
+            await expectSelected('#children-lived-with')
+            await expectSelected('#children-not-lived-with')
+            await page.locator('#relationships-children-details').waitFor()
+            await page.locator('#relationships-children-not-lived-with-details').waitFor()
+          }
+          if (variant === 'prison' && pathname.endsWith('/drugs-help')) {
+            await expectSelected(`#custody-drug-indications-${session.custodyDrugIndications}`)
+            if (session.custodyDrugIndications === 'yes') await page.locator('#custody-drug-indications-details').waitFor()
+          }
           if (pathname.endsWith('/personal-relationships-victim-who')) {
             await page.locator('#victim-who-partner').check()
             await page.locator('#victim-who-partner-details').fill('Reports abuse in a previous relationship.')
           }
           if (victimList) {
             await page.goto(`${baseUrl}${prefix}offence-analysis-victim?victim=0`)
-            await capture()
+            await expectSelected('#relationship-friend')
+            await capture('questions', "Victim details with Alex's friend selected.")
             await page.goto(url)
+            await page.getByRole('link', { name: /^Remove victim for / }).waitFor()
           }
-          await capture(pathname.endsWith('-summary') ? 'summary' : 'questions')
+          const offenceSummary = pathname.endsWith('/offence-analysis-summary')
+          if (offenceSummary && session.offenceVictims.length) {
+            await page.getByRole('link', { name: /^Remove victim for / }).waitFor()
+          }
+          await capture(pathname.endsWith('-summary') ? 'summary' : 'questions',
+            offenceSummary ? 'Review the answers, then go to Practitioner analysis to mark the section as complete.' : '')
           if (victimList) {
             await page.goto(`${baseUrl}${prefix}offence-analysis-victim-delete?victim=0`)
             await capture()
             await page.goto(url)
           }
           if (pathname.endsWith('-summary')) break
-          if (variant === 'prison' && section.id === 'drugs') {
-            // These entry screens resume at the next unanswered question.
-            const pending = pathname.endsWith('/drugs') ? { drugsInCustody: '' }
-              : pathname.endsWith('/drugs-custody') ? { drugTypes: [] } : null
-            if (pending) {
-              await page.evaluate(({ key, pending }) => {
-                sessionStorage.setItem(key, JSON.stringify({
-                  ...JSON.parse(sessionStorage.getItem(key)), ...pending
-                }))
-              }, { key, pending })
-            }
+          const captureDrugTypes = variant === 'prison' && section.id === 'drugs' && pathname.endsWith('/drugs') && session.drugUse === 'yes'
+          if (captureDrugTypes) {
+            // Resume at the drug types screen, then restore its seeded answers.
+            await page.evaluate(key => {
+              const saved = JSON.parse(sessionStorage.getItem(key))
+              sessionStorage.setItem(key, JSON.stringify({ ...saved, drugTypes: [] }))
+            }, key)
           }
           const button = page.getByRole('button', {
-            name: pathname.endsWith('/offence-analysis-impact') ? 'Mark as complete' : 'Save and continue',
+            name: 'Save and continue',
             exact: true
           })
           await button.click()
@@ -359,10 +388,23 @@ ${step.note ? `<p class="card__note">${escapeHtml(step.note)}</p>` : ''}
             throw new Error(`${variant}/${section.id}/${scenario.id}: ${url}\n${await failure.innerText()}`)
           }
           await page.waitForURL(next => next.href !== url, { waitUntil: 'load' })
+          if (captureDrugTypes) {
+            await page.evaluate(({ key, drugTypes }) => {
+              const saved = JSON.parse(sessionStorage.getItem(key))
+              sessionStorage.setItem(key, JSON.stringify({ ...saved, drugTypes }))
+            }, { key, drugTypes: session.drugTypes })
+            await page.reload()
+          }
         }
         assert.ok(new URL(page.url()).pathname.replace(/\.html$/, '').endsWith('-summary'), `${scenario.id} did not reach summary`)
         await page.evaluate(() => sessionStorage.removeItem('trainingStoryboardScenario'))
-        if (section.id !== 'offence') {
+        if (section.id === 'offence') {
+          await page.getByRole('button', { name: 'Go to practitioner analysis', exact: true }).click()
+          await page.locator('#practitioner-analysis').waitFor({ state: 'visible' })
+          await page.getByText('Practitioner analysis not required.', { exact: true }).waitFor()
+          await capture('analysis', 'Select Mark as complete on the Practitioner analysis tab.')
+          await page.getByRole('button', { name: 'Mark as complete', exact: true }).click()
+        } else {
           await page.locator('.govuk-tabs__tab[href="#practitioner-analysis"]').click()
           await page.locator('#practitioner-analysis').waitFor({ state: 'visible' })
           if (noAnalysisScenarios.has(scenario.id)) {
@@ -384,9 +426,20 @@ ${step.note ? `<p class="card__note">${escapeHtml(step.note)}</p>` : ''}
         if (section.id !== 'offence' && !noAnalysisScenarios.has(scenario.id)) {
           assert.equal(await page.locator('#practitioner-analysis .govuk-summary-list__row').count(), 3)
         }
-        await capture('complete', section.id === 'offence'
-          ? 'Offence analysis completes directly from the final questions, without a practitioner-analysis tab. The blue tick confirms completion.'
-          : 'Marked as complete. The blue tick confirms completion, which persists after refresh.')
+        await capture('complete', 'Marked as complete. The blue tick confirms completion, which persists after refresh.')
+        if (section.id === 'employment' && scenario.id === '03-reading-support') {
+          await page.evaluate(({ key, session }) => {
+            sessionStorage.setItem(key, JSON.stringify({
+              ...session,
+              difficulties: ['reading', 'writing'],
+              difficultyLevels: { reading: 'significant', writing: 'some' }
+            }))
+          }, { key, session })
+          await page.goto(`${baseUrl}${prefix}employment-difficulty.html`)
+          await expectSelected('#difficulty-reading-significant')
+          await expectSelected('#difficulty-writing-some')
+          await capture('multiple-support', 'Alternate layout: when more than one support area is selected, the section name is the heading and the questions sit below it.')
+        }
         if (section.id === 'drugs' && scenario.id === '02-no-inject') {
           const previousInjectionSession = {
             ...answers.drugs,
@@ -394,30 +447,24 @@ ${step.note ? `<p class="card__note">${escapeHtml(step.note)}</p>` : ''}
             drugTypes: ['heroin'],
             drugLastUsed: { heroin: 'more-than-six' },
             drugFrequency: { heroin: 'weekly' },
+            drugFrequencyDetails: { heroin: 'Previously used once a week.' },
             injectedDrugs: ['heroin'],
-            injectedWhen: {},
+            injectedWhen: { heroin: ['more-than-six'] },
             drugComplete: false
           }
           await page.evaluate(({ key, session }) => {
             sessionStorage.setItem(key, JSON.stringify(session))
           }, { key, session: previousInjectionSession })
-          if (variant === 'prison') {
-            await page.goto(`${baseUrl}${prefix}drugs-custody.html`)
-            await capture('previous-custody', 'Alternate route: no evidence of drug use in custody. The No radio and optional details are restored.')
-            await page.goto(`${baseUrl}${prefix}drugs-types.html`)
-            await capture('previous-types', 'With custody use set to No, the heading refers to use before custody and the custody hint is removed.')
-          }
           await page.goto(`${baseUrl}${prefix}drugs-injected.html`)
-          await capture('previous-injection', 'Alternate route: the injection timing question uses radios and no longer has the select hint.')
-          await page.locator('input[name="injected_when_heroin"][value="more-than-six"]').check()
+          await expectSelected('input[name="injected_when_heroin"][value="more-than-six"]')
+          await capture('previous-injection', 'Alternate route: injection was more than 6 months ago.')
           await page.getByRole('button', { name: 'Save and continue', exact: true }).click()
           await page.waitForURL(/drugs-help-past\.html$/)
-          await capture('previous-help', 'More than 6 months before custody routes to the past-help page with the past-tense question as the H1.')
+          await capture('previous-help', 'More than 6 months ago routes to the past-help page with the past-tense question as the H1.')
 
           await page.evaluate(({ key }) => {
             sessionStorage.setItem(key, JSON.stringify({
               drugUse: 'yes',
-              drugsInCustody: 'no',
               drugTypes: [],
               drugLastUsed: {},
               extraDrugs: [],
@@ -427,11 +474,14 @@ ${step.note ? `<p class="card__note">${escapeHtml(step.note)}</p>` : ''}
             }))
           }, { key })
           await page.goto(`${baseUrl}${prefix}drugs-types.html`)
+          await verifyTraining()
           await page.locator('input[name="drug_types"][value="other"]').check()
           await page.locator('#other-drug-name').fill('Gabapentin')
           await capture('other-selected', 'Selecting Other reveals a drug name field. Save and continue adds the named drug to the next page.')
           await page.getByRole('button', { name: 'Save and continue', exact: true }).click()
           await page.waitForURL(/drugs-when(?:\.html)?$/)
+          await verifyTraining()
+          await page.getByRole('group', { name: 'Gabapentin' }).getByRole('radio', { name: /More than 6 months ago/ }).check()
           await capture('other-when', 'The named drug appears as a normal item in the list with radios. The Add another drug button is hidden.')
         }
         journeys.push({ ...scenario, steps })
@@ -446,6 +496,7 @@ ${step.note ? `<p class="card__note">${escapeHtml(step.note)}</p>` : ''}
     if (filters.section) {
       const assessmentCaptures = previousCaptures.filter(capture => capture.section === 'assessment')
       if (assessmentCaptures.length) {
+        manifest.push(...assessmentCaptures)
         const journeyDefinitions = [
           ['01-all-answers', 'View all answers'],
           ['02-previous-versions', 'Previous versions']

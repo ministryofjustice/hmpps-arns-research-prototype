@@ -1,0 +1,7 @@
+{% from "govuk/components/notification-banner/macro.njk" import govukNotificationBanner %}
+
+<div data-san-assessment-questions-notification hidden>
+  {% call govukNotificationBanner({ titleText: "Important" }) %}
+    <p class="govuk-notification-banner__heading">You’ll need to finish the assessment questions to mark the {% if sanSection == "relationships" %}personal relationships and community{% else %}health and wellbeing{% endif %} section as complete.</p>
+  {% endcall %}
+</div>

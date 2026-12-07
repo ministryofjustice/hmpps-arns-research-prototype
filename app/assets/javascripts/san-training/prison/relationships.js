@@ -13,8 +13,8 @@ import { applySanProgress } from './progress.js'
 
 // Display labels for children, people and domestic abuse answers.
 const CHILD_LABELS = {
-  'lived-with': 'Yes, children they have lived with or plan to live with',
-  'not-lived-with': 'Yes, children they have not lived with or do not plan to live with',
+  'lived-with': 'Yes, children they lived with or plan to live with',
+  'not-lived-with': 'Yes, other children they had or have regular contact with',
   no: 'No'
 }
 
@@ -115,7 +115,7 @@ const childrenList = (session) => Array.isArray(session.relationshipsChildrenLis
 
 const childrenDetailsComplete = (session) => (
   !hasChildren(session.relationshipsChildren)
-  || (!!session.relationshipsChildrenVisiting && !!session.relationshipsParenting)
+  || !!session.relationshipsParenting
 )
 
 const childrenFlowComplete = (session) => hasAnswers(session.relationshipsChildren) && childrenDetailsComplete(session)
@@ -297,7 +297,14 @@ const childrenQuestionRow = (session) => {
   if (!Array.isArray(session.relationshipsChildren) || !session.relationshipsChildren.length) return ''
   return summaryRow(
     "Are there any children in Alex's life?",
-    session.relationshipsChildren.map((answer) => ({ text: labelled(CHILD_LABELS, answer) })),
+    session.relationshipsChildren.flatMap((answer) => {
+      const details = answer === 'lived-with'
+        ? session.relationshipsChildrenDetails
+        : answer === 'not-lived-with'
+          ? session.relationshipsChildrenNotLivedWithDetails
+          : ''
+      return answerLines(labelled(CHILD_LABELS, answer), details)
+    }),
     summaryChangeHref('personal-relationships-children', 'relationships-children')
   )
 }
@@ -312,16 +319,9 @@ const childrenDetailRows = (session) => {
       summaryChangeHref('personal-relationships-child-details', 'relationships-children-impact')
     ))
   }
-  if (session.relationshipsChildrenVisiting) {
-    rows.push(summaryRow(
-      'Are there any children visiting Alex in custody?',
-      answerLines(session.relationshipsChildrenVisiting === 'yes' ? 'Yes' : 'No', session.relationshipsChildrenVisitingDetails),
-      summaryChangeHref('personal-relationships-child-details', 'relationships-children-visiting')
-    ))
-  }
   if (session.relationshipsParenting) {
     rows.push(summaryRow(
-      'Did Alex have any parenting responsibilities?',
+      'Did Alex have any day-to-day parenting responsibilities before custody?',
       answerLines(session.relationshipsParenting === 'yes' ? 'Yes' : 'No', session.relationshipsParentingDetails),
       summaryChangeHref('personal-relationships-child-details', 'relationships-parenting')
     ))
@@ -607,29 +607,25 @@ const readPeople = () => {
 const readChildren = () => {
   return {
     relationshipsChildren: checkedValues('relationships_children'),
-    relationshipsChildrenDetails: fieldValue('relationships-children-details')
+    relationshipsChildrenDetails: fieldValue('relationships-children-details'),
+    relationshipsChildrenNotLivedWithDetails: fieldValue('relationships-children-not-lived-with-details')
   }
 }
 
 const readChildDetails = () => ({
   relationshipsChildrenImpact: fieldValue('relationships-children-impact'),
-  relationshipsChildrenVisiting: checkedValue('relationships_children_visiting'),
-  relationshipsChildrenVisitingDetails: fieldValue('children-visiting-yes-details'),
   relationshipsParenting: checkedValue('relationships_parenting'),
   relationshipsParentingDetails: fieldValue('parenting-no-details')
 })
 
 const validateChildDetails = (details) => {
   const errors = []
-  if (!details.relationshipsChildrenVisiting) errors.push({ group: 'relationships-children-visiting', href: '#relationships-children-visiting', text: 'Select if there are any children visiting Alex in custody' })
-  if (!details.relationshipsParenting) errors.push({ group: 'relationships-parenting', href: '#relationships-parenting', text: 'Select if Alex had any parenting responsibilities' })
+  if (!details.relationshipsParenting) errors.push({ group: 'relationships-parenting', href: '#relationships-parenting', text: 'Select if Alex had any day-to-day parenting responsibilities before custody' })
   return errors
 }
 
 const restoreChildDetails = (session) => {
   setField('relationships-children-impact', session.relationshipsChildrenImpact)
-  selectRadio('relationships_children_visiting', session.relationshipsChildrenVisiting)
-  setField('children-visiting-yes-details', session.relationshipsChildrenVisitingDetails)
   selectRadio('relationships_parenting', session.relationshipsParenting)
   setField('parenting-no-details', session.relationshipsParentingDetails)
 }
@@ -1113,6 +1109,7 @@ const initSanRelationships = () => {
   if (pageName === 'children') {
     selectChecks('relationships_children', session.relationshipsChildren)
     setField('relationships-children-details', session.relationshipsChildrenDetails)
+    setField('relationships-children-not-lived-with-details', session.relationshipsChildrenNotLivedWithDetails)
   }
 
   if (pageName === 'child-details') {
@@ -1306,8 +1303,6 @@ const initSanRelationships = () => {
       updates.relationshipsParentingManagementDetails = ''
       updates.relationshipsParenting = ''
       updates.relationshipsParentingDetails = ''
-      updates.relationshipsChildrenVisiting = ''
-      updates.relationshipsChildrenVisitingDetails = ''
     }
     setSanSession(updates)
     const sameRoute = hasChildren(previous.relationshipsChildren) === hasChildren(answers.relationshipsChildren)

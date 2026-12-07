@@ -1,0 +1,26 @@
+{% extends "san-pa-experiment/prison/layout.html" %}
+
+{% set pageName = "Drug use" %}
+{% set sanCaption = "Drug use" %}
+{% set sanSection = "drugs" %}
+{% set backLinkHref = "drugs-before.html" %}
+{% set helpQuestion = "Does anything help Alex to stop or reduce their drug use?" %}
+{% set helpHint = "Consider any treatment, support networks or lifestyle changes." %}
+{% set showMotivation = true %}
+
+{% block content %}
+
+{% include "san-pa-experiment/prison/includes/assessment-journey-page-open.html" %}
+
+<div data-san-error-summary hidden></div>
+{% include "san-pa-experiment/prison/includes/content-header.html" %}
+
+<form id="san-drugs-help-form" novalidate data-du-page="help" data-du-help-version="recent">
+  {% include "san-pa-experiment/prison/includes/drugs-help-question.html" %}
+
+  <button type="submit" class="govuk-button" data-module="govuk-button">Save and continue</button>
+</form>
+
+{% include "san-pa-experiment/prison/includes/assessment-page-close.html" %}
+
+{% endblock %}

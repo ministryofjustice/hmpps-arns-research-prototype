@@ -14,10 +14,11 @@
 
 <form id="san-drugs-use-form" novalidate data-du-page="use">
   <div class="govuk-form-group" data-san-error-group="drug-use">
-    <fieldset class="govuk-fieldset" id="drug-use">
+    <fieldset class="govuk-fieldset" id="drug-use" aria-describedby="drug-use-hint">
       <legend class="govuk-fieldset__legend govuk-fieldset__legend--l">
         <h1 class="govuk-fieldset__heading">Has Alex ever used illegal drugs or misused medication?</h1>
       </legend>
+      <p class="govuk-hint" id="drug-use-hint">Consider use before and during custody.</p>
       <div class="govuk-radios" data-module="govuk-radios">
         <div class="govuk-radios__item">
           <input class="govuk-radios__input" id="drug-use-yes" name="drug_use" type="radio" value="yes">

@@ -87,7 +87,12 @@ import './san-prison/relationships.js'
 import './san-prison/health.js'
 import './san-prison/thinking.js'
 import './san-prison/offence.js'
-import './san-training/application.js'
+if (window.location.pathname.startsWith('/san-training/')) {
+  await import('./san-training/application.js')
+}
+if (window.location.pathname.startsWith('/san-pa-experiment/')) {
+  await import('./san-pa-experiment/application.js')
+}
 import './dev/predictors-a2b-page.js'
 import './dev/predictors-a3-page.js'
 import './dev/predictors-a4-page.js'

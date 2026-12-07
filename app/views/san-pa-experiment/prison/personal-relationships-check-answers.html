@@ -1,0 +1,17 @@
+{% extends "san-pa-experiment/prison/layout.html" %}
+
+{% set pageName = "Personal relationships and community" %}
+{% set sanHeading = "Personal relationships and community" %}
+{% set sanSection = "relationships" %}
+
+{% block content %}
+{% include "san-pa-experiment/prison/includes/assessment-journey-page-open.html" %}
+{% include "san-pa-experiment/prison/includes/content-header.html" %}
+
+<div data-pc-page="check-answers">
+  <div data-san-summary></div>
+  <a href="personal-relationships-summary.html#practitioner-analysis" role="button" class="govuk-button govuk-button--secondary" data-module="govuk-button">Go to practitioner analysis</a>
+</div>
+
+{% include "san-pa-experiment/prison/includes/assessment-page-close.html" %}
+{% endblock %}

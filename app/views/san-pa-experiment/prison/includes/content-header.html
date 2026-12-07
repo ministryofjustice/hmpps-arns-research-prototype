@@ -1,0 +1,14 @@
+{# Caption or heading plus Complete/Incomplete tag. JS writes [data-san-status]. #}
+<div class="san-content-header{% if sanHeading %} san-content-header--heading{% else %} san-content-header--caption{% endif %}">
+  <div class="san-content-header__row">
+    {% if sanHeading %}
+    <h1 class="{{ sanHeadingClass | default('govuk-heading-l') }} govuk-!-margin-bottom-0">{{ sanHeading }}<span class="govuk-visually-hidden">, <span data-san-status-text>Incomplete</span></span></h1>
+    {% elif sanCaption %}
+    <p class="govuk-caption-l govuk-!-margin-bottom-0">{{ sanCaption }}<span class="govuk-visually-hidden">, <span data-san-status-text>Incomplete</span></span></p>
+    {% endif %}
+    {% if sanSection != "health" and sanSection != "relationships" %}
+    <strong class="govuk-tag govuk-tag--light-grey san-status-tag" data-san-status aria-hidden="true">Incomplete</strong>
+    {% endif %}
+  </div>
+  {% if sanHeadingHint %}<p class="govuk-hint govuk-!-width-two-thirds govuk-!-margin-top-2 govuk-!-margin-bottom-0">{{ sanHeadingHint }}</p>{% endif %}
+</div>
