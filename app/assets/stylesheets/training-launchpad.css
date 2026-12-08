@@ -1,0 +1,614 @@
+.training-launchpad-journey {
+  --launchpad-blue: #1d70b8;
+  --launchpad-border: #d9dadb;
+  --launchpad-grey: #f0f0f0;
+  font-family: "GDS Transport", arial, sans-serif;
+}
+
+.training-launchpad-journey .govuk-width-container {
+  width: calc(100% - 60px);
+  max-width: 1170px;
+  margin-inline: auto;
+}
+
+.training-launchpad-journey .govuk-main-wrapper {
+  padding-top: 30px;
+  padding-bottom: 70px;
+}
+
+.launchpad-navigation {
+  background: #f2f6fa;
+  border-bottom: 1px solid #8eb8dc;
+}
+
+.launchpad-navigation__inner {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 30px;
+  font-size: 19px;
+}
+
+.launchpad-navigation a {
+  border-bottom: 4px solid transparent;
+  padding: 17px 0 13px;
+  text-decoration-line: none;
+}
+
+.launchpad-navigation a:hover {
+  text-decoration-line: underline;
+}
+
+.launchpad-navigation a[aria-current] {
+  border-bottom-color: var(--launchpad-blue);
+}
+
+.launchpad-help {
+  margin-bottom: 28px;
+}
+
+.launchpad-help .govuk-details__text .govuk-body {
+  margin-bottom: 16px;
+}
+
+.launchpad-help .govuk-details__text .govuk-body:last-child {
+  margin-bottom: 0;
+}
+
+.launchpad-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 24%) minmax(0, 1fr);
+  border: 1px solid var(--launchpad-border);
+}
+
+.launchpad-workspace[hidden] {
+  display: none;
+}
+
+.launchpad-workspace__sidebar {
+  padding: 20px;
+  background: var(--launchpad-grey);
+}
+
+.launchpad-workspace__sidebar .govuk-heading-s {
+  border-bottom: 1px solid var(--launchpad-border);
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+}
+
+.launchpad-workspace__sidebar .govuk-list {
+  margin-bottom: 0;
+}
+
+.launchpad-workspace__sidebar li + li {
+  margin-top: 5px;
+}
+
+.launchpad-option {
+  position: relative;
+  width: 100%;
+  padding: 15px;
+  background: #fff;
+  border: 2px solid transparent;
+  color: #0b0c0c;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.launchpad-option:hover {
+  background: #f3f3f3;
+  border-color: #484949;
+}
+
+.launchpad-option[aria-pressed="true"] {
+  border-color: #0b0c0c;
+}
+
+.launchpad-option:focus-visible {
+  outline: 3px solid #ffdd00;
+  outline-offset: 1px;
+  z-index: 1;
+}
+
+.launchpad-option span {
+  display: block;
+  padding-top: 5px;
+  padding-bottom: 1.2em;
+  font-size: 16px;
+  line-height: 1.2;
+  color: #505a5f;
+}
+
+.launchpad-workspace__body {
+  min-width: 0;
+  padding: 30px;
+}
+
+.launchpad-workspace__body > .govuk-heading-m {
+  margin-bottom: 12px;
+}
+
+.launchpad-actions {
+  margin-bottom: 0;
+}
+
+.launchpad-actions .govuk-button,
+.launchpad-actions .govuk-link {
+  margin-bottom: 0;
+}
+
+#launchpad-delete-scenario {
+  align-self: flex-start;
+}
+
+.training-launchpad-journey .launchpad-button--blue {
+  background-color: var(--launchpad-blue);
+  box-shadow: 0 2px 0 #144e81;
+}
+
+.training-launchpad-journey .launchpad-button--blue:hover {
+  background-color: #144e81;
+}
+
+.training-launchpad-journey .launchpad-button--blue:focus:not(:active):not(:hover) {
+  background-color: #ffdd00;
+  box-shadow: 0 2px #0b0c0c;
+}
+
+.launchpad-details-heading {
+  margin-top: 20px;
+  padding-top: 25px;
+  border-top: 1px solid var(--launchpad-border);
+}
+
+.launchpad-scenario-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.launchpad-person, .launchpad-needs {
+  overflow-wrap: anywhere;
+}
+
+.launchpad-facts {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.launchpad-facts dt,
+.launchpad-facts dd {
+  margin: 0;
+}
+
+.launchpad-person dt {
+  color: #505a5f;
+}
+
+.launchpad-facts__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.launchpad-facts--inline {
+  margin-bottom: 14px;
+}
+
+.launchpad-facts--inline .launchpad-facts__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 5px;
+  margin-bottom: 4px;
+}
+
+.launchpad-person > .launchpad-facts--inline:first-of-type .launchpad-facts__row {
+  margin-bottom: 12px;
+}
+
+.launchpad-person > .launchpad-facts--inline:nth-of-type(2) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+
+.launchpad-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.launchpad-need {
+  margin-bottom: 10px;
+}
+
+.launchpad-need .govuk-details__summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 0;
+  font-size: 16px;
+}
+
+.launchpad-need.govuk-details > .govuk-details__summary::before {
+  display: none;
+}
+
+.launchpad-need .govuk-details__text {
+  margin-top: 10px;
+}
+
+.launchpad-score {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  min-width: 32px;
+  min-height: 32px;
+  border: 2px solid currentColor;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.launchpad-score--high {
+  background: #f9dedb;
+  color: #b10e1e;
+}
+
+.launchpad-score--low {
+  background: #e1efdf;
+  color: #166a38;
+}
+
+.launchpad-score--unknown {
+  background: #f3f3f3;
+  border-color: #d9dadb;
+  color: #b1b4b6;
+}
+
+.launchpad-customise-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.launchpad-customise-header .govuk-form-group {
+  margin-bottom: 0;
+}
+
+.launchpad-scenario-input {
+  max-width: 390px;
+}
+
+#launchpad-customise .launchpad-workspace {
+  margin-bottom: 30px;
+}
+
+.launchpad-field-heading {
+  margin-top: 40px;
+}
+
+.launchpad-random {
+  display: inline-flex;
+  box-sizing: border-box;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  background: var(--launchpad-blue);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 300;
+  vertical-align: top;
+  cursor: pointer;
+}
+
+.launchpad-random input {
+  position: relative;
+  box-sizing: border-box;
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #fff;
+  appearance: none;
+  background: transparent;
+}
+
+.launchpad-random input:checked {
+  background: transparent;
+}
+
+.launchpad-random input:checked::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 6px;
+  height: 3px;
+  border-bottom: 2px solid #fff;
+  border-left: 2px solid #fff;
+  content: "";
+  transform: rotate(-45deg);
+}
+
+.launchpad-random input:hover {
+  box-shadow: 0 0 0 7px #d9dadb;
+}
+
+.launchpad-random:focus-within {
+  outline: 3px solid #ffdd00;
+}
+
+.launchpad-input {
+  width: 220px;
+  max-width: 100%;
+}
+
+.launchpad-score-input {
+  width: 100px;
+}
+
+.launchpad-practitioner-input {
+  width: 390px;
+}
+
+#pnc.launchpad-input {
+  width: 390px;
+}
+
+.launchpad-select-group .govuk-select {
+  width: calc(100% - 125px);
+}
+
+.launchpad-select-group .launchpad-random {
+  margin-left: -4px;
+}
+
+.training-launchpad-journey :is(.govuk-input, .govuk-select):disabled {
+  opacity: 1;
+  background: #f8f8f8;
+  border-color: #888;
+  color: #b1b4b6;
+}
+
+.training-launchpad-journey .govuk-input:disabled::placeholder {
+  color: #b1b4b6;
+  opacity: 1;
+}
+
+.training-launchpad-journey input[value="Random"] + .govuk-radios__label {
+  color: var(--launchpad-blue);
+}
+
+.launchpad-session-confirmation {
+  position: relative;
+  margin-bottom: 30px;
+  padding: 14px 16px 12px 50px;
+  border: 5px solid #007f5c;
+}
+
+.launchpad-session-confirmation::before {
+  content: "";
+  position: absolute;
+  top: 15px;
+  left: 14px;
+  width: 20px;
+  height: 9px;
+  border: solid #007f5c;
+  border-width: 0 0 4px 4px;
+  transform: rotate(-45deg);
+}
+
+.launchpad-session {
+  border: 1px solid var(--launchpad-border);
+  margin-bottom: 18px;
+}
+
+.launchpad-session__header {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  padding: 16px 20px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.launchpad-session__header strong {
+  color: var(--launchpad-blue);
+  font-size: 19px;
+  grid-column: 1;
+}
+
+.launchpad-session__header:hover {
+  background-color: var(--launchpad-grey);
+}
+
+.launchpad-session__header:focus-visible {
+  outline: 3px solid #ffdd00;
+  outline-offset: -3px;
+}
+
+.launchpad-session__header [data-session-person] {
+  grid-column: 1;
+  color: #505a5f;
+}
+
+.launchpad-session__header time {
+  grid-column: 2;
+  grid-row: 1;
+  color: #505a5f;
+}
+
+.launchpad-session__body {
+  border-top: 1px solid var(--launchpad-border);
+  padding: 20px;
+}
+
+.launchpad-session__body [data-session-link-output] {
+  margin: 15px 0 0;
+}
+
+.launchpad-session__details {
+  margin-bottom: 28px;
+}
+
+.launchpad-session__details .launchpad-scenario-details {
+  min-height: 400px;
+}
+
+.launchpad-session__controls {
+  align-items: flex-end;
+}
+
+.launchpad-session__controls > div {
+  margin-right: 15px;
+}
+
+.launchpad-session__controls .govuk-select {
+  width: 260px;
+  min-width: 0;
+}
+
+.launchpad-session__controls > .govuk-button {
+  min-height: calc(2.5rem - 2px);
+  margin-bottom: 2px;
+}
+
+.launchpad-confirm-actions {
+  margin-bottom: 200px;
+}
+
+.launchpad-confirm-actions .govuk-button[hidden] {
+  display: none;
+}
+
+.launchpad-session-actions {
+  border-top: 1px solid var(--launchpad-border);
+  margin-top: 25px;
+  padding-top: 30px;
+}
+
+.launchpad-footer {
+  background: var(--launchpad-grey);
+  border-top: 1px solid var(--launchpad-border);
+}
+
+.launchpad-footer__support {
+  border-bottom: 1px solid var(--launchpad-border);
+  padding: 15px 0;
+  text-align: right;
+  font-size: 16px;
+}
+
+.launchpad-footer__support summary {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 15px;
+  width: fit-content;
+  margin-left: auto;
+  list-style: none;
+  cursor: pointer;
+}
+
+.launchpad-footer__support summary::-webkit-details-marker {
+  display: none;
+}
+
+.launchpad-footer__support summary:focus {
+  outline: none;
+}
+
+.launchpad-footer__support summary:focus .launchpad-footer__report {
+  background: #ffdd00;
+  outline: 2px solid #ffdd00;
+  box-shadow: 0 4px #0b0c0c;
+}
+
+.launchpad-footer__report {
+  display: inline-block;
+  padding: 8px 15px;
+  border: 1px solid #0b0c0c;
+  box-shadow: 0 2px #0b0c0c;
+  background: #fff;
+}
+
+.launchpad-footer__tray {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 16px;
+  padding-top: 15px;
+  border-top: 1px solid var(--launchpad-border);
+  text-align: left;
+}
+
+.launchpad-footer__help,
+.launchpad-footer__diagnostics {
+  padding: 15px;
+}
+
+.launchpad-footer__diagnostics {
+  margin: 0;
+  background: #fff;
+  border: 1px solid var(--launchpad-border);
+}
+
+.launchpad-footer__diagnostics div + div {
+  margin-top: 16px;
+}
+
+.launchpad-footer__diagnostics dt {
+  color: #505a5f;
+}
+
+.launchpad-footer__diagnostics dd {
+  margin: 4px 0 0;
+  font-family: ui-monospace, monospace;
+}
+
+.launchpad-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding-top: 30px;
+  padding-bottom: 45px;
+  font-size: 16px;
+}
+
+.launchpad-footer__links .govuk-link {
+  color: #0b0c0c;
+}
+
+@media (max-width: 760px) {
+  .training-launchpad-journey .govuk-width-container {
+    width: calc(100% - 30px);
+  }
+
+  .launchpad-workspace,
+  .launchpad-scenario-details,
+  .launchpad-session__header,
+  .launchpad-footer__tray {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .launchpad-workspace__body {
+    padding: 20px;
+  }
+
+  .launchpad-session__header time {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .launchpad-session__details .launchpad-scenario-details {
+    min-height: 0;
+  }
+}

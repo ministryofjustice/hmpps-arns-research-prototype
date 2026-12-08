@@ -1,0 +1,21 @@
+{% from "govuk/components/details/macro.njk" import govukDetails %}
+
+<div class="policy-report-problem govuk-!-display-none-print">
+  <div class="govuk-width-container">
+    {% set reportProblemHtml %}
+      <p class="govuk-body">These are example request details. The ServiceNow form is not connected in this prototype.</p>
+      <div class="policy-report-problem__info">
+        <pre class="govuk-body-s govuk-!-margin-bottom-0" id="policy-report-details">Request ID: 0123456789abcdef0123456789abcdef
+Trace ID: fedcba9876543210fedcba9876543210</pre>
+        <button type="button" class="govuk-button govuk-button--secondary govuk-!-margin-bottom-0" id="policy-copy-report" hidden>Copy</button>
+      </div>
+      <p class="govuk-body-s govuk-!-margin-bottom-0" id="policy-copy-report-status" role="status"></p>
+    {% endset %}
+    {{ govukDetails({
+      summaryText: "Report a problem",
+      html: reportProblemHtml,
+      classes: "govuk-!-margin-bottom-0"
+    }) }}
+  </div>
+  <script src="/public/javascripts/policy-report-problem.js" defer></script>
+</div>

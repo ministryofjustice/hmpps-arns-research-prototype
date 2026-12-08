@@ -1,0 +1,76 @@
+{% extends "govuk-prototype-kit/layouts/govuk-branded.njk" %}
+
+{% from "includes/dev/pds-header/macro.njk" import pdsHeader %}
+
+{% set bodyClasses = "training-launchpad-journey" %}
+
+{% block pageTitle %}{{ launchpadTitle }} - Training - Assess and plan{% endblock %}
+
+{% block stylesheets %}
+  {{ super() }}
+  <link rel="stylesheet" href="/public/stylesheets/training-launchpad.css">
+{% endblock %}
+
+{% block header %}
+  {{ pdsHeader({
+    titleLink: "/training-launchpad",
+    environmentName: "DEV",
+    environmentNameColour: "govuk-tag--light-blue",
+    hideNavigation: true
+  }) }}
+  <nav class="launchpad-navigation" aria-label="Training">
+    <div class="govuk-width-container launchpad-navigation__inner">
+      <strong>Training</strong>
+      <a class="govuk-link govuk-link--no-visited-state" href="/training-launchpad/select-a-scenario"{% if launchpadPage == "scenarios" or launchpadPage == "customise" or launchpadPage == "delete-scenario" %} aria-current="{{ 'page' if launchpadPage == 'scenarios' else 'location' }}"{% endif %}>Scenarios</a>
+      <a class="govuk-link govuk-link--no-visited-state" href="/training-launchpad/your-sessions"{% if launchpadPage == "sessions" %} aria-current="page"{% endif %}>Your sessions</a>
+    </div>
+  </nav>
+{% endblock %}
+
+{% block content %}
+  <div data-launchpad-page="{{ launchpadPage }}">
+    {% block launchpadBeforeHeading %}{% endblock %}
+    <span class="govuk-caption-l">Training</span>
+    <h1 class="govuk-heading-l" tabindex="-1">{{ launchpadTitle }}</h1>
+    <noscript><p class="govuk-body">Enable JavaScript to use this prototype.</p></noscript>
+    <div id="training-launchpad-error" class="govuk-error-summary" role="alert" tabindex="-1" hidden></div>
+    <p id="training-launchpad-message" class="govuk-visually-hidden" role="status"></p>
+    {% block launchpadContent %}{% endblock %}
+  </div>
+{% endblock %}
+
+{% block footer %}
+  <footer class="launchpad-footer">
+    <div class="launchpad-footer__support">
+      <div class="govuk-width-container">
+        <details>
+          <summary><strong>Is this page not working correctly?</strong> <span class="launchpad-footer__report">Report a problem with this page</span></summary>
+          <div class="launchpad-footer__tray">
+            <div class="launchpad-footer__help">
+              <h2 class="govuk-heading-s govuk-!-margin-bottom-2">Get help</h2>
+              <p class="govuk-body-s govuk-!-margin-bottom-0">Please provide the request details shown here, along with a description of the issue you experienced.</p>
+            </div>
+            <dl class="launchpad-footer__diagnostics">
+              <div>
+                <dt>Request ID</dt>
+                <dd>Unavailable</dd>
+              </div>
+              <div>
+                <dt>Preferences ID</dt>
+                <dd>300e313x-8883-4103-9z2d-0fg82e8b09fbS3</dd>
+              </div>
+            </dl>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div class="govuk-width-container launchpad-footer__links">
+      <a class="govuk-link" href="/dev/accessibility.html">Accessibility</a>
+      <a class="govuk-link" href="/dev/cookies-policy.html">Cookies policy</a>
+    </div>
+  </footer>
+{% endblock %}
+
+{% block pageScripts %}
+  <script type="module" src="/public/javascripts/training-launchpad/launchpad.js"></script>
+{% endblock %}

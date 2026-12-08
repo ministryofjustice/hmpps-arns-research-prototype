@@ -1,0 +1,14 @@
+{% extends "training-launchpad/layout.njk" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% set launchpadPage = "reset-sessions" %}
+{% set launchpadTitle = "Are you sure you want to reset all sessions?" %}
+
+{% block launchpadContent %}
+<p class="govuk-body">This will remove all training sessions in this browser. It will not delete any saved scenarios.</p>
+<div class="govuk-button-group launchpad-confirm-actions">
+  {{ govukButton({ text: "Yes, reset all sessions", type: "button", classes: "govuk-button--warning", attributes: { id: "launchpad-confirm-reset-sessions", hidden: "hidden" } }) }}
+  {{ govukButton({ text: "Cancel", href: "/training-launchpad/your-sessions", classes: "govuk-button--secondary" }) }}
+</div>
+{% endblock %}

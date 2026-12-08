@@ -1,3 +1,6 @@
+{% if showPolicyReportProblem %}
+  {% include "includes/dev/policy-report-problem.njk" %}
+{% endif %}
 <footer class="probation-common-footer govuk-!-display-none-print" role="contentinfo">
   <div class="govuk-width-container">
     <div class="govuk-grid-row">
@@ -12,9 +15,11 @@
             <li class="probation-common-footer__inline-list-item">
               <a class="probation-common-footer__link" href="/dev/cookies-policy.html">Cookies policy</a>
             </li>
-            <li class="probation-common-footer__inline-list-item">
-              <a class="probation-common-footer__link" href="/dev/privacy-policy.html">Privacy policy</a>
-            </li>
+            {% if not showPolicyReportProblem %}
+              <li class="probation-common-footer__inline-list-item">
+                <a class="probation-common-footer__link" href="/dev/privacy-policy.html">Privacy policy</a>
+              </li>
+            {% endif %}
           </ul>
         </div>
       </div>
