@@ -1,0 +1,38 @@
+{% extends "training-launchpad/layout.njk" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% set launchpadPage = "scenarios" %}
+{% set launchpadTitle = "Select a scenario" %}
+
+{% block launchpadContent %}
+<details class="govuk-details launchpad-help">
+  <summary class="govuk-details__summary"><span class="govuk-details__summary-text">What is this page for?</span></summary>
+  <div class="govuk-details__text">
+    <p class="govuk-body">Use this page to choose a training scenario. Each scenario is a made-up case study with realistic data that you or your learners can use to practise an assessment.</p>
+    <p class="govuk-body">Select a scenario from the list, check its details, then select <strong>Start session</strong>. The session is added to <a class="govuk-link" href="/training-launchpad/your-sessions">your sessions</a>, where you can open it.</p>
+    <p class="govuk-body">Select <strong>Customise scenario</strong> to change the details first, or <strong>Randomise</strong> to get new random details for this scenario.</p>
+  </div>
+</details>
+
+<div class="launchpad-workspace" data-launchpad-interactive hidden>
+  <aside class="launchpad-workspace__sidebar" aria-labelledby="launchpad-scenarios-title">
+    <h2 class="govuk-heading-s" id="launchpad-scenarios-title">Scenarios</h2>
+    <ul id="launchpad-scenarios" class="govuk-list"></ul>
+  </aside>
+  <section class="launchpad-workspace__body" aria-labelledby="launchpad-scenario-name">
+    <h2 id="launchpad-scenario-name" class="govuk-heading-m"></h2>
+    <p id="launchpad-scenario-description" class="govuk-body"></p>
+    <div class="govuk-button-group launchpad-actions">
+      {{ govukButton({ text: "Start session", type: "button", attributes: { id: "launchpad-start" } }) }}
+      {{ govukButton({ text: "Customise scenario", href: "/training-launchpad/customise-scenario", classes: "govuk-button--secondary", attributes: { id: "launchpad-customise-link" } }) }}
+      {{ govukButton({ html: '<span aria-hidden="true">&#x2684;</span> Randomise', type: "button", classes: "launchpad-button--blue", attributes: { id: "launchpad-randomise", "aria-label": "Randomise scenario details" } }) }}
+      <div id="launchpad-delete-scenario" hidden>
+        {{ govukButton({ text: "Delete scenario", type: "button", classes: "govuk-button--warning" }) }}
+      </div>
+    </div>
+    <h3 class="govuk-heading-m launchpad-details-heading">Scenario details</h3>
+    <div id="launchpad-scenario-details"></div>
+  </section>
+</div>
+{% endblock %}
