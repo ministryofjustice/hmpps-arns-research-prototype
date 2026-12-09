@@ -62,6 +62,7 @@
       {% endif %}
     </div>
 
+    {% if not params.hideNavigation %}
     <nav aria-labelledby="probation-common-navigation-heading">
       <h2 id="probation-common-navigation-heading" class="govuk-visually-hidden">
         Navigation menu
@@ -140,5 +141,6 @@
       </div>
       {#  END SERVICES MENU #}
     </nav>
+    {% endif %}
   </div>
 </header>
