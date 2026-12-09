@@ -320,8 +320,10 @@ test('analysis drafts survive navigation and reload without completing the secti
         await page.waitForLoadState('networkidle')
         await form.waitFor()
 
+        assert.equal(await form.locator('textarea[maxlength]').count(), 0)
+        assert.equal(await form.locator('[data-san-character-count]').count(), 0)
         await form.locator('#analysis-strengths-yes').check()
-        const details = `${variant} ${section} draft`
+        const details = `${variant} ${section} draft ${'x'.repeat(2100)}`
         await form.locator('#analysis-strengths-yes-details').fill(details)
         await form.locator('#analysis-harm-no').check()
         await form.locator('#analysis-harm-no-details').fill('Optional harm details')
@@ -402,7 +404,7 @@ test('analysis action requires complete saved questions and resumes the remember
         assert.equal(await banner.isVisible(), true)
         assert.equal(await banner.getByRole('heading', { name: 'Important', exact: true }).count(), 1)
         const sectionName = section === 'relationships' ? 'personal relationships and community' : 'health and wellbeing'
-        assert.equal(await banner.locator('.govuk-notification-banner__heading').innerText(), `You’ll need to finish the assessment questions to mark the ${sectionName} section as complete.`)
+        assert.equal(await banner.locator('.govuk-notification-banner__heading').innerText(), `You’ll need to complete the assessment questions to mark the ${sectionName} section as complete.`)
         assert.ok((await button.getAttribute('class')).includes('govuk-button--secondary'))
         assert.equal(await page.getByRole('link', { name: 'Assessment questions', exact: true }).getAttribute('href'), new URL(questionUrl).pathname)
         assert.equal(await page.getByRole('button', { name: 'Mark as complete' }).count(), 0)
