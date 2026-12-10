@@ -10,6 +10,7 @@
 import { getSanSession, isSanResearchJourney, replaceSanSession, setSanSession } from '../session.js'
 import { escapeHtml, revealCheckedConditionals, updateCharacterCount, updateAllCharacterCounts, clearErrors, showErrors, focusCompletedSection, focusTargetField, labelled, scrollToHash, CHANGES_LABELS, YES_NO_UNKNOWN, revealSoon, checkedValue, checkedValues, fieldValue, selectRadio, selectChecks, setField, setHidden, fromSummary, summaryChangeHref } from './form.js'
 import { applySanProgress } from './progress.js'
+import { setSectionHeadingLayout, setQuestionHeadingLayout } from '../question-layout.js'
 
 // Pre-filled session for ?example=complete.
 export const EXAMPLE_COMPLETE = {
@@ -376,25 +377,9 @@ const analysisRows = (session) => {
   return rows
 }
 
-const setHeadingLevel = (heading, level) => {
-  if (!(heading instanceof HTMLElement) || heading.tagName === level) return heading
-  const next = document.createElement(level)
-  next.className = heading.className
-  next.innerHTML = heading.innerHTML
-  heading.replaceWith(next)
-  return next
-}
-
 const showSelectedDifficulties = (areas) => {
   const only = areas.length === 1
-  const header = document.querySelector('.san-content-header')
-  const title = setHeadingLevel(header?.querySelector('.san-content-header__row > :first-child'), only ? 'p' : 'h1')
-  if (title) {
-    title.classList.toggle('govuk-caption-l', only)
-    title.classList.toggle('govuk-heading-l', !only)
-  }
-  header?.classList.toggle('san-content-header--caption', only)
-  header?.classList.toggle('san-content-header--heading', !only)
+  setSectionHeadingLayout(document.querySelector('.san-content-header'), only)
 
   let shown = 0
   document.querySelectorAll('[data-ee-difficulty]').forEach((block) => {
@@ -405,13 +390,7 @@ const showSelectedDifficulties = (areas) => {
     const first = shown === 0
     shown += 1
     block.classList.toggle('san-question', !first)
-    const legend = block.querySelector('.govuk-fieldset__legend')
-    if (legend) {
-      legend.classList.toggle('govuk-fieldset__legend--l', only)
-      legend.classList.toggle('govuk-fieldset__legend--m', !only)
-    }
-    const heading = block.querySelector('.govuk-fieldset__heading')
-    setHeadingLevel(heading, only ? 'h1' : 'h2')
+    setQuestionHeadingLayout(block, only)
   })
 }
 

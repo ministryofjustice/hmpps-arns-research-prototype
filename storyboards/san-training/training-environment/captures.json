@@ -1,0 +1,205 @@
+[
+  {
+    "id": "create-scenario",
+    "title": "Create a scenario",
+    "note": "",
+    "steps": [
+      {
+        "file": "00-reference-prototype.png",
+        "title": "Open the Reference prototype",
+        "note": "",
+        "url": "http://localhost:3000/training-launchpad#reference",
+        "sha256": "3a273c1cbbf5c2c741d5e73acd338b48cc9a5d91371574548f21e8a6b05dce6f"
+      },
+      {
+        "file": "customise-scenario__01-select-scenario.png",
+        "title": "Select a scenario to customise",
+        "note": "",
+        "url": "http://localhost:3000/training-launchpad/select-a-scenario?scenario=san-community",
+        "sha256": "0e2d4203a1c3f034a64d6b9eefc74f0a38641a88ec2b9be7611ab242d9bc2da6"
+      },
+      {
+        "file": "customise-scenario__02-subject.png",
+        "title": "Enter subject details",
+        "note": "",
+        "url": "http://localhost:3000/training-launchpad/customise-scenario?scenario=san-community",
+        "sha256": "881becf337385ee7d2cea888e2858f657a291e80e55ae8f36116ec94867506bc"
+      },
+      {
+        "file": "create-scenario__04-saved.png",
+        "title": "Saved scenario selected",
+        "note": "",
+        "url": "http://localhost:3000/training-launchpad/select-a-scenario?scenario=191e197d-2d5b-4e6e-bdc8-734d7abbee66",
+        "sha256": "044208c00bd49d1aac96069cb31fd9f1eae6c294d8e2ad193a7b5a3c48f7b3f9"
+      }
+    ]
+  },
+  {
+    "id": "start-session",
+    "title": "Start a session",
+    "note": "",
+    "steps": [
+      {
+        "file": "00-reference-prototype.png",
+        "title": "Open the Reference prototype",
+        "note": "",
+        "url": "http://localhost:3000/training-launchpad#reference",
+        "sha256": "3a273c1cbbf5c2c741d5e73acd338b48cc9a5d91371574548f21e8a6b05dce6f"
+      },
+      {
+        "file": "start-session__01-select-scenario.png",
+        "title": "Select a scenario",
+        "note": "",
+        "url": "http://localhost:3000/training-launchpad/select-a-scenario",
+        "sha256": "3114f91f426b418a361dabc5fbe83f213a9b9d1283a4a00376af183174fd149e"
+      },
+      {
+        "file": "start-session__02-session-created.png",
+        "title": "Your sessions: session created",
+        "note": "",
+        "url": "http://localhost:3000/training-launchpad/your-sessions?created=71c883ac-3e29-4bad-96e9-420fa3f8c535",
+        "sha256": "02bd47207677bd8b88e13bd8f388a5acfa9038b4cea5e50fb8517157ca5fd2ec"
+      }
+    ]
+  },
+  {
+    "id": "restart-session",
+    "title": "Restart an existing session",
+    "note": "The Reference prototype lets you reopen an existing session card and choose a service. There is no restart action, and Generate link does not navigate.",
+    "steps": [
+      {
+        "file": "restart-session__01-your-sessions.png",
+        "title": "Find an existing session in Your sessions",
+        "note": "",
+        "url": "http://localhost:3000/training-launchpad/your-sessions",
+        "sha256": "134c19184a33e8c81659bbe79e3ac04a8b7115150c3009328bcd7cbf28df567b"
+      },
+      {
+        "file": "restart-session__02-existing-session.png",
+        "title": "Expand the existing session and choose a service",
+        "note": "",
+        "url": "http://localhost:3000/training-launchpad/your-sessions",
+        "sha256": "9d1a1786147089ef84cf80bcef6e87bc7df24f2352b3154138adad35d8170885"
+      }
+    ]
+  },
+  {
+    "id": "customise-scenario",
+    "title": "Customise scenario",
+    "note": "",
+    "steps": [
+      {
+        "file": "customise-scenario__01-select-scenario.png",
+        "title": "Select a scenario to customise",
+        "note": "",
+        "url": "http://localhost:3000/training-launchpad/select-a-scenario?scenario=san-community",
+        "sha256": "0e2d4203a1c3f034a64d6b9eefc74f0a38641a88ec2b9be7611ab242d9bc2da6"
+      },
+      {
+        "file": "customise-scenario__02-subject.png",
+        "title": "Enter subject details",
+        "note": "",
+        "url": "http://localhost:3000/training-launchpad/customise-scenario?scenario=san-community",
+        "sha256": "881becf337385ee7d2cea888e2858f657a291e80e55ae8f36116ec94867506bc"
+      },
+      {
+        "file": "customise-scenario__03-needs.png",
+        "title": "Set criminogenic needs",
+        "note": "",
+        "url": "http://localhost:3000/training-launchpad/customise-scenario?scenario=san-community",
+        "sha256": "c68ec63e630fc44e7ac81d5021910997bffd09ca4421816722071e9d8212af13"
+      },
+      {
+        "file": "customise-scenario__04-flags.png",
+        "title": "Set scenario flags",
+        "note": "",
+        "url": "http://localhost:3000/training-launchpad/customise-scenario?scenario=san-community",
+        "sha256": "457a79f87b416e7e8e1bcf02dafc22d6c5c69c3055f396c5497e3554644cc34a"
+      },
+      {
+        "file": "customise-scenario__05-practitioner.png",
+        "title": "Set practitioner details",
+        "note": "",
+        "url": "http://localhost:3000/training-launchpad/customise-scenario?scenario=san-community",
+        "sha256": "74837a905236e2315422ea47f8320937e223dc3a75323e115ad9720a9d6b8637"
+      }
+    ]
+  },
+  {
+    "id": "delete-session",
+    "title": "Delete session",
+    "note": "",
+    "steps": [
+      {
+        "file": "restart-session__02-existing-session.png",
+        "title": "Expand the existing session and choose a service",
+        "note": "",
+        "url": "http://localhost:3000/training-launchpad/your-sessions",
+        "sha256": "9d1a1786147089ef84cf80bcef6e87bc7df24f2352b3154138adad35d8170885"
+      },
+      {
+        "file": "delete-session__02-confirmation.png",
+        "title": "Confirm removal or cancel",
+        "note": "",
+        "url": "http://localhost:3000/training-launchpad/delete-session?session=example-2",
+        "sha256": "6e8be957d8bcf2e1a5a0af297b1bd0f634beea754deb12c28f5e4ab8c48bb208"
+      },
+      {
+        "file": "delete-session__03-session-removed.png",
+        "title": "Your sessions: session removed",
+        "note": "",
+        "url": "http://localhost:3000/training-launchpad/your-sessions?removed=1",
+        "sha256": "fa799cbfda02660b3ed4c65ff6ecd12f9102d1efb107939e9716c8370b8a033d"
+      }
+    ]
+  },
+  {
+    "id": "launch-sp-san-v1",
+    "title": "Launch Sentence Plan (SP) and Strengths and Needs (SAN) V1",
+    "note": "Generate link is a placeholder. The Reference prototype stops at service selection and does not open an assessment.",
+    "steps": [
+      {
+        "file": "launch-sp-san-v1__01-scenario.png",
+        "title": "Select SP Private Beta",
+        "note": "",
+        "url": "http://localhost:3000/training-launchpad/select-a-scenario?scenario=private-beta",
+        "sha256": "069299cb62b986708844502c8158fba7d9657340611bd20caf975edb17839cb4"
+      },
+      {
+        "file": "launch-sp-san-v1__02-sentence-plan.png",
+        "title": "Choose Sentence Plan",
+        "note": "These are alternative service choices for the same session.",
+        "url": "http://localhost:3000/training-launchpad/your-sessions?created=4c8a2022-b903-4f3e-b84f-78cbd76bacda",
+        "sha256": "119a842d7402de3d0a5a608785dc3247c39291b18d48eea11bbd2448625c1944"
+      },
+      {
+        "file": "launch-sp-san-v1__03-strengths-and-needs.png",
+        "title": "Choose Strengths and Needs (SAN)",
+        "note": "These are alternative service choices for the same session.",
+        "url": "http://localhost:3000/training-launchpad/your-sessions?created=4c8a2022-b903-4f3e-b84f-78cbd76bacda",
+        "sha256": "e55d9bed1ac197c0b48fb23c099bc8ed25aa2972be13968dbf9ddd04faded26b"
+      }
+    ]
+  },
+  {
+    "id": "launch-san-v2",
+    "title": "Launch Strengths and Needs (SAN) V2",
+    "note": "Generate link is a placeholder. The Reference prototype stops at service selection and does not open an assessment.",
+    "steps": [
+      {
+        "file": "launch-san-v2__01-scenario.png",
+        "title": "Select SAN v2 Community",
+        "note": "",
+        "url": "http://localhost:3000/training-launchpad/select-a-scenario?scenario=san-community",
+        "sha256": "0036d08a6c3166399e2b96f277d8b36d5e61d05db93b8bc41bbba4fe78d3d472"
+      },
+      {
+        "file": "launch-san-v2__02-strengths-and-needs.png",
+        "title": "Choose Strengths and Needs (SAN)",
+        "note": "",
+        "url": "http://localhost:3000/training-launchpad/your-sessions?created=c8efb92c-d6b6-4e95-9582-37a21b5174c8",
+        "sha256": "3ba36a0da8a5e8bab54eca5687c7467382c4a9c71897b40368d590433afc3d44"
+      }
+    ]
+  }
+]

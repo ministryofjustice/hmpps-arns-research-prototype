@@ -1,0 +1,39 @@
+<form id="san-finances-debt-types-form" novalidate data-fi-page="debt-types">
+  {% set questions = [
+    { owner: "own", id: "debt-types", text: "What type of debt does Alex have?" },
+    { owner: "someone", id: "someone-debt-types", text: "What type of debt does the other person have?" }
+  ] %}
+  {% set options = [
+    { id: "others", label: "Debt to others", hint: debtToOthersHint },
+    { id: "formal", label: "Formal debt", hint: "Include things like credit cards, phone bills or rent arrears." }
+  ] %}
+  {% for question in questions %}
+  <div class="govuk-form-group san-question" data-san-error-group="{{ question.id }}" hidden>
+    <fieldset class="govuk-fieldset" id="{{ question.id }}" aria-describedby="{{ question.id }}-hint">
+      <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
+        <h2 class="govuk-fieldset__heading">{{ question.text }}</h2>
+      </legend>
+      <div id="{{ question.id }}-hint" class="govuk-hint">Select all that apply.</div>
+      <div class="govuk-checkboxes" data-module="govuk-checkboxes">
+        {% for option in options %}
+        {% set id = "debt-" + question.owner + "-" + option.id %}
+        <div class="govuk-checkboxes__item">
+          <input class="govuk-checkboxes__input" id="{{ id }}" name="{{ question.owner }}_debt_types" type="checkbox" value="{{ option.id }}" aria-describedby="{{ id }}-hint" data-aria-controls="conditional-{{ id }}">
+          <label class="govuk-label govuk-checkboxes__label" for="{{ id }}">{{ option.label }}</label>
+          <div id="{{ id }}-hint" class="govuk-hint govuk-checkboxes__hint">{{ option.hint }}</div>
+        </div>
+        <div class="govuk-checkboxes__conditional govuk-checkboxes__conditional--hidden" id="conditional-{{ id }}">
+          <div class="govuk-form-group">
+            <label class="govuk-label" for="{{ id }}-details">Give details (optional)</label>
+            <textarea class="govuk-textarea" id="{{ id }}-details" name="debt_{{ question.owner }}_{{ option.id }}_details" rows="5" maxlength="2000"></textarea>
+            <div class="govuk-hint san-character-count" data-san-character-count="{{ id }}-details">You have 2,000 characters remaining</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </fieldset>
+  </div>
+  {% endfor %}
+
+  <button type="submit" class="govuk-button" data-module="govuk-button">Save and continue</button>
+</form>

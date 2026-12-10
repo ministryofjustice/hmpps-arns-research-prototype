@@ -37,6 +37,44 @@ for (const variant of variants) {
   const childrenDetailsLabel = prison ? 'Details of children Alex lived with or plans to live with' : 'Details of children living with Alex'
   const childrenDetailsLimit = 2000
 
+  test(`${variant.name}: qualifications details accept up to 2,000 characters`, async () => withPage(async page => {
+    const question = prison
+      ? 'Does Alex have any professional or vocational qualifications?'
+      : 'Does Alex have any completed academic, professional or vocational qualifications?'
+    await seed(page, variant.key, {
+      employmentStatus: 'retired', employmentHistory: 'continuous', commitments: ['none'],
+      qualifications: 'yes', difficulties: ['none']
+    })
+    await page.goto(`${prefix}/employment-details`)
+    const group = page.getByRole('group', { name: question, exact: true })
+    await group.waitFor()
+    if (prison) {
+      assert.equal(await group.getAttribute('aria-describedby'), 'qualifications-examples-hint qualifications-hint')
+      assert.deepEqual(await group.locator(':scope > .govuk-hint').allTextContents(), [
+        'For example, GCSEs, A levels, degrees, apprenticeships, trade qualifications, driving qualifications or professional certifications.',
+        'Include any qualifications completed in custody.'
+      ])
+    }
+    const status = group.locator('.govuk-character-count__status')
+    await status.waitFor()
+    assert.equal(await status.innerText(), 'You have 2,000 characters remaining')
+
+    const field = group.locator('#qualifications-yes-details')
+    const save = page.getByRole('button', { name: 'Save and continue', exact: true })
+    const details = 'x'.repeat(2000)
+    await field.fill(`${details}x`)
+    await save.click()
+    const error = page.locator('.govuk-error-summary a[href="#qualifications-yes-details"]')
+    assert.match(await error.innerText(), /2,000 characters or fewer/)
+    await field.fill(details)
+    await save.click()
+    await page.waitForURL(/employment-changes(?:\.html)?$/)
+    assert.equal((await saved(page, variant.key)).qualificationsDetails, details)
+
+    await page.goto(`${prefix}/employment-summary`)
+    await page.getByRole('link', { name: `Change ${question}`, exact: true }).waitFor()
+  }))
+
   test(`${variant.name}: employment support heading follows the number of selected areas`, async () => withPage(async page => {
     const caption = page.locator('main p.govuk-caption-l')
     const headings = page.getByRole('heading', { level: 1 })
@@ -192,27 +230,39 @@ for (const variant of variants) {
     assert.equal(await page.getByText(visitsQuestion, { exact: true }).count(), 0)
   }))
 
-  test(`${variant.name}: 2000-character limits and other validation errors preserve the counter`, async () => withPage(async page => {
+  test(`${variant.name}: offence analysis accepts up to 4,000 characters in each main text field`, async () => withPage(async page => {
     await page.goto(`${prefix}/offence-analysis`)
-    const field = page.locator('#offence-description')
-    const root = page.locator('[data-san-error-group="character-count-offence-description"]')
-    await field.fill('x'.repeat(2001))
-    await page.getByRole('button', { name: 'Save and continue', exact: true }).click()
-    assert.match(await page.locator('.govuk-error-summary').innerText(), /2,000 characters or fewer/)
-    assert.equal((await field.inputValue()).length, 2001)
-    await field.fill('x'.repeat(2000))
-    await page.getByRole('button', { name: 'Save and continue', exact: true }).click()
-    assert.doesNotMatch(await page.locator('.govuk-error-summary').innerText(), /characters or fewer/)
-    assert.equal(await root.locator('.govuk-character-count__status').textContent(), 'You have 0 characters remaining')
-    assert.equal(await root.locator('[aria-live="polite"]').count(), 1)
-    assert.doesNotMatch(await field.getAttribute('aria-describedby'), /san-error-character-count/)
+    const ids = ['offence-description', 'offence-why']
+    const counter = (id) => page.locator(`[data-san-error-group="character-count-${id}"]`)
+    const status = (id) => counter(id).locator('.govuk-character-count__status')
+    const save = page.getByRole('button', { name: 'Save and continue', exact: true })
+    const errors = page.locator('.govuk-error-summary')
+    for (const id of ids) {
+      assert.equal(await status(id).textContent(), 'You have 4,000 characters remaining')
+      await page.locator(`#${id}`).fill('x'.repeat(4001))
+    }
+    await save.click()
+    for (const id of ids) {
+      const field = page.locator(`#${id}`)
+      assert.match(await errors.locator(`a[href="#${id}"]`).innerText(), /4,000 characters or fewer/)
+      assert.equal((await field.inputValue()).length, 4001)
+      await field.fill('x'.repeat(4000))
+    }
+    await save.click()
+    assert.doesNotMatch(await errors.innerText(), /characters or fewer/)
+    for (const id of ids) {
+      assert.equal(await status(id).textContent(), 'You have 0 characters remaining')
+      assert.equal(await counter(id).locator('[aria-live="polite"]').count(), 1)
+      assert.doesNotMatch(await page.locator(`#${id}`).getAttribute('aria-describedby'), /san-error-character-count/)
+    }
   }))
 
   test(`${variant.name}: short conditional limits are retained`, async () => withPage(async page => {
+    await seed(page, variant.key, { offenceMotivations: ['other'] })
     await page.goto(`${prefix}/offence-analysis`)
-    await page.locator('#motivation-other').check()
     const field = page.locator('#motivation-other-details')
     const status = field.locator('..').locator('.govuk-character-count__status')
+    await status.waitFor()
     await field.fill('x'.repeat(128))
     assert.equal(await status.textContent(), 'You have 0 characters remaining')
     await field.press('End')

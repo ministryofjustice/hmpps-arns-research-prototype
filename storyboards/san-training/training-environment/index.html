@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training environment storyboards</title><style>
+    :root {
+      color-scheme: light;
+      --ink: #0b0c0c;
+      --muted: #505a5f;
+      --line: #b1b4b6;
+      --paper: #f3f2f1;
+      --card: #ffffff;
+      --link: #1d70b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 32px 64px;
+      font-family: "GDS Transport", arial, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    h1 { font-size: 28px; margin: 0 0 8px; }
+    h2 { font-size: 22px; margin: 0 0 8px; }
+    h3 { font-size: 16px; margin: 0 0 8px; }
+    p { margin: 0 0 8px; }
+    code { font-family: ui-monospace, monospace; }
+    .lede { color: var(--muted); max-width: 72ch; margin-bottom: 24px; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0;
+      margin: 0 0 24px;
+      padding: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .tabs__tab {
+      display: inline-block;
+      padding: 10px 16px;
+      color: var(--link);
+      text-decoration: none;
+      border: 1px solid transparent;
+      margin-bottom: -1px;
+    }
+    .tabs__tab[aria-selected="true"] {
+      background: var(--card);
+      color: var(--ink);
+      border-color: var(--line);
+      border-bottom-color: var(--card);
+      font-weight: 700;
+    }
+    .flow {
+      list-style: none;
+      margin: 0 0 32px;
+      padding: 16px 20px;
+      background: var(--card);
+      border: 1px solid var(--line);
+    }
+    .flow__item {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: baseline;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--paper);
+    }
+    .flow__item:last-child { border-bottom: 0; }
+    .flow__arrow { color: var(--muted); }
+    .flow__when { color: var(--muted); font-size: 14px; }
+    .journey { margin-bottom: 40px; }
+    .journey__header { margin-bottom: 16px; max-width: 80ch; }
+    .journey__header p { color: var(--muted); }
+    .journey__steps {
+      display: flex;
+      gap: 16px;
+      list-style: none;
+      margin: 0;
+      padding: 8px 0 16px;
+      overflow-x: auto;
+    }
+    .card {
+      flex: 0 0 420px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 12px;
+    }
+    .card__step {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .card__note, .card__file {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .card__file { font-family: ui-monospace, monospace; word-break: break-all; }
+    .card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      margin-top: 12px;
+    }
+    .howto {
+      margin: 0 0 28px;
+      padding: 12px 16px;
+      background: var(--card);
+      border-left: 4px solid var(--link);
+      max-width: 80ch;
+    }
+    @media print {
+      body { padding: 0; background: #fff; }
+      .tabs, .howto { display: none; }
+      .tab-panel[hidden] { display: block !important; }
+      .journey__steps { overflow: visible; flex-wrap: wrap; }
+      .card { break-inside: avoid; }
+    }
+
+nav.links { display: flex; flex-wrap: wrap; gap: 24px; margin-bottom: 24px; }
+.card a { color: var(--link); }
+
+.card__title { margin: 0 0 8px; }
+</style></head><body>
+<nav class="links" aria-label="Storyboard navigation"><a href="../index.html">Training storyboards</a><a href="http://localhost:3000/training-launchpad#reference">Open the Reference prototype</a></nav>
+<h1>Training environment (TA)</h1>
+<p class="lede">Screen-by-screen snapshots of the Training launchpad Reference prototype, using fictional training data.</p>
+<p class="howto">For Miro, right-click a screen to copy the image, or download its full-size PNG.</p>
+<nav aria-label="Storyboard contents"><h2>General flows</h2><ul><li><a href="#create-scenario">Create a scenario</a></li><li><a href="#start-session">Start a session</a></li><li><a href="#restart-session">Restart an existing session</a></li><li><a href="#customise-scenario">Customise scenario</a></li><li><a href="#delete-session">Delete session</a></li></ul>
+<h2>Specific scenarios</h2><ul><li><a href="#launch-sp-san-v1">Launch Sentence Plan (SP) and Strengths and Needs (SAN) V1</a></li><li><a href="#launch-san-v2">Launch Strengths and Needs (SAN) V2</a></li></ul></nav>
+<h2>General flows</h2><section class="journey" id="create-scenario">
+<header class="journey__header"><h3>Create a scenario</h3></header>
+<ol class="journey__steps"><li class="card">
+<p class="card__step">Step 1</p><h4 class="card__title">Open the Reference prototype</h4>
+
+<p><a href="images/00-reference-prototype.png" download>Download PNG</a></p>
+<a href="images/00-reference-prototype.png"><img src="images/00-reference-prototype.png" alt="Open the Reference prototype" loading="lazy"></a>
+</li>
+<li class="card">
+<p class="card__step">Step 2</p><h4 class="card__title">Select a scenario to customise</h4>
+
+<p><a href="images/customise-scenario__01-select-scenario.png" download>Download PNG</a></p>
+<a href="images/customise-scenario__01-select-scenario.png"><img src="images/customise-scenario__01-select-scenario.png" alt="Select a scenario to customise" loading="lazy"></a>
+</li>
+<li class="card">
+<p class="card__step">Step 3</p><h4 class="card__title">Enter subject details</h4>
+
+<p><a href="images/customise-scenario__02-subject.png" download>Download PNG</a></p>
+<a href="images/customise-scenario__02-subject.png"><img src="images/customise-scenario__02-subject.png" alt="Enter subject details" loading="lazy"></a>
+</li>
+<li class="card">
+<p class="card__step">Step 4</p><h4 class="card__title">Saved scenario selected</h4>
+
+<p><a href="images/create-scenario__04-saved.png" download>Download PNG</a></p>
+<a href="images/create-scenario__04-saved.png"><img src="images/create-scenario__04-saved.png" alt="Saved scenario selected" loading="lazy"></a>
+</li></ol></section>
+<section class="journey" id="start-session">
+<header class="journey__header"><h3>Start a session</h3></header>
+<ol class="journey__steps"><li class="card">
+<p class="card__step">Step 1</p><h4 class="card__title">Open the Reference prototype</h4>
+
+<p><a href="images/00-reference-prototype.png" download>Download PNG</a></p>
+<a href="images/00-reference-prototype.png"><img src="images/00-reference-prototype.png" alt="Open the Reference prototype" loading="lazy"></a>
+</li>
+<li class="card">
+<p class="card__step">Step 2</p><h4 class="card__title">Select a scenario</h4>
+
+<p><a href="images/start-session__01-select-scenario.png" download>Download PNG</a></p>
+<a href="images/start-session__01-select-scenario.png"><img src="images/start-session__01-select-scenario.png" alt="Select a scenario" loading="lazy"></a>
+</li>
+<li class="card">
+<p class="card__step">Step 3</p><h4 class="card__title">Your sessions: session created</h4>
+
+<p><a href="images/start-session__02-session-created.png" download>Download PNG</a></p>
+<a href="images/start-session__02-session-created.png"><img src="images/start-session__02-session-created.png" alt="Your sessions: session created" loading="lazy"></a>
+</li></ol></section>
+<section class="journey" id="restart-session">
+<header class="journey__header"><h3>Restart an existing session</h3><p>The Reference prototype lets you reopen an existing session card and choose a service. There is no restart action, and Generate link does not navigate.</p></header>
+<ol class="journey__steps"><li class="card">
+<p class="card__step">Step 1</p><h4 class="card__title">Find an existing session in Your sessions</h4>
+
+<p><a href="images/restart-session__01-your-sessions.png" download>Download PNG</a></p>
+<a href="images/restart-session__01-your-sessions.png"><img src="images/restart-session__01-your-sessions.png" alt="Find an existing session in Your sessions" loading="lazy"></a>
+</li>
+<li class="card">
+<p class="card__step">Step 2</p><h4 class="card__title">Expand the existing session and choose a service</h4>
+
+<p><a href="images/restart-session__02-existing-session.png" download>Download PNG</a></p>
+<a href="images/restart-session__02-existing-session.png"><img src="images/restart-session__02-existing-session.png" alt="Expand the existing session and choose a service" loading="lazy"></a>
+</li></ol></section>
+<section class="journey" id="customise-scenario">
+<header class="journey__header"><h3>Customise scenario</h3></header>
+<ol class="journey__steps"><li class="card">
+<p class="card__step">Step 1</p><h4 class="card__title">Select a scenario to customise</h4>
+
+<p><a href="images/customise-scenario__01-select-scenario.png" download>Download PNG</a></p>
+<a href="images/customise-scenario__01-select-scenario.png"><img src="images/customise-scenario__01-select-scenario.png" alt="Select a scenario to customise" loading="lazy"></a>
+</li>
+<li class="card">
+<p class="card__step">Step 2</p><h4 class="card__title">Enter subject details</h4>
+
+<p><a href="images/customise-scenario__02-subject.png" download>Download PNG</a></p>
+<a href="images/customise-scenario__02-subject.png"><img src="images/customise-scenario__02-subject.png" alt="Enter subject details" loading="lazy"></a>
+</li>
+<li class="card">
+<p class="card__step">Step 3</p><h4 class="card__title">Set criminogenic needs</h4>
+
+<p><a href="images/customise-scenario__03-needs.png" download>Download PNG</a></p>
+<a href="images/customise-scenario__03-needs.png"><img src="images/customise-scenario__03-needs.png" alt="Set criminogenic needs" loading="lazy"></a>
+</li>
+<li class="card">
+<p class="card__step">Step 4</p><h4 class="card__title">Set scenario flags</h4>
+
+<p><a href="images/customise-scenario__04-flags.png" download>Download PNG</a></p>
+<a href="images/customise-scenario__04-flags.png"><img src="images/customise-scenario__04-flags.png" alt="Set scenario flags" loading="lazy"></a>
+</li>
+<li class="card">
+<p class="card__step">Step 5</p><h4 class="card__title">Set practitioner details</h4>
+
+<p><a href="images/customise-scenario__05-practitioner.png" download>Download PNG</a></p>
+<a href="images/customise-scenario__05-practitioner.png"><img src="images/customise-scenario__05-practitioner.png" alt="Set practitioner details" loading="lazy"></a>
+</li></ol></section>
+<section class="journey" id="delete-session">
+<header class="journey__header"><h3>Delete session</h3></header>
+<ol class="journey__steps"><li class="card">
+<p class="card__step">Step 1</p><h4 class="card__title">Expand the existing session and choose a service</h4>
+
+<p><a href="images/restart-session__02-existing-session.png" download>Download PNG</a></p>
+<a href="images/restart-session__02-existing-session.png"><img src="images/restart-session__02-existing-session.png" alt="Expand the existing session and choose a service" loading="lazy"></a>
+</li>
+<li class="card">
+<p class="card__step">Step 2</p><h4 class="card__title">Confirm removal or cancel</h4>
+
+<p><a href="images/delete-session__02-confirmation.png" download>Download PNG</a></p>
+<a href="images/delete-session__02-confirmation.png"><img src="images/delete-session__02-confirmation.png" alt="Confirm removal or cancel" loading="lazy"></a>
+</li>
+<li class="card">
+<p class="card__step">Step 3</p><h4 class="card__title">Your sessions: session removed</h4>
+
+<p><a href="images/delete-session__03-session-removed.png" download>Download PNG</a></p>
+<a href="images/delete-session__03-session-removed.png"><img src="images/delete-session__03-session-removed.png" alt="Your sessions: session removed" loading="lazy"></a>
+</li></ol></section>
+<h2>Specific scenarios</h2><section class="journey" id="launch-sp-san-v1">
+<header class="journey__header"><h3>Launch Sentence Plan (SP) and Strengths and Needs (SAN) V1</h3><p>Generate link is a placeholder. The Reference prototype stops at service selection and does not open an assessment.</p></header>
+<ol class="journey__steps"><li class="card">
+<p class="card__step">Step 1</p><h4 class="card__title">Select SP Private Beta</h4>
+
+<p><a href="images/launch-sp-san-v1__01-scenario.png" download>Download PNG</a></p>
+<a href="images/launch-sp-san-v1__01-scenario.png"><img src="images/launch-sp-san-v1__01-scenario.png" alt="Select SP Private Beta" loading="lazy"></a>
+</li>
+<li class="card">
+<p class="card__step">Step 2</p><h4 class="card__title">Choose Sentence Plan</h4>
+<p class="card__note">These are alternative service choices for the same session.</p>
+<p><a href="images/launch-sp-san-v1__02-sentence-plan.png" download>Download PNG</a></p>
+<a href="images/launch-sp-san-v1__02-sentence-plan.png"><img src="images/launch-sp-san-v1__02-sentence-plan.png" alt="Choose Sentence Plan" loading="lazy"></a>
+</li>
+<li class="card">
+<p class="card__step">Step 3</p><h4 class="card__title">Choose Strengths and Needs (SAN)</h4>
+<p class="card__note">These are alternative service choices for the same session.</p>
+<p><a href="images/launch-sp-san-v1__03-strengths-and-needs.png" download>Download PNG</a></p>
+<a href="images/launch-sp-san-v1__03-strengths-and-needs.png"><img src="images/launch-sp-san-v1__03-strengths-and-needs.png" alt="Choose Strengths and Needs (SAN)" loading="lazy"></a>
+</li></ol></section>
+<section class="journey" id="launch-san-v2">
+<header class="journey__header"><h3>Launch Strengths and Needs (SAN) V2</h3><p>Generate link is a placeholder. The Reference prototype stops at service selection and does not open an assessment.</p></header>
+<ol class="journey__steps"><li class="card">
+<p class="card__step">Step 1</p><h4 class="card__title">Select SAN v2 Community</h4>
+
+<p><a href="images/launch-san-v2__01-scenario.png" download>Download PNG</a></p>
+<a href="images/launch-san-v2__01-scenario.png"><img src="images/launch-san-v2__01-scenario.png" alt="Select SAN v2 Community" loading="lazy"></a>
+</li>
+<li class="card">
+<p class="card__step">Step 2</p><h4 class="card__title">Choose Strengths and Needs (SAN)</h4>
+
+<p><a href="images/launch-san-v2__02-strengths-and-needs.png" download>Download PNG</a></p>
+<a href="images/launch-san-v2__02-strengths-and-needs.png"><img src="images/launch-san-v2__02-strengths-and-needs.png" alt="Choose Strengths and Needs (SAN)" loading="lazy"></a>
+</li></ol></section>
+</body></html>

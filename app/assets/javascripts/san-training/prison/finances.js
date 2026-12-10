@@ -7,7 +7,8 @@
 //
 
 import { getSanSession, isSanPrisonJourney, replaceSanSession, setSanSession } from '../session.js'
-import { escapeHtml, revealCheckedConditionals, updateCharacterCount, updateAllCharacterCounts, clearErrors, showErrors, focusTargetField, labelled, scrollToHash, CHANGES_LABELS, YES_NO_UNKNOWN, revealSoon, checkedValue, checkedValues, fieldValue, selectRadio, selectChecks, setField, setHidden, fromSummary, summaryChangeHref } from './form.js'
+import { setSectionHeadingLayout, setQuestionHeadingLayout } from '../question-layout.js'
+import { escapeHtml, revealCheckedConditionals, updateCharacterCount, updateAllCharacterCounts, clearErrors, showErrors, focusTargetField, labelled, scrollToHash, setDocumentTitle, CHANGES_LABELS, YES_NO_UNKNOWN, revealSoon, checkedValue, checkedValues, fieldValue, selectRadio, selectChecks, setField, setHidden, fromSummary, summaryChangeHref } from './form.js'
 import { applySanProgress } from './progress.js'
 
 // Pre-filled session for ?example=complete.
@@ -95,6 +96,11 @@ const DEBT_TYPE_LABELS = {
   formal: 'Formal debt'
 }
 
+const DEBT_TYPE_QUESTIONS = {
+  own: { id: 'debt-types', heading: 'What type of debt does Alex have?', error: 'Select the type of debt Alex has' },
+  someone: { id: 'someone-debt-types', heading: 'What type of debt does the other person have?', error: 'Select the type of debt the other person has' }
+}
+
 // Side nav ticks and resume links for every SAN section.
 const applyProgress = (session) => applySanProgress(session, { current: 'finances' })
 
@@ -105,17 +111,20 @@ const skipsFurtherFinance = (session) => session.financeFurtherAssessment === 'n
 
 const debtAnswered = (session) => Array.isArray(session.financeDebt) && session.financeDebt.length
 
-const needsOwnDebtTypes = (session) => debtAnswered(session) && session.financeDebt.includes('own')
+const selectedDebtOwners = (session) => Object.keys(DEBT_TYPE_QUESTIONS)
+  .filter(owner => debtAnswered(session) && session.financeDebt.includes(owner))
 
-const ownDebtTypesAnswered = (session) => {
-  const types = session.financeDebtTypes && session.financeDebtTypes.own
+const debtTypesAnswered = (session, owner) => {
+  const types = session.financeDebtTypes?.[owner]
   return Array.isArray(types) && types.length > 0
 }
+
+const missingDebtTypes = (session) => selectedDebtOwners(session).filter(owner => !debtTypesAnswered(session, owner))
 
 const followOnAnswered = (session) => {
   if (!session.financeMoneyManagement) return false
   if (!debtAnswered(session)) return false
-  if (needsOwnDebtTypes(session) && !ownDebtTypesAnswered(session)) return false
+  if (missingDebtTypes(session).length) return false
   if (!session.financeChanges) return false
   return true
 }
@@ -135,7 +144,7 @@ const analysisNotRequired = (session) => skipsFurtherFinance(session)
 const nextFollowOnPage = (session, fromSummaryFlow = false) => {
   const query = fromSummaryFlow ? '?from=summary' : ''
   if (!session.financeMoneyManagement || !debtAnswered(session)) return `finances-further${query}`
-  if (needsOwnDebtTypes(session) && !ownDebtTypesAnswered(session)) return `finances-debt-types${query}`
+  if (missingDebtTypes(session).length) return `finances-debt-types${query}`
   if (!session.financeChanges) return `finances-changes${query}`
   return 'finances-summary.html'
 }
@@ -255,17 +264,19 @@ const financeRows = (session) => {
     ))
   }
 
-  if (needsOwnDebtTypes(session) && ownDebtTypesAnswered(session)) {
+  for (const owner of selectedDebtOwners(session)) {
+    if (!debtTypesAnswered(session, owner)) continue
+    const { heading, id } = DEBT_TYPE_QUESTIONS[owner]
     const lines = []
-    session.financeDebtTypes.own.forEach((type) => {
+    session.financeDebtTypes[owner].forEach((type) => {
       lines.push(labelled(DEBT_TYPE_LABELS, type))
-      const detail = session.financeDebtDetails && session.financeDebtDetails.own && session.financeDebtDetails.own[type]
+      const detail = session.financeDebtDetails?.[owner]?.[type]
       if (detail) lines.push(detail)
     })
     rows.push(summaryRow(
-      'What type of debt does Alex have?',
+      heading,
       lines,
-      summaryChangeHref('finances-debt-types', 'debt-types')
+      summaryChangeHref('finances-debt-types', id)
     ))
   }
 
@@ -458,18 +469,16 @@ const readMoneyAnswers = () => {
 const applyDebtSelection = (financeDebt, unknownDetails, previous) => {
   const financeDebtTypes = { ...(previous.financeDebtTypes || {}) }
   const financeDebtDetails = { ...(previous.financeDebtDetails || {}) }
-  delete financeDebtTypes.someone
-  delete financeDebtDetails.someone
-
   if (financeDebt.includes('unknown') && unknownDetails) {
     financeDebtDetails.unknown = unknownDetails
   } else {
     delete financeDebtDetails.unknown
   }
 
-  if (!financeDebt.includes('own')) {
-    delete financeDebtTypes.own
-    delete financeDebtDetails.own
+  for (const owner of Object.keys(DEBT_TYPE_QUESTIONS)) {
+    if (financeDebt.includes(owner)) continue
+    delete financeDebtTypes[owner]
+    delete financeDebtDetails[owner]
   }
 
   return { financeDebt, financeDebtTypes, financeDebtDetails }
@@ -482,18 +491,19 @@ const readDebtAnswers = (previous) => {
 }
 
 const readDebtTypesAnswers = (previous) => {
-  const types = checkedValues('own_debt_types')
-  const details = {}
-  types.forEach((type) => {
-    const text = fieldValue(`debt-own-${type}-details`)
-    if (text) details[type] = text
-  })
-  const financeDebtTypes = { ...(previous.financeDebtTypes || {}), own: types }
-  delete financeDebtTypes.someone
+  const financeDebtTypes = {}
   const financeDebtDetails = { ...(previous.financeDebtDetails || {}) }
-  delete financeDebtDetails.someone
-  if (Object.keys(details).length) financeDebtDetails.own = details
-  else delete financeDebtDetails.own
+  for (const owner of selectedDebtOwners(previous)) {
+    const types = checkedValues(`${owner}_debt_types`)
+    const details = {}
+    types.forEach((type) => {
+      const text = fieldValue(`debt-${owner}-${type}-details`)
+      if (text) details[type] = text
+    })
+    financeDebtTypes[owner] = types
+    if (Object.keys(details).length) financeDebtDetails[owner] = details
+    else delete financeDebtDetails[owner]
+  }
   return { financeDebtTypes, financeDebtDetails }
 }
 
@@ -568,18 +578,10 @@ const validateDebt = (answers) => {
   return errors
 }
 
-const validateDebtTypes = (answers) => {
-  const errors = []
-  const types = (answers.financeDebtTypes && answers.financeDebtTypes.own) || []
-  if (!types.length) {
-    errors.push({
-      group: 'debt-types',
-      href: '#debt-types',
-      text: 'Select the type of debt'
-    })
-  }
-  return errors
-}
+const validateDebtTypes = (session) => missingDebtTypes(session).map((owner) => {
+  const { id, error } = DEBT_TYPE_QUESTIONS[owner]
+  return { group: id, href: `#${id}`, text: error }
+})
 
 const validateChanges = (answers) => {
   const errors = []
@@ -674,13 +676,23 @@ const restoreDebt = (session) => {
 }
 
 const restoreDebtTypes = (session) => {
-  selectChecks('own_debt_types', session.financeDebtTypes && session.financeDebtTypes.own)
-  const details = session.financeDebtDetails && session.financeDebtDetails.own
-  if (details && typeof details === 'object') {
-    Object.entries(details).forEach(([key, value]) => {
-      setField(`debt-own-${key}-details`, value)
+  const owners = selectedDebtOwners(session)
+  const single = owners.length === 1
+  if (single) setSectionHeadingLayout(document.querySelector('.san-content-header'), true)
+  for (const owner of owners) {
+    const { id } = DEBT_TYPE_QUESTIONS[owner]
+    const group = document.getElementById(id)?.parentElement
+    if (single) {
+      group?.classList.remove('san-question')
+      setQuestionHeadingLayout(group, true)
+    }
+    setHidden(group, false)
+    selectChecks(`${owner}_debt_types`, session.financeDebtTypes?.[owner])
+    Object.entries(session.financeDebtDetails?.[owner] || {}).forEach(([key, value]) => {
+      setField(`debt-${owner}-${key}-details`, value)
     })
   }
+  if (single) setDocumentTitle()
 }
 
 const restoreChanges = (session) => {
@@ -801,7 +813,7 @@ const initFinances = () => {
       window.location.assign(fromSummary() ? 'finances-summary.html' : 'finances-assessment')
       return
     }
-    if (!needsOwnDebtTypes(session)) {
+    if (!selectedDebtOwners(session).length) {
       window.location.assign(fromSummary() ? 'finances-summary.html' : 'finances-further')
       return
     }
@@ -816,12 +828,12 @@ const initFinances = () => {
       window.location.assign('finances-further')
       return
     }
-    if (!fromSummary() && needsOwnDebtTypes(session) && !ownDebtTypesAnswered(session)) {
+    if (!fromSummary() && missingDebtTypes(session).length) {
       window.location.assign('finances-debt-types')
       return
     }
     if (!fromSummary()) {
-      ensureBackLink(needsOwnDebtTypes(session) ? 'finances-debt-types.html' : 'finances-further.html')
+      ensureBackLink(selectedDebtOwners(session).length ? 'finances-debt-types.html' : 'finances-further.html')
     }
     restoreChanges(session)
   }
@@ -921,7 +933,7 @@ const initFinances = () => {
       window.location.assign(nextFollowOnPage(next, true))
       return
     }
-    window.location.assign(needsOwnDebtTypes(next) ? 'finances-debt-types' : 'finances-changes')
+    window.location.assign(selectedDebtOwners(next).length ? 'finances-debt-types' : 'finances-changes')
   })
 
   const debtForm = document.getElementById('san-finances-debt-form')
@@ -946,7 +958,7 @@ const initFinances = () => {
       window.location.assign(nextFollowOnPage(next, true))
       return
     }
-    window.location.assign(needsOwnDebtTypes(next) ? 'finances-debt-types' : 'finances-changes')
+    window.location.assign(selectedDebtOwners(next).length ? 'finances-debt-types' : 'finances-changes')
   })
 
   const debtTypesForm = document.getElementById('san-finances-debt-types-form')
@@ -955,7 +967,7 @@ const initFinances = () => {
     revealCheckedConditionals()
     const previous = getSanSession()
     const answers = readDebtTypesAnswers(previous)
-    const errors = validateDebtTypes(answers)
+    const errors = validateDebtTypes({ ...previous, ...answers })
     if (errors.length) {
       showErrors(errors)
       return

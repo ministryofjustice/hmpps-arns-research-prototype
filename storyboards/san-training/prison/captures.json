@@ -342,7 +342,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "60724e18596b7e44f3c9c227031795040c5e88de8a0f9cdc2c05c706ecad1679"
+    "sha256": "989d1db7786b30d428655542377c227198c86e0662e85cb2911521ccb04cbd9a"
   },
   {
     "section": "employment",
@@ -357,7 +357,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "d6d11aad6da64cee339f126130bf35016505209df016a29a3d35fcaf78ea16e4"
+    "sha256": "4a5c4135a43a30fd83ee8d1bf212548133862f37450b1d40d384d85dc644d956"
   },
   {
     "section": "employment",
@@ -372,7 +372,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "1c4f1bd96e25739d7b7d3d7dd3c05e06416ab94bef093477aaec68284366a726"
+    "sha256": "676cbe44a8debf121df9c95bd8928e52ec865dce39a4a31c8c83e3359dda7bff"
   },
   {
     "section": "employment",
@@ -462,7 +462,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "ee8ea02c53c9c9fb1fafd9a3f55fcc65badc1761ef8596444eebf1311abf4c7d"
+    "sha256": "5663d00a9d9a1c797cd723653309e28506e439fed437e3cf991b25abff740509"
   },
   {
     "section": "employment",
@@ -477,7 +477,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "d6d11aad6da64cee339f126130bf35016505209df016a29a3d35fcaf78ea16e4"
+    "sha256": "4a5c4135a43a30fd83ee8d1bf212548133862f37450b1d40d384d85dc644d956"
   },
   {
     "section": "employment",
@@ -492,7 +492,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "3a0d95cbbae259e163c70dd2bfe0e48b2a7eadf3f041f3b22af97d37f87e0ebb"
+    "sha256": "427783cd47082fbe47107302a4d3841e51e73d74d5b336528bedb05e4558c6f6"
   },
   {
     "section": "employment",
@@ -567,7 +567,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "f5e38ffc91ab5d42f81227e1f964f32b4233a5d997d03aedf3c6e5d91d785888"
+    "sha256": "a911ef801948fe09e5bf59351b90c733f07c6a15db70c1eb472b6b3d1d6b7139"
   },
   {
     "section": "employment",
@@ -597,7 +597,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "d6d11aad6da64cee339f126130bf35016505209df016a29a3d35fcaf78ea16e4"
+    "sha256": "4a5c4135a43a30fd83ee8d1bf212548133862f37450b1d40d384d85dc644d956"
   },
   {
     "section": "employment",
@@ -612,7 +612,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "8521fa4a3d068d2358aa82d08af2f59f4a24dd768afcbf408299494cefacc095"
+    "sha256": "192d7cdfa9587329e53d20f24d60f80fc06c5c5dd86bdd1dd482b650e3b29fbb"
   },
   {
     "section": "employment",
@@ -777,7 +777,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "aed32e824caa2ca1dc18a7150462e2b1a05a656fd343af066c313bec99be3b81"
+    "sha256": "8d68bbcebafbeac9c06f8e001db01724d20bd1a1c56500c017b20b3c6008fa68"
   },
   {
     "section": "finances",
@@ -987,22 +987,22 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "92fac21a64b7f2c5834065369eef52b6aef74a11edf3f705524bc82c9da90597"
+    "sha256": "6317b6b2dbb08698bc91f5276602a9a3dcc53386176631b15b3cd47639465980"
   },
   {
     "section": "drugs",
     "scenario": "01-injects",
     "file": "01-injects__05__drugs-injected.png",
-    "title": "When did Alex inject drugs?",
+    "title": "When has Alex injected drugs?",
     "url": "http://localhost:3000/san-training/prison/drugs-injected.html",
     "note": "",
-    "heading": "When did Alex inject drugs?",
+    "heading": "When has Alex injected drugs?",
     "tab": "",
     "stage": "questions",
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "2cf9e5e191b3634728fa98a77587e6dc50113b00a84da7383fde9b687a5eec40"
+    "sha256": "a8038777e29b858c83f008afa6698e33844bdd4cbaffff636789f65cb7d422c8"
   },
   {
     "section": "drugs",
@@ -1032,7 +1032,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "920274e06ae310e92415f7679d6228c27151784409f613a341ca3107d159694b"
+    "sha256": "55124be71f3a865fb691914172b858f8531b00e0c99e8434be9f25a8f8778c6c"
   },
   {
     "section": "drugs",
@@ -1047,7 +1047,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "8e7331f02ec477f33341b0035bb2ed3c31e69645b8acd9a24a4bd86ba4a6c5e1"
+    "sha256": "977c8f4dbb3a77c78aa42985e990c6a5fe3a6d5857ce531f2ace76cf53a3a55e"
   },
   {
     "section": "drugs",
@@ -1152,7 +1152,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "dad2c9661535c1852dc5ac15c9e948e27e873136e20dcf369678b3c5d3906897"
+    "sha256": "d040f457fed5270c31ed630c45725fdbcd49db4d8a6e61e88e57f7186dfeb5e2"
   },
   {
     "section": "drugs",
@@ -1182,7 +1182,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "920274e06ae310e92415f7679d6228c27151784409f613a341ca3107d159694b"
+    "sha256": "55124be71f3a865fb691914172b858f8531b00e0c99e8434be9f25a8f8778c6c"
   },
   {
     "section": "drugs",
@@ -1197,7 +1197,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "cc5e3592a43942c366d51bd5fabf42b498b3ebcc73af6e2934e7892371a99eea"
+    "sha256": "e74de61e0764521c91d89e5f1a9b980d3089db7469f81dbabc4fc770792862df"
   },
   {
     "section": "drugs",
@@ -1248,16 +1248,16 @@
     "section": "drugs",
     "scenario": "02-no-inject",
     "file": "02-no-inject__11__drugs-injected-previous-injection.png",
-    "title": "When did Alex inject drugs?",
+    "title": "When has Alex injected drugs?",
     "url": "http://localhost:3000/san-training/prison/drugs-injected.html",
     "note": "Alternate route: injection was more than 6 months ago.",
-    "heading": "When did Alex inject drugs?",
+    "heading": "When has Alex injected drugs?",
     "tab": "",
     "stage": "previous-injection",
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "f483a4c6991113fa6252cfd1fd4ac6981e0d121f52243a56c334bbe7a9df9fa4"
+    "sha256": "183048c5e2794a777720d43122d4c6540d0b7555b4d077c691f9ef0969c8e152"
   },
   {
     "section": "drugs",
@@ -1392,7 +1392,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "0f15537106015bacaba7229bae024de8cce220acf1c4b3f6f47d09ae978ffc72"
+    "sha256": "1e8b363178514edaee98b38a70d9ff7575f3892325da66926be6ad409cdb92ff"
   },
   {
     "section": "alcohol",
@@ -1692,7 +1692,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "5aa326a87c8048166b29937321dcefa0abe3fa03ec2cc21d79b890e28c747aca"
+    "sha256": "69813d8bc504fb9fb2797a24a4f64b8051ff11fc50523fd859c78c2ab458c0e7"
   },
   {
     "section": "health",
@@ -1812,7 +1812,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "d1893e65656039927c99836885470a2b44d23b54f4058e16c475bc58ee114b32"
+    "sha256": "3a2a5090ba7a7c2bf59026df5a75852540e847a3f34fbe21414fafe195801a86"
   },
   {
     "section": "relationships",
@@ -1917,7 +1917,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "7ca1dea5e0fab89f0ff9329a1ae59761d5edfd838215d881acde73666886e1cf"
+    "sha256": "7b190a3900ff4952ec1d2efcca0b6d3969f27badf4578483c2145cbfcb24fd2c"
   },
   {
     "section": "relationships",
@@ -1992,7 +1992,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "8e2666866dfe287be717098ae2d828f2a7bbeb87e0eed0fafb5f2b369de3c970"
+    "sha256": "1944cf40a85758d6701f5ce47a4ecd3b2af0bfb0873bdc467bbbce0a52122bcc"
   },
   {
     "section": "relationships",
@@ -2052,7 +2052,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "bad39c4a18507944e34c8f4f95b21e64adf44019cbfc7600879506d73c6b0460"
+    "sha256": "ca421b05abe40642647e4b622678f5227e536a9e11c825a354a19ef60fe5c81b"
   },
   {
     "section": "relationships",
@@ -2112,7 +2112,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "452efe294f143e476c4b5315943fb609032d0fa09635ff8c208fc830116c8b2d"
+    "sha256": "0d5c2d9507199a0bb942613c87efbf3117680eba2f7519ca8a8459f99545f09a"
   },
   {
     "section": "thinking",
@@ -2157,7 +2157,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "5fae3899f01db6b69f5cc80bc148e72638d5af7a475e24a878edf2b8bc9a8ca9"
+    "sha256": "f6fd3eda60643d7c72e8250528c3d28ec90da1bb4fe3fa6cb614615cda09d2a5"
   },
   {
     "section": "thinking",
@@ -2217,7 +2217,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "452efe294f143e476c4b5315943fb609032d0fa09635ff8c208fc830116c8b2d"
+    "sha256": "0d5c2d9507199a0bb942613c87efbf3117680eba2f7519ca8a8459f99545f09a"
   },
   {
     "section": "thinking",
@@ -2253,16 +2253,16 @@
     "section": "thinking",
     "scenario": "02-risk-sexual-harm",
     "file": "02-risk-sexual-harm__04__thinking-behaviours-sexual-harm.png",
-    "title": "Thinking, behaviours and attitudes",
+    "title": "Risk of sexual harm",
     "url": "http://localhost:3000/san-training/prison/thinking-behaviours-sexual-harm.html",
     "note": "",
-    "heading": "Thinking, behaviours and attitudes",
+    "heading": "Risk of sexual harm",
     "tab": "",
     "stage": "questions",
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "6d785e34ea9e12fe8301e62ad053c50cab597322f8053219d84a15747eae79fa"
+    "sha256": "a6bc091fff19ef6e877a4ffc2234d2079733dbb3a337f08bb00ddd3658dec744"
   },
   {
     "section": "thinking",
@@ -2277,7 +2277,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "c371a7555f4fb0b8a93706d2bea558a406161a957682018ab06e40fa3b916b08"
+    "sha256": "78866e5cdf76e857897af900600178fa0a073ca565e197fc4b8d17fea2d72449"
   },
   {
     "section": "thinking",
@@ -2337,7 +2337,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "e8d7d456dbbe34e81fa27fb008974f1f92626a2550d3ea104433b76d99490921"
+    "sha256": "f9813ce66f5eaf6c358b56a878a00a7281929572b0d213af7020418dae8b8643"
   },
   {
     "section": "offence",
@@ -2472,7 +2472,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "eae45d97960a35b93cf8836e4e8dbfcf801e6ad8e63f9441be0b87fab245e963"
+    "sha256": "817b08ec352ec2ac06bbee86cc758c579036014cfe0baddd6427f8de701458a5"
   },
   {
     "section": "offence",
@@ -2562,7 +2562,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "219cb069919b2231d173e1a9dd9a869fc87ef0896357550a326c39ac9cd9d221"
+    "sha256": "a627a53d25c9fe284f850e5cd361dd405e09b1fbe6a94fc50b6b1ec4e4980379"
   },
   {
     "section": "assessment",
@@ -2592,7 +2592,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "b9e54a49557ce9a8548edc903f855c0bfedef83d97d254e51ccf7b39b25f88c8"
+    "sha256": "6e03de0864be7557abaa6cf0ea893d8ec02bfeccb09346b6ab65be4f8be63fa3"
   },
   {
     "section": "assessment",
@@ -2607,7 +2607,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "6e9b93a2bae29b60f46a44488592d366c644e2a30e159f4c2845ee682c442957"
+    "sha256": "40560e2b7ae6aab4ba6a8a9023c61f8c22421bae3d9464603412ae65c2a6dbfb"
   },
   {
     "section": "assessment",
@@ -2622,7 +2622,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "e415945e89785f06c557f48590b0eb781bc6dc21ad46f63843647b39d8fdc00c"
+    "sha256": "8b39e49742dca3269741cbf854cdd1426889f8ad944982c0560aa64ff0a41ddb"
   },
   {
     "section": "assessment",
@@ -2637,7 +2637,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "162d84258cf217d86c8b094eae8f7a65bc15342e507199ecc75f8acbde10c393"
+    "sha256": "d0eb5078e585cb106f5b5d543c7b2ec4cc8dd56ba48a96c7d0e03ef9493e80d9"
   },
   {
     "section": "assessment",
@@ -2652,6 +2652,6 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "cf8f6be90192d1e7f1149c421aee696e62ecba2ef9c152830907b313029c512e"
+    "sha256": "be58f20d144db2b118692a34c02d4d7f8e414cb313677736394c17b2933a9d96"
   }
 ]

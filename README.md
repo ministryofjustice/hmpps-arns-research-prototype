@@ -89,6 +89,9 @@ Templates and scripts are in their own `training-launchpad/` folders under
 
 Your sessions starts with fictional examples. Saved scenarios
 and mock sessions use the `arnsTrainingLaunchpad` local storage key.
+Session timestamps update while the list is open: they use minutes for the
+first hour (even across midnight), then same-day hours, yesterday's time, or
+the date and time for older sessions, using the browser's local time.
 Reset all sessions opens a confirmation page and leaves saved scenarios intact.
 Deleting a saved scenario also requires confirmation and leaves existing sessions intact.
 A short-lived `arnsTrainingLaunchpadDraft` session storage entry carries the
@@ -143,7 +146,7 @@ Employment status uses current-employment wording in Community training and
 before-custody wording only in Prison training, including on summary pages.
 
 Open `storyboards/san-training/index.html` for the training storyboards, then choose
-Community or Prison. Both use the research storyboard scenarios, captured directly
+Community, Prison or Training environment (TA). The two SAN storyboards use the research storyboard scenarios, captured directly
 from their own training routes with synthetic answers. Right-click any screenshot
 to copy its image into Miro, download its PNG, or drag the ordered PNGs from a
 section's images folder onto the board.
@@ -159,6 +162,12 @@ before every capture, and records each PNG's source URL and SHA-256 in
 `captures.json` beside its storyboard. It never copies research or Community
 screenshots into Prison, and writes only inside `storyboards/san-training/`.
 Community's separate overview page has been removed.
+
+Regenerate the Training environment storyboard with `node scripts/capture-training-launchpad.mjs`
+while the prototype is running. It captures only the Reference prototype in a
+fresh browser context and records the source URLs and SHA-256 hashes. The
+restart and service-launch storyboards stop where the prototype stops: it has
+no restart action, and Generate link does not navigate.
 
 Card titles use the visible page heading (not hidden questions) and selected tab.
 Every scenario includes its completion flow: summary, practitioner analysis,
@@ -219,8 +228,8 @@ and VoiceOver with Safari on macOS:
 
 - Read the children questions and instructions, reveal their details, and
   navigate by fields and headings.
-- Type and paste around the 128, 400 and 2,000-character limits. Pause to hear
-  count feedback, submit an overlong answer, follow its error link and correct it.
+- Type and paste around the 128, 400, 2,000 and 4,000-character limits. Pause to
+  hear count feedback, submit an overlong answer, follow its error link and correct it.
 - Select conditional radio options, confirm the follow-up input is discoverable,
   and check that collapsed inputs are absent from reading and keyboard order.
 - Complete practitioner analysis and confirm the updated heading and completion

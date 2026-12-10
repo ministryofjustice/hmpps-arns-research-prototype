@@ -58,9 +58,9 @@ const STATUS_LABELS = {
 }
 
 const PARTNER_LABELS = {
-  together: 'Yes, were living together',
-  apart: 'Yes, were not living together',
-  none: 'No'
+  together: 'Yes, living together before custody',
+  apart: 'Yes, not living together before custody',
+  none: 'No, they are single'
 }
 
 const inRelationship = (partner) => partner === 'together' || partner === 'apart'
@@ -374,7 +374,7 @@ const relationshipRows = (session) => {
 
   if (session.relationshipsPartner) {
     rows.push(summaryRow(
-      'Does Alex currently have a partner?',
+      'Is Alex currently in a relationship?',
       answerLines(labelled(PARTNER_LABELS, session.relationshipsPartner)),
       summaryChangeHref('personal-relationships-questions', 'relationships-partner')
     ))
@@ -871,7 +871,7 @@ const validateQuestions = (answers, showParenting) => {
     errors.push({ group: 'relationships-belonging', href: '#belonging-yes-details', text: 'Enter details about the people, groups or communities that give Alex a sense of belonging' })
   }
   if (!answers.relationshipsPartner) {
-    errors.push({ group: 'relationships-partner', href: '#relationships-partner', text: 'Select if Alex currently has a partner' })
+    errors.push({ group: 'relationships-partner', href: '#relationships-partner', text: 'Select if Alex is currently in a relationship' })
   }
   if (!answers.relationshipsStatus) {
     errors.push({ group: 'relationships-status', href: '#relationships-status', text: "Select how you would describe Alex's current relationship situation" })
