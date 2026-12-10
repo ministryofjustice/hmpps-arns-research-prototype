@@ -1,25 +1,18 @@
-FROM ghcr.io/ministryofjustice/hmpps-node:26-alpine AS build
+RUN addgroup --gid 1017 --system appgroup \
+  && adduser --uid 1017 --system appuser --gid 1017
 
-WORKDIR /app
-
-RUN npm install -g npm@12
-
-COPY package*.json ./
-
-RUN npm ci --no-audit --no-fund
+RUN npm install
+RUN apt-get update && \
+    apt-get upgrade -y && \
+    apt-get install -y make python3
 
 COPY . .
 
-FROM ghcr.io/ministryofjustice/hmpps-node:26-alpine-runtime
+RUN chmod +x start.sh
+RUN npm install
+RUN chown -R appuser:appgroup /app
+USER 1017
 
-ENV NODE_ENV=production
+RUN chmod +x start.sh
 
-WORKDIR /app
-
-COPY --from=build --chown=appuser:appgroup /app /app
-
-EXPOSE 3000
-
-USER 2000
-
-CMD ["node", "node_modules/.bin/govuk-prototype-kit", "serve"]
+CMD ["./start.sh"]
