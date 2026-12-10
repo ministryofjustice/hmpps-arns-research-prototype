@@ -20,6 +20,6 @@ COPY --from=build --chown=appuser:appgroup /app /app
 
 EXPOSE 3000
 
-USER 2000
+USER appuser
 
 CMD ["node", "node_modules/.bin/govuk-prototype-kit", "serve"]
