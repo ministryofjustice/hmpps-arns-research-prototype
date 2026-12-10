@@ -1,28 +1,24 @@
-FROM ghcr.io/ministryofjustice/hmpps-node:26-alpine AS build
+FROM node:24-bookworm-slim
 
-ENV NODE_ENV=development
+ENV NODE_ENV=production
+
+RUN addgroup --gid 1017 --system appgroup \
+  && adduser --uid 1017 --system appuser --gid 1017
 
 WORKDIR /app
 
-RUN apk add --no-cache make python3
-
-COPY package*.json ./
-
-RUN npm install
+RUN apt-get update && \
+    apt-get upgrade -y && \
+    apt-get install -y make python3
 
 COPY . .
 
+RUN npm install
+
+RUN chown -R appuser:appgroup /app
+
+USER 1017
+
 RUN chmod +x start.sh
-
-FROM ghcr.io/ministryofjustice/hmpps-node:26-alpine-runtime
-
-ENV NODE_ENV=development
-
-WORKDIR /app
-
-COPY --from=build --chown=appuser:appgroup /app /app
-
-EXPOSE 3000
-USER 2000
 
 CMD ["./start.sh"]
