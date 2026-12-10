@@ -1,0 +1,59 @@
+{% extends "layouts/assessment.html" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/tabs/macro.njk" import govukTabs %}
+
+{% set showArnsServiceNavigation = true %}
+{% set arnsServiceNavCurrent = "training-launchpad" %}
+{% set hideServiceHeader = true %}
+{% set hideSideNav = true %}
+
+{% block pageTitle %}Training launchpad - Research prototypes{% endblock %}
+
+{% macro launchpadCard(label, date, blueBackground = false, showKeyChangesHeading = true, notes = "Prototype notes will be added here.") %}
+<div class="assessment-research-prototypes__start-card{% if blueBackground %} assessment-research-prototypes__start-card--training{% endif %}">
+  <div class="assessment-research-prototypes__start-card-header">
+    <strong class="govuk-tag assessment-research-prototypes__title-tag assessment-research-prototypes__title-tag--prototype">{{ label }} prototype</strong>
+    <div class="assessment-research-prototypes__title-tags">
+      <strong class="govuk-tag govuk-tag--blue">{{ date }}</strong>
+    </div>
+  </div>
+  <div class="assessment-research-prototypes__start-actions">
+    {{ govukButton({
+      text: "Start training launchpad",
+      href: "/training-launchpad/select-a-scenario",
+      isStartButton: true,
+      classes: "assessment-research-prototypes__start-link"
+    }) }}
+  </div>
+  <div class="assessment-research-prototypes__start-card-meta">
+    {% if showKeyChangesHeading %}
+      <h2 class="govuk-heading-s">Key changes</h2>
+    {% endif %}
+    <p class="govuk-hint govuk-!-margin-bottom-0">{{ notes }}</p>
+  </div>
+</div>
+{% endmacro %}
+
+{% block content %}
+{% include "includes/assessment-home-page-open.html" %}
+
+<a class="govuk-back-link" href="/">Back</a>
+
+<div class="assessment-home-header assessment-home-header--with-back-link">
+  <span class="govuk-caption-xl">Prototypes</span>
+  <h1 class="govuk-heading-xl assessment-home-title">Training launchpad</h1>
+  <p class="govuk-hint assessment-home-hint">Reference and prototype for research</p>
+</div>
+
+{{ govukTabs({
+  classes: "assessment-home-tabs",
+  items: [
+    { id: "reference", label: "Reference", panel: { html: launchpadCard("Reference", "8 Dec 2026", showKeyChangesHeading = false, notes = "This prototype is a replica of the training environment. It has been created as a reference-only prototype for research purposes.") } },
+    { id: "design", label: "Design", panel: { html: launchpadCard("Design", "Dec 2026", blueBackground = true) } }
+  ]
+}) }}
+
+{% include "includes/assessment-page-close.html" %}
+{% endblock %}
+

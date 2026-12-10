@@ -1,0 +1,219 @@
+{% extends "training-launchpad/layout.njk" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/checkboxes/macro.njk" import govukCheckboxes %}
+{% from "govuk/components/input/macro.njk" import govukInput %}
+{% from "govuk/components/radios/macro.njk" import govukRadios %}
+{% from "govuk/components/select/macro.njk" import govukSelect %}
+
+{% set launchpadPage = "customise" %}
+{% set launchpadTitle = "Customise scenario" %}
+
+{% macro randomToggle(key, text) %}
+  <label class="launchpad-random">
+    <input type="checkbox" name="random" value="{{ key }}">
+    Random<span class="govuk-visually-hidden"> {{ text | lower }}</span>
+  </label>
+{% endmacro %}
+
+{% macro input(key, text, type = "text", random = false, hint = "", classes = "launchpad-input") %}
+  {{ govukInput({
+    id: key,
+    name: key,
+    type: type,
+    label: { text: text },
+    classes: classes,
+    hint: { text: hint } if hint else null,
+    formGroup: { afterInput: { html: randomToggle(key, text) } } if random else {},
+    attributes: { min: "0" } if type == "number" else ({ pattern: "[0-9]{4}-[0-9]{2}-[0-9]{2}" } if key == "dateOfBirth" else {})
+  }) }}
+{% endmacro %}
+
+{% macro radios(key, text, choices, hint, inline = true) %}
+  {{ govukRadios({
+    idPrefix: key,
+    name: key,
+    classes: "govuk-radios--small" ~ (" govuk-radios--inline" if inline else ""),
+    fieldset: { legend: { text: text } },
+    hint: { text: hint } if hint else null,
+    items: choices
+  }) }}
+{% endmacro %}
+
+{% set yesNo = [{ value: "Yes", text: "Yes" }, { value: "No", text: "No" }] %}
+{% set randomChoice = { value: "Random", text: "Random" } %}
+{% set accessModes = [{ value: "Read and write", text: "Read and write" }, { value: "Read only", text: "Read only" }] %}
+{% set needs = [
+  { key: "acc", label: "Accommodation", score: true, max: 6 },
+  { key: "ete", label: "Education, training and employability", score: true, max: 4 },
+  { key: "finance", label: "Finance" },
+  { key: "drug", label: "Drug use", score: true, max: 8 },
+  { key: "alcohol", label: "Alcohol use", score: true, max: 4 },
+  { key: "health", label: "Health and wellbeing" },
+  { key: "relationships", label: "Personal relationships and community", score: true, max: 6 },
+  { key: "thinking", label: "Thinking, behaviours and attitudes", score: true, max: 10 },
+  { key: "lifestyle", label: "Lifestyle and associates", score: true, max: 6 }
+] %}
+
+{% block launchpadContent %}
+<form id="launchpad-customise" method="post" autocomplete="off" data-launchpad-interactive hidden>
+  <div class="launchpad-customise-header">
+    {{ govukInput({
+      id: "scenario-name",
+      name: "name",
+      label: { text: "Scenario name" },
+      hint: { text: "Shown in your sessions list and, if you save it, in the scenarios list" },
+      classes: "launchpad-scenario-input",
+      attributes: { required: true, maxlength: "80" }
+    }) }}
+    <div class="govuk-button-group launchpad-actions">
+      {{ govukButton({ text: "Create session", name: "action", value: "create" }) }}
+      {{ govukButton({ text: "Save as a new scenario", name: "action", value: "save", classes: "govuk-button--secondary" }) }}
+      <a class="govuk-link" href="/training-launchpad/select-a-scenario" id="launchpad-cancel">Cancel</a>
+    </div>
+  </div>
+  <p class="govuk-body-s">Based on: <strong id="launchpad-customise-base"></strong></p>
+  <div class="launchpad-workspace">
+    <aside class="launchpad-workspace__sidebar" aria-labelledby="launchpad-settings-title">
+      <h2 class="govuk-heading-s" id="launchpad-settings-title">Scenario settings</h2>
+      <ul class="govuk-list">
+        {% for item in [
+          { key: "subject", label: "Subject details", hint: "Name, date of birth, identifiers" },
+          { key: "needs", label: "Criminogenic needs", hint: "Need scores and links to harm" },
+          { key: "flags", label: "Scenario flags", hint: "Features and situations" },
+          { key: "practitioner", label: "Practitioner details", hint: "Access and identity" }
+        ] %}
+          <li>
+            <button type="button" class="launchpad-option" data-launchpad-settings="{{ item.key }}" aria-controls="launchpad-settings-{{ item.key }}" aria-pressed="{{ 'true' if item.key == 'subject' else 'false' }}">
+              <strong>{{ item.label }}</strong><span>{{ item.hint }}</span>
+            </button>
+          </li>
+        {% endfor %}
+      </ul>
+    </aside>
+    <div class="launchpad-workspace__body">
+      <section id="launchpad-settings-subject">
+        <h2 class="govuk-heading-m">Subject details</h2>
+        <p class="govuk-body">Set the details of the fictional person on probation or in prison. Select “Random” next to a field to get a new value each time you create a session.</p>
+        <h3 class="govuk-heading-s launchpad-field-heading">Personal information</h3>
+        {{ input("givenName", "Given name", "text", true) }}
+        {{ input("familyName", "Family name", "text", true) }}
+        {{ input("dateOfBirth", "Date of birth", "text", true, "Use year-month-day, for example 1985-03-15") }}
+        {{ govukSelect({
+          id: "gender",
+          name: "gender",
+          label: { text: "Gender" },
+          formGroup: { classes: "launchpad-select-group", afterInput: { html: randomToggle("gender", "Gender") } },
+          items: [
+            { value: "Not known", text: "Not known" },
+            { value: "Male", text: "Male" },
+            { value: "Female", text: "Female" },
+            { value: "Not specified", text: "Not specified" }
+          ]
+        }) }}
+        {{ radios("location", "Location", [{ value: "Community", text: "Community" }, { value: "Prison", text: "Prison" }, randomChoice]) }}
+        {{ radios("sexuallyMotivatedOffenceHistory", "Sexually motivated offence history", yesNo.concat([randomChoice])) }}
+        <h3 class="govuk-heading-s launchpad-field-heading">Identifiers</h3>
+        {{ input("crn", "CRN", "text", true, "Case reference number (nDelius)") }}
+        {{ radios("stubbedCrn", "Stubbed CRN", [
+          { value: "None", text: "None" },
+          { value: "X444444", text: "X444444", hint: { text: "Tier B confirmed. Standard supervision phase, early engagement complete." } },
+          { value: "X222222", text: "X222222", hint: { text: "Tier B confirmed. Standard supervision phase, no appointments booked." } },
+          { value: "X333333", text: "X333333", hint: { text: "Tier B confirmed. In breach, on the OPD pathway." } },
+          { value: "X666666", text: "X666666", hint: { text: "Tier and supervision package both unavailable (server error)." } },
+          { value: "X888888", text: "X888888", hint: { text: "Tier B confirmed. No supervision package." } },
+          { value: "X555555", text: "X555555", hint: { text: "Tier C provisional. In-flight case, OASys review not started." } },
+          { value: "X111111", text: "X111111", hint: { text: "Tier B confirmed. In-flight case, OASys review started but not finished." } }
+        ], "Replaces the CRN above with a shared test CRN that has fixed data in local, dev and test, so the About and supervision package pages show that data instead of calling the real services. If you pick one, Sentence Plan shows its canned criminogenic needs, not the ones you set on the Criminogenic Needs tab. The launcher never changes their data.", false) }}
+        {{ input("pnc", "PNC", "text", true, "Police National Computer (PNC) number") }}
+        {{ input("oasysAssessmentPk", "OASys assessment PK", "text", true, "The 7-digit OASys assessment ID") }}
+        {{ input("sentencePlanVersion", "Sentence plan version", "text", true, "Leave blank to use the current version") }}
+        {{ input("sanAssessmentVersion", "SAN Assessment Version", "text", true, "Unix timestamp in milliseconds (leave blank for current version)") }}
+      </section>
+
+      <section id="launchpad-settings-needs" hidden>
+        <h2 class="govuk-heading-m">Criminogenic needs</h2>
+        <p class="govuk-body">Set the criminogenic need scores and flags for this scenario. Open each need area to change its values. Select "Random" to get a new value each time a session is started.</p>
+        {{ govukCheckboxes({
+          idPrefix: "mocked-needs",
+          name: "mockedNeeds",
+          classes: "govuk-checkboxes--small",
+          items: [
+            {
+              value: "true",
+              text: "Use mocked criminogenic needs",
+              checked: true,
+              hint: { text: "The values below are returned in place of the ARNS API for this CRN. Only used with the SAN Private Beta flag, as Sentence Plan only shows criminogenic needs for Private Beta. Untick to use the data held by the real ARNS API in dev and test. When running locally, unticking gives the canned needs Wiremock returns for every CRN." }
+            }
+          ]
+        }) }}
+        {% for need in needs %}
+          <details class="govuk-details" open>
+            <summary class="govuk-details__summary"><span class="govuk-details__summary-text">{{ need.label }}</span></summary>
+            <div class="govuk-details__text">
+              {{ radios(need.key + "Harm", "Linked to harm", yesNo.concat([randomChoice])) }}
+              {{ radios(need.key + "Reoffending", "Linked to reoffending", yesNo.concat([randomChoice])) }}
+              {{ radios(need.key + "Strengths", "Strengths", yesNo.concat([randomChoice])) }}
+              {{ radios(need.key + "Threshold", "High scoring (threshold)", yesNo.concat([randomChoice])) }}
+              {% if need.score %}{{ input(need.key + "Score", "Score", "number", true, "Enter a number from 0 to " ~ need.max, "launchpad-input launchpad-score-input") }}{% endif %}
+            </div>
+          </details>
+        {% endfor %}
+      </section>
+
+      <section id="launchpad-settings-flags" hidden>
+        <h2 class="govuk-heading-m">Scenario flags</h2>
+        <p class="govuk-body">Flags switch on features or situations for this scenario. They change how Sentence Plan or Strengths and needs behaves in the session.</p>
+        {% set mergeOldPkHtml %}
+          {{ govukInput({
+            id: "mergeOldPk",
+            name: "mergeOldPk",
+            label: { text: "Previous OASys assessment PK" },
+            hint: { text: "The OASys Assessment PK of the existing session to merge from." },
+            classes: "launchpad-input"
+          }) }}
+        {% endset -%}
+        {{ govukCheckboxes({
+          idPrefix: "scenario-flags",
+          name: "flags",
+          fieldset: { legend: { text: "Active flags" } },
+          hint: { text: "Select all that apply" },
+          items: [
+            {
+              value: "SAN Private Beta",
+              text: "SAN Private Beta",
+              hint: { text: "Enables Strengths and Needs private beta features and criminogenic needs" }
+            },
+            {
+              value: "New period of supervision",
+              text: "New period of supervision",
+              hint: { text: "Simulates a new period of supervision. The session will be created with the plan in a reset state." }
+            },
+            {
+              value: "Merged",
+              text: "Merged",
+              hint: { text: "Simulates an OASys merge. The plan will be created then merged to a new PK, setting the MERGED flag. Do not combine with New Period of Supervision." },
+              conditional: { html: mergeOldPkHtml }
+            },
+            {
+              value: "Tiering Assessment Private Beta",
+              text: "Tiering Assessment Private Beta",
+              hint: { text: "Enables Tiering Assessment Private Beta features" }
+            }
+          ]
+        }) }}
+      </section>
+
+      <section id="launchpad-settings-practitioner" hidden>
+        <h2 class="govuk-heading-m">Practitioner details</h2>
+        <p class="govuk-body">These details identify the practitioner using the training session. Select "Random" next to a field to get a new value each time a session is started.</p>
+        {{ input("practitionerIdentifier", "Practitioner identifier", "text", true, "A unique ID for the practitioner, such as a staff code", "launchpad-input launchpad-practitioner-input") }}
+        {{ input("practitionerDisplayName", "Display name", "text", true, "Name shown in the target application", "launchpad-input launchpad-practitioner-input") }}
+        {{ radios("accessMode", "Access mode", accessModes.concat([randomChoice]), "Whether the practitioner can change the assessment or only view it", false) }}
+        {{ radios("planAccessMode", "Plan access mode", accessModes.concat([randomChoice]), "Whether the practitioner can change the plan or only view it", false) }}
+      </section>
+    </div>
+  </div>
+  {{ govukButton({ text: "Create session", name: "action", value: "create" }) }}
+</form>
+{% endblock %}

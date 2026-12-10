@@ -3592,6 +3592,30 @@ body.assessment-page {
   display: none !important;
 }
 
+.policy-report-problem {
+  border-top: 1px solid #d9dadb;
+  padding: 15px 0;
+
+  &__info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px 30px;
+    width: fit-content;
+    padding: 15px;
+    border: 1px solid #d9dadb;
+
+    pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  [role="status"]:not(:empty) {
+    margin-top: 10px;
+  }
+}
+
 // Proto 2 a1 – PDS footer crown under policy links
 .probation-common-footer {
   &__crown {
