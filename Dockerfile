@@ -13,6 +13,8 @@ ENV NODE_ENV=production
 
 WORKDIR /app
 
+RUN chown appuser:appgroup /app
+
 COPY --from=build --chown=appuser:appgroup /app /app
 
 EXPOSE 3000
