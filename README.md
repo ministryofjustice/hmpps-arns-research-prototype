@@ -15,6 +15,22 @@ npm run dev
 
 Open http://localhost:3000
 
+## Run container locally with production setting
+Build docker image
+```
+docker build --no-cache -t research-prototype .
+```
+Run docker container with production setting
+```
+docker run --rm \
+  --name research-prototype-test \
+  -p 3000:3000 \
+  -e NODE_ENV=production \
+  -e USE_HTTPS=false \
+  -e PASSWORD=secret \
+  research-prototype
+```
+
 ## Prototype structure
 
 Add pages under `app/views/`. Organise journeys by version folder:
@@ -76,6 +92,31 @@ the question as its main heading, retaining the before-custody wording for No.
 
 Community training's current drug-support screen uses "Drug use" as its main
 heading, with the support and motivation questions as subheadings.
+
+## Training launchpad
+
+Open `/training-launchpad` from the home page or the top navigation. The
+Reference and Design tabs both start at `/training-launchpad/select-a-scenario`.
+Customise scenario and Your sessions are separate pages, and the HMPPS Assess
+and plan link returns to the launchpad index.
+Templates and scripts are in their own `training-launchpad/` folders under
+`app/views/` and `app/assets/javascripts/`. The journey's stylesheet is
+`app/assets/stylesheets/training-launchpad.css`.
+
+Your sessions starts with fictional examples. Saved scenarios
+and mock sessions use the `arnsTrainingLaunchpad` local storage key.
+Reset all sessions opens a confirmation page and leaves saved scenarios intact.
+Deleting a saved scenario also requires confirmation and leaves existing sessions intact.
+A short-lived `arnsTrainingLaunchpadDraft` session storage entry carries the
+preview into Customise scenario. Generate link is a placeholder and does not
+open a session preview or navigate.
+The training footer's support tray shows a fixed example preferences ID.
+Only the linked Accessibility and Cookies policy pages have a separate
+Report a problem section for copying example request and trace IDs. Neither
+section sends reports or connects to ServiceNow.
+
+With the prototype running and Playwright available, run
+`node --test scripts/test-training-launchpad.mjs` to check the launchpad journey.
 
 ## SAN PA experiment
 
