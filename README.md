@@ -15,22 +15,6 @@ npm run dev
 
 Open http://localhost:3000
 
-## Run container locally with production setting
-Build docker image
-```
-docker build --no-cache -t research-prototype .
-```
-Run docker container with production setting
-```
-docker run --rm \
-  --name research-prototype-test \
-  -p 3000:3000 \
-  -e NODE_ENV=production \
-  -e USE_HTTPS=false \
-  -e PASSWORD=secret \
-  research-prototype
-```
-
 ## Prototype structure
 
 Add pages under `app/views/`. Organise journeys by version folder:
