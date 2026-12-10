@@ -1,25 +1,28 @@
 FROM ghcr.io/ministryofjustice/hmpps-node:26-alpine AS build
 
+ENV NODE_ENV=development
+
 WORKDIR /app
 
-RUN npm install -g npm@12
+RUN apk add --no-cache make python3
 
 COPY package*.json ./
 
-RUN npm ci --no-audit --no-fund
+RUN npm install
 
 COPY . .
 
+RUN chmod +x start.sh
+
 FROM ghcr.io/ministryofjustice/hmpps-node:26-alpine-runtime
 
-ENV NODE_ENV=production
+ENV NODE_ENV=development
 
 WORKDIR /app
 
 COPY --from=build --chown=appuser:appgroup /app /app
 
 EXPOSE 3000
-
 USER 2000
 
-CMD ["node", "node_modules/.bin/govuk-prototype-kit", "serve"]
+CMD ["./start.sh"]
