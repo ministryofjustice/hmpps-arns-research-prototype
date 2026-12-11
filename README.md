@@ -81,6 +81,11 @@ heading, with the support and motivation questions as subheadings.
 
 Open `/training-launchpad` from the home page or the top navigation. The
 Reference and Design tabs both start at `/training-launchpad/select-a-scenario`.
+The Research tab (`/training-launchpad#research`) reports the review by eight
+ARNS participants. Results, Changes, About and References are keyboard-accessible
+report tabs. The charts count people, not notes; “View more” identifies the
+reviewers behind each figure. Without JavaScript the sections appear together.
+The print/PDF link includes every section and the expanded participant data.
 Customise scenario and Your sessions are separate pages, and the HMPPS Assess
 and plan link returns to the launchpad index.
 Templates and scripts are in their own `training-launchpad/` folders under

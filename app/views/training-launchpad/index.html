@@ -10,6 +10,11 @@
 
 {% block pageTitle %}Training launchpad - Research prototypes{% endblock %}
 
+{% block stylesheets %}
+  {{ super() }}
+  <link rel="stylesheet" href="/public/stylesheets/training-launchpad-research.css">
+{% endblock %}
+
 {% macro launchpadCard(label, date, blueBackground = false, showKeyChangesHeading = true, notes = "Prototype notes will be added here.") %}
 <div class="assessment-research-prototypes__start-card{% if blueBackground %} assessment-research-prototypes__start-card--training{% endif %}">
   <div class="assessment-research-prototypes__start-card-header">
@@ -43,17 +48,30 @@
 <div class="assessment-home-header assessment-home-header--with-back-link">
   <span class="govuk-caption-xl">Prototypes</span>
   <h1 class="govuk-heading-xl assessment-home-title">Training launchpad</h1>
-  <p class="govuk-hint assessment-home-hint">Reference and prototype for research</p>
+  <p class="govuk-hint assessment-home-hint">Reference prototype, research findings and design prototype</p>
 </div>
 
+{% set researchPanel %}
+  {% include "training-launchpad/includes/research-report.njk" %}
+  <p class="govuk-body govuk-!-margin-top-8 govuk-!-display-none-print">
+    <a class="govuk-link" href="/training-launchpad/print-research">Print or save this report as a PDF</a>
+  </p>
+{% endset %}
+
 {{ govukTabs({
-  classes: "assessment-home-tabs",
+  classes: "assessment-home-tabs launchpad-index-tabs",
   items: [
     { id: "reference", label: "Reference", panel: { html: launchpadCard("Reference", "8 Dec 2026", showKeyChangesHeading = false, notes = "This prototype is a replica of the training environment. It has been created as a reference-only prototype for research purposes.") } },
+    { id: "research", label: "Research", panel: { html: researchPanel, attributes: { tabindex: "0" } } },
     { id: "design", label: "Design", panel: { html: launchpadCard("Design", "Dec 2026", blueBackground = true) } }
   ]
 }) }}
 
 {% include "includes/assessment-page-close.html" %}
+{% endblock %}
+
+{% block pageScripts %}
+  {{ super() }}
+  <script type="module" src="/public/javascripts/training-launchpad/research-tabs.js"></script>
 {% endblock %}
 

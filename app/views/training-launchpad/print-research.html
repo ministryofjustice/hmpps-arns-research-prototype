@@ -1,0 +1,22 @@
+{% extends "training-launchpad/index.html" %}
+
+{% block pageTitle %}Training launchpad usability research - print report{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+
+{% block content %}
+  <div class="govuk-!-display-none-print">
+    <a class="govuk-back-link" href="/training-launchpad#research">Back to the Research tab</a>
+    <p class="govuk-body">Use your browser's Print option to print this report. For a PDF, choose ‘Save as PDF’ as the printer or destination.</p>
+  </div>
+  <h1 class="govuk-heading-xl">Training launchpad</h1>
+  {% set printResearch = true %}
+  {% include "training-launchpad/includes/research-report.njk" %}
+{% endblock %}
+
+{% block pageScripts %}
+  {{ super() }}
+  <script>
+    window.addEventListener('load', () => window.print(), { once: true })
+  </script>
+{% endblock %}

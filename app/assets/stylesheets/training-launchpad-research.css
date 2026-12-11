@@ -1,0 +1,214 @@
+.launchpad-index-tabs .assessment-research-prototypes__start-card-header {
+  flex-wrap: wrap;
+}
+
+.launchpad-research {
+  max-width: 44rem;
+}
+
+.launchpad-research__tabs:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--govuk-border-colour, #cecece);
+}
+
+.launchpad-research__tabs button {
+  padding: 0.65rem 0.85rem;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  background: none;
+  color: var(--govuk-link-colour, #1d70b8);
+  font: inherit;
+  cursor: pointer;
+}
+
+.launchpad-research__tabs button:hover {
+  text-decoration: underline;
+}
+
+.launchpad-research__tabs [aria-selected="true"] {
+  border-bottom-color: currentColor;
+  color: var(--govuk-text-colour, #0b0c0c);
+  font-weight: 700;
+}
+
+.launchpad-research section + section {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--govuk-border-colour, #cecece);
+}
+
+.launchpad-research__chart {
+  margin-inline: 0;
+  border-block: 2px solid currentColor;
+}
+
+.launchpad-research__chart > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding-block: 0.65rem;
+}
+
+.launchpad-research__chart > div + div {
+  border-top: 1px solid var(--govuk-border-colour, #cecece);
+}
+
+.launchpad-research__chart dt {
+  flex: 1 1 20rem;
+  font-weight: 700;
+}
+
+.launchpad-research__chart dd {
+  display: flex;
+  flex: 0 1 16.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.launchpad-research__chart svg {
+  color: var(--govuk-brand-colour, #1d70b8);
+}
+
+.launchpad-research__breakdown > div {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--govuk-border-colour, #cecece);
+}
+
+.launchpad-research__breakdown dt {
+  font-weight: 700;
+}
+
+.launchpad-research__breakdown dd {
+  margin: 0;
+}
+
+.launchpad-research__highlights {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.launchpad-research__highlights > li {
+  margin: 0;
+  padding: 1rem;
+  border-top: 3px solid var(--govuk-brand-colour, #1d70b8);
+  background: #f3f6f9;
+}
+
+.launchpad-research__highlight-header {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.launchpad-research__findings > li + li {
+  margin-top: 1.5rem;
+}
+
+.launchpad-research__findings h4 {
+  margin-bottom: 0.5rem;
+}
+
+.launchpad-research__quote {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  background-color: #f3f2f1;
+  border-left: 4px solid var(--govuk-brand-colour, #1d70b8);
+}
+
+.launchpad-research__quote blockquote,
+.launchpad-research__quote figcaption {
+  margin: 0;
+}
+
+.launchpad-research__quote p {
+  margin-bottom: 0.25rem;
+  color: var(--govuk-brand-colour, #1d70b8);
+  font-weight: 700;
+  font-style: italic;
+}
+
+@media screen {
+  .launchpad-research section > :is(h4, .govuk-table):not(:first-child) {
+    margin-top: clamp(2rem, 5vw, 3rem);
+  }
+
+  .launchpad-index-tabs #research:focus-visible,
+  .launchpad-research :is(button, [role="tabpanel"]):focus-visible {
+    outline: 3px solid var(--govuk-focus-colour, #ffdd00);
+    box-shadow: inset 0 0 0 2px var(--govuk-text-colour, #0b0c0c);
+  }
+}
+
+@media print {
+  .govuk-main-wrapper:has(> .launchpad-research) {
+    padding-block: 0;
+  }
+
+  .launchpad-research {
+    max-width: none;
+  }
+
+  .launchpad-research #report-references ul {
+    margin-bottom: 0;
+  }
+
+  .launchpad-research__tabs:not([hidden]),
+  .launchpad-research__more summary {
+    display: none;
+  }
+
+  .launchpad-research__panel[hidden] {
+    display: block;
+  }
+
+  .launchpad-research__more::details-content {
+    content-visibility: visible;
+  }
+
+  .launchpad-research__chart > div {
+    padding-block: 0.3rem;
+  }
+
+  .launchpad-research__findings > li + li {
+    margin-top: 0.75rem;
+  }
+
+  .launchpad-research section + section,
+  .launchpad-research__panel + .launchpad-research__panel {
+    margin-top: 1rem;
+    padding-top: 1rem;
+  }
+
+  .launchpad-research :is(h2, h3, h4) {
+    break-after: avoid;
+  }
+
+  .launchpad-research li,
+  .launchpad-research dl > div,
+  .launchpad-research tr,
+  .launchpad-research #report-references {
+    break-inside: avoid;
+  }
+
+  /* Keep the descriptive PDF links without printing the long Miro widget address. */
+  .launchpad-research a[href]::after {
+    content: none;
+  }
+
+  body:has(#research:target) :is(.govuk-tabs__title, .govuk-tabs__list, #reference, #design, .assessment-home-hint, .govuk-service-navigation, .govuk-footer) {
+    display: none;
+  }
+
+  #research:target {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+}
