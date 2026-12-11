@@ -1,24 +1,24 @@
-FROM node:24-bookworm-slim
-
-ENV NODE_ENV=production
-
-RUN addgroup --gid 1017 --system appgroup \
-  && adduser --uid 1017 --system appuser --gid 1017
+FROM ghcr.io/ministryofjustice/hmpps-node:26-alpine AS build
 
 WORKDIR /app
 
-RUN apt-get update && \
-    apt-get upgrade -y && \
-    apt-get install -y make python3
+COPY package*.json ./
+RUN npm ci --no-audit --no-fund
 
 COPY . .
 
-RUN npm install
+FROM ghcr.io/ministryofjustice/hmpps-node:26-alpine-runtime AS runtime
 
-RUN chown -R appuser:appgroup /app
+ENV NODE_ENV=production
 
-USER 1017
+WORKDIR /app
 
-RUN chmod +x start.sh
+RUN chown appuser:appgroup /app
 
-CMD ["./start.sh"]
+COPY --from=build --chown=appuser:appgroup /app /app
+
+EXPOSE 3000
+
+USER 2000
+
+CMD ["node", "node_modules/.bin/govuk-prototype-kit", "serve"]
