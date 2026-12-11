@@ -297,7 +297,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "7d1ed3af2ee9ac09ef46a6175f085b4d6efba37f6276e25b7ca6ac504a54059a"
+    "sha256": "501adfd5949bcd7bf52cd8bcdc552a43ab01d3b3a2b0ef409462f3e4df4a6f99"
   },
   {
     "section": "employment",
@@ -312,7 +312,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "d6d11aad6da64cee339f126130bf35016505209df016a29a3d35fcaf78ea16e4"
+    "sha256": "4a5c4135a43a30fd83ee8d1bf212548133862f37450b1d40d384d85dc644d956"
   },
   {
     "section": "employment",
@@ -417,7 +417,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "9f21479d0c236a813d7616ac926579b7cd01f52545835b4389153369d336bf37"
+    "sha256": "660ccf31ce4b3dc0a233ea2b8a50c7c410d8fa9aa04f492058484306b2e24b0a"
   },
   {
     "section": "employment",
@@ -432,7 +432,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "d6d11aad6da64cee339f126130bf35016505209df016a29a3d35fcaf78ea16e4"
+    "sha256": "4a5c4135a43a30fd83ee8d1bf212548133862f37450b1d40d384d85dc644d956"
   },
   {
     "section": "employment",
@@ -522,7 +522,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "3febe1b1f07ab0f31513129652cb2db1666ebc9d2b5c3ad7f285f5fd87e5f55d"
+    "sha256": "2905b409beff19a94a6e6bf66d4e722af404b6dff7f3f96b284fe3574e704a42"
   },
   {
     "section": "employment",
@@ -552,7 +552,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "d6d11aad6da64cee339f126130bf35016505209df016a29a3d35fcaf78ea16e4"
+    "sha256": "4a5c4135a43a30fd83ee8d1bf212548133862f37450b1d40d384d85dc644d956"
   },
   {
     "section": "employment",
@@ -717,7 +717,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "aed32e824caa2ca1dc18a7150462e2b1a05a656fd343af066c313bec99be3b81"
+    "sha256": "8d68bbcebafbeac9c06f8e001db01724d20bd1a1c56500c017b20b3c6008fa68"
   },
   {
     "section": "finances",
@@ -912,22 +912,22 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "92fac21a64b7f2c5834065369eef52b6aef74a11edf3f705524bc82c9da90597"
+    "sha256": "6317b6b2dbb08698bc91f5276602a9a3dcc53386176631b15b3cd47639465980"
   },
   {
     "section": "drugs",
     "scenario": "01-injects",
     "file": "01-injects__05__drugs-injected.png",
-    "title": "When did Alex inject drugs?",
+    "title": "When has Alex injected drugs?",
     "url": "http://localhost:3000/san-training/community/drugs-injected.html",
     "note": "",
-    "heading": "When did Alex inject drugs?",
+    "heading": "When has Alex injected drugs?",
     "tab": "",
     "stage": "questions",
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "2cf9e5e191b3634728fa98a77587e6dc50113b00a84da7383fde9b687a5eec40"
+    "sha256": "a8038777e29b858c83f008afa6698e33844bdd4cbaffff636789f65cb7d422c8"
   },
   {
     "section": "drugs",
@@ -957,7 +957,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "920274e06ae310e92415f7679d6228c27151784409f613a341ca3107d159694b"
+    "sha256": "55124be71f3a865fb691914172b858f8531b00e0c99e8434be9f25a8f8778c6c"
   },
   {
     "section": "drugs",
@@ -972,7 +972,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "95f527bf8fd8e2862f7dfd2968e439f47317f33793ceaa76fdf413968f5b2261"
+    "sha256": "d1bf758aecf1e80d4b8714c90de8aa930c258b62b3006bfa946542faadf2873d"
   },
   {
     "section": "drugs",
@@ -1077,7 +1077,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "dad2c9661535c1852dc5ac15c9e948e27e873136e20dcf369678b3c5d3906897"
+    "sha256": "d040f457fed5270c31ed630c45725fdbcd49db4d8a6e61e88e57f7186dfeb5e2"
   },
   {
     "section": "drugs",
@@ -1107,7 +1107,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "920274e06ae310e92415f7679d6228c27151784409f613a341ca3107d159694b"
+    "sha256": "55124be71f3a865fb691914172b858f8531b00e0c99e8434be9f25a8f8778c6c"
   },
   {
     "section": "drugs",
@@ -1122,7 +1122,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "57d20ba183e78bb1a24527faf3a59b5dec44111fe6d653f4d175c80d83139f73"
+    "sha256": "e74de61e0764521c91d89e5f1a9b980d3089db7469f81dbabc4fc770792862df"
   },
   {
     "section": "drugs",
@@ -1173,16 +1173,16 @@
     "section": "drugs",
     "scenario": "02-no-inject",
     "file": "02-no-inject__11__drugs-injected-previous-injection.png",
-    "title": "When did Alex inject drugs?",
+    "title": "When has Alex injected drugs?",
     "url": "http://localhost:3000/san-training/community/drugs-injected.html",
     "note": "Alternate route: injection was more than 6 months ago.",
-    "heading": "When did Alex inject drugs?",
+    "heading": "When has Alex injected drugs?",
     "tab": "",
     "stage": "previous-injection",
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "f483a4c6991113fa6252cfd1fd4ac6981e0d121f52243a56c334bbe7a9df9fa4"
+    "sha256": "183048c5e2794a777720d43122d4c6540d0b7555b4d077c691f9ef0969c8e152"
   },
   {
     "section": "drugs",
@@ -1617,7 +1617,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "5aa326a87c8048166b29937321dcefa0abe3fa03ec2cc21d79b890e28c747aca"
+    "sha256": "69813d8bc504fb9fb2797a24a4f64b8051ff11fc50523fd859c78c2ab458c0e7"
   },
   {
     "section": "health",
@@ -2037,7 +2037,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "a78e2486ea48a66425e1f59e1d738206eecdb13745ffd25e0df8108921722a6d"
+    "sha256": "74e17854bb2349460470ef859f2e3d1f265d570e4a8fdb0af3f88e91151bc59e"
   },
   {
     "section": "thinking",
@@ -2082,7 +2082,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "8f77746efaa7677e891cfd80cdf87904ebe9e200aa4127dd84650e394123f6d0"
+    "sha256": "676d7fa894281a1869f2c3731413b3a6daaacfeedddcad776136aa50eecb186e"
   },
   {
     "section": "thinking",
@@ -2142,7 +2142,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "a78e2486ea48a66425e1f59e1d738206eecdb13745ffd25e0df8108921722a6d"
+    "sha256": "74e17854bb2349460470ef859f2e3d1f265d570e4a8fdb0af3f88e91151bc59e"
   },
   {
     "section": "thinking",
@@ -2202,7 +2202,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "ce40b0e332b385eec8152bea0a9170e54d31d01472b3ce6be708a3d57a6cc870"
+    "sha256": "fd8eb02b71beedf12c1a46d51d1cc11306930008e5902f580164643172371a26"
   },
   {
     "section": "thinking",
@@ -2262,7 +2262,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "e8d7d456dbbe34e81fa27fb008974f1f92626a2550d3ea104433b76d99490921"
+    "sha256": "f9813ce66f5eaf6c358b56a878a00a7281929572b0d213af7020418dae8b8643"
   },
   {
     "section": "offence",
@@ -2397,7 +2397,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "eae45d97960a35b93cf8836e4e8dbfcf801e6ad8e63f9441be0b87fab245e963"
+    "sha256": "817b08ec352ec2ac06bbee86cc758c579036014cfe0baddd6427f8de701458a5"
   },
   {
     "section": "offence",
@@ -2487,7 +2487,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "baee572e6c33d765baab5a8b70519d7f865dec1fa2cb7277b2578ad73ef86ffa"
+    "sha256": "35a03edda8c33252f65d41e1bc96dea4a83d2f6c88e8d73f5cc4953cfcf9815c"
   },
   {
     "section": "assessment",
@@ -2517,7 +2517,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "7542d2982d78b303fe260bde30bbce4145498462119fbc6b04b7ef4a38a6a6cd"
+    "sha256": "798bba2b8b2605d27c14ee27146bb07ff1321497c75eab6ddd02764a45930210"
   },
   {
     "section": "assessment",
@@ -2532,7 +2532,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "f3e1d9d9719df7ddd974727962b86a189b666a926e59ab0d379d263da4b21366"
+    "sha256": "1c6f74a9e77a76d105a0bf6e4a1ef123570d0bc00a5192d409ec4d0cd1fbd2c3"
   },
   {
     "section": "assessment",
@@ -2547,7 +2547,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "506fcac3a121931906750e293598bcd6339d1e226bbe0a030ddacb3aa6131633"
+    "sha256": "9fcd61789fec903a5825990de7bd66fe89c96455858fd42a937bf3d766be7fcb"
   },
   {
     "section": "assessment",
@@ -2562,7 +2562,7 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "25fd31ada03e86d2ea410638a56201bbdb5a852b3a8741c20877448d4fa90a9b"
+    "sha256": "dc1a827c5333e848c403ca328080412344c714da0d925abaea748072876e4f03"
   },
   {
     "section": "assessment",
@@ -2577,6 +2577,6 @@
     "complete": false,
     "answeredAnalysisQuestions": 0,
     "phase": "beta",
-    "sha256": "e1f7343320755f4f855e8cb9b661d99aecc33c987a3aa6c5fdb8b153fb93a640"
+    "sha256": "9642f7cb25b9b96dc61803849e04e32a609f9e63332f13ba6c109362938002f7"
   }
 ]

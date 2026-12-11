@@ -10,6 +10,28 @@ const variants = [
   { name: 'prison', key: 'sanTrainingPrisonAssessment' }
 ]
 const sessionKeys = ['sanAssessment', 'sanResearchAssessment', 'sanPrisonAssessment', ...variants.map(variant => variant.key)]
+
+for (const variant of variants) {
+  test(`${variant.name}: sexual-harm page uses the shared section and page heading layout`, async () => withPage(async page => {
+    const questions = [
+      'thinkingConsequences', 'thinkingStable', 'thinkingActivities', 'thinkingPeers',
+      'thinkingProblems', 'thinkingViews', 'thinkingManipulative', 'thinkingTemper',
+      'thinkingViolence', 'thinkingImpulse', 'thinkingHostile', 'thinkingSupervision',
+      'thinkingExcuse'
+    ]
+    await seedSession(page, variant.key, {
+      ...Object.fromEntries(questions.map(key => [key, 'some'])),
+      thinkingChanges: 'no-changes',
+      thinkingSexualConcerns: 'yes'
+    })
+    await page.goto(`${baseUrl}/san-training/${variant.name}/thinking-behaviours-sexual-harm.html`)
+    assert.equal(await page.locator('main h1:visible').innerText(), 'Risk of sexual harm')
+    assert.equal((await page.locator('.san-content-header .san-sexual-kicker').innerText()).replace(/\s+,/g, ',').replace(/\s+/g, ' ').trim(), 'Thinking, behaviours and attitudes, Incomplete')
+    assert.equal(await page.locator('#san-thinking-sexual-harm-form h2.govuk-heading-m').count(), 0)
+    assert.equal(await page.locator('#san-thinking-sexual-harm-form fieldset h2.govuk-fieldset__heading').count(), 3)
+  }))
+}
+
 let browser
 before(async () => { browser = await chromium.launch({ headless: true }) })
 after(async () => { await browser?.close() })
@@ -34,6 +56,103 @@ const seedSession = (page, key, session) => page.evaluate(({ key, session }) => 
 const savedSession = (page, key) => page.evaluate(key => JSON.parse(sessionStorage.getItem(key)), key)
 
 for (const variant of variants) {
+  test(`${variant.name}: finance debt follow-up matches the selected debt owners`, async () => withPage(async page => {
+    const prefix = `${baseUrl}/san-training/${variant.name}/finances`
+    const headings = {
+      own: 'What type of debt does Alex have?',
+      someone: 'What type of debt does the other person have?'
+    }
+    const save = page.getByRole('button', { name: 'Save and continue', exact: true })
+
+    for (const owners of [['no'], ['own'], ['someone'], ['own', 'someone']]) {
+      await page.goto(`${baseUrl}/san`)
+      await seedSession(page, variant.key, {
+        financeIncome: ['employment'], financeCustodyIncome: ['employment'], financeFurtherAssessment: 'yes',
+        financeMoneyManagement: 'necessities'
+      })
+      await page.goto(`${prefix}-further`)
+      await page.locator('#money-necessities:checked').waitFor()
+      for (const owner of owners) await page.locator(`#debt-${owner}`).check()
+      await save.click()
+
+      if (owners.includes('no')) {
+        await page.waitForURL(/finances-changes(?:\.html)?$/)
+        continue
+      }
+
+      await page.waitForURL(/finances-debt-types(?:\.html)?$/)
+      const questions = page.locator('#san-finances-debt-types-form legend:visible')
+      await questions.first().waitFor()
+      assert.deepEqual((await questions.allTextContents()).map(text => text.trim()), owners.map(owner => headings[owner]))
+      for (const owner of owners) {
+        const group = page.getByRole('group', { name: headings[owner], exact: true })
+        assert.deepEqual(await group.locator('label.govuk-checkboxes__label').allTextContents(), ['Debt to others', 'Formal debt'])
+      }
+      assert.equal(await page.locator('main h1:visible').count(), 1)
+      if (owners.length === 1) {
+        const caption = page.locator('.san-content-header--caption p.govuk-caption-l')
+        assert.match(await caption.innerText(), /^Finances/)
+        assert.equal(await page.getByRole('heading', { level: 1, name: headings[owners[0]], exact: true }).count(), 1)
+        assert.equal(await questions.first().getAttribute('class'), 'govuk-fieldset__legend govuk-fieldset__legend--l')
+        assert.equal(await page.title(), `${headings[owners[0]]} - Strengths and Needs`)
+      } else {
+        assert.equal(await page.getByRole('heading', { level: 1, name: /^Finances/ }).count(), 1)
+        assert.equal(await questions.getByRole('heading', { level: 2 }).count(), 2)
+        const sizes = await questions.evaluateAll(legends => legends.map(legend => getComputedStyle(legend).fontSize))
+        assert.equal(sizes[0], sizes[1])
+        await page.locator('#debt-own-formal').check()
+        await save.click()
+        const errors = page.locator('.govuk-error-summary a')
+        await errors.first().waitFor()
+        assert.deepEqual(await errors.evaluateAll(links => links.map(link => link.getAttribute('href'))), ['#someone-debt-types'])
+      }
+
+      const types = { own: 'formal', someone: 'others' }
+      for (const owner of owners) {
+        const id = `#debt-${owner}-${types[owner]}`
+        await page.locator(id).check()
+        await page.locator(`${id}-details`).fill(`${owner} debt details`)
+      }
+      await save.click()
+      await page.waitForURL(/finances-changes(?:\.html)?$/)
+      await page.getByRole('link', { name: 'Back', exact: true }).click()
+      await page.waitForURL(/finances-debt-types(?:\.html)?$/)
+      for (const owner of owners) {
+        const id = `#debt-${owner}-${types[owner]}`
+        await page.locator(`${id}-details`).waitFor()
+        assert.equal(await page.locator(id).isChecked(), true)
+        assert.equal(await page.locator(`${id}-details`).inputValue(), `${owner} debt details`)
+      }
+    }
+
+    await save.click()
+    await page.waitForURL(/finances-changes(?:\.html)?$/)
+    await page.locator('#changes-no').check()
+    await save.click()
+    await page.waitForURL(/finances-summary(?:\.html)?$/)
+    const summary = page.locator('[data-fi-summary]')
+    for (const owner of ['own', 'someone']) {
+      const row = summary.locator('.govuk-summary-list__row').filter({ hasText: headings[owner] })
+      assert.match(await row.locator('dd.govuk-summary-list__value').innerText(), new RegExp(`${owner} debt details`))
+    }
+    await summary.getByRole('link', { name: `Change ${headings.someone}`, exact: true }).click()
+    await page.waitForURL(/finances-debt-types\?from=summary#someone-debt-types$/)
+    const otherDebtDetails = page.locator('#debt-someone-others-details')
+    await otherDebtDetails.waitFor()
+    assert.equal(await otherDebtDetails.inputValue(), 'someone debt details')
+    await save.click()
+    await page.waitForURL(/finances-summary(?:\.html)?$/)
+    await summary.getByRole('link', { name: 'Change Is Alex affected by debt?', exact: true }).click()
+    await page.locator('#debt-someone:checked').waitFor()
+    await page.locator('#debt-someone').uncheck()
+    await save.click()
+    await page.waitForURL(/finances-summary(?:\.html)?$/)
+    const session = await savedSession(page, variant.key)
+    assert.deepEqual(session.financeDebtTypes, { own: ['formal'] })
+    assert.deepEqual(session.financeDebtDetails, { own: { formal: 'own debt details' } })
+    assert.equal(await summary.getByText(headings.someone, { exact: true }).count(), 0)
+  }))
+
   test(`${variant.name}: employment status wording matches its setting on question, summary and edit`, async () => withPage(async page => {
     const heading = variant.name === 'community'
       ? "What is Alex's current employment status?"
@@ -268,6 +387,24 @@ for (const width of [1280, 390]) {
   }, { viewport: { width, height: 900 } }))
 }
 
+test('prison: current relationship question and summary use custody wording', async () => withPage(async page => {
+  const prefix = `${baseUrl}/san-training/prison`
+  const question = 'Is Alex currently in a relationship?'
+  const answers = ['Yes, living together before custody', 'Yes, not living together before custody', 'No, they are single']
+  await seedSession(page, 'sanTrainingPrisonAssessment', { relationshipsChildren: ['no'], relationshipsPartner: 'apart' })
+  await page.goto(`${prefix}/personal-relationships-summary`)
+  const change = page.getByRole('link', { name: `Change ${question}`, exact: true })
+  await change.waitFor()
+  assert.equal(await change.locator('xpath=../..').locator('dd.govuk-summary-list__value').innerText(), answers[1])
+  await change.click()
+  const group = page.getByRole('group', { name: question, exact: true })
+  await group.waitFor()
+  const hintId = await group.getAttribute('aria-describedby')
+  assert.equal(await group.locator(`#${hintId}`).innerText(), 'This includes any relationships in custody.')
+  assert.deepEqual(await group.locator('label').allTextContents(), answers)
+  await group.getByRole('radio', { name: answers[1], exact: true, checked: true }).waitFor()
+}))
+
 test('prison: drug summary hides custody headings but keeps timing on the cards', async () => withPage(async page => {
   await seedSession(page, 'sanTrainingPrisonAssessment', {
     drugUse: 'yes', drugTypes: ['cannabis', 'heroin'],
@@ -300,27 +437,28 @@ test('prison: drug use goes straight to drug types without custody screening', a
   assert.equal(await page.getByRole('link', { name: 'Back', exact: true }).getAttribute('href'), 'drugs.html')
 }))
 
-test('prison: past drug help details accept up to 2,000 characters', async () => withPage(async page => {
-  const key = 'sanTrainingPrisonAssessment'
-  await seedSession(page, key, {
-    drugUse: 'yes', drugTypes: ['heroin'],
-    drugLastUsed: { heroin: 'more-than-six' }, drugFrequency: { heroin: 'daily' },
-    injectedDrugs: ['none'], helpedReduce: 'yes'
-  })
-  await page.goto(`${baseUrl}/san-training/prison/drugs-help-past.html`)
-  const field = page.locator('#helped-reduce-yes-details')
-  const counter = page.locator('#conditional-helped-reduce-yes .govuk-character-count__status')
-  await counter.waitFor()
-  assert.equal(await counter.innerText(), 'You have 2,000 characters remaining')
-  const save = page.getByRole('button', { name: 'Save and continue', exact: true })
-  await field.fill('x'.repeat(2001))
-  await save.press('Enter')
-  await page.locator('.govuk-error-summary').getByText('Give details must be 2,000 characters or fewer', { exact: true }).waitFor()
-  await field.fill('x'.repeat(2000))
-  await save.press('Enter')
-  await page.waitForURL(/drugs-changes\.html$/)
-  assert.equal((await savedSession(page, key)).helpedReduceDetails.length, 2000)
-}))
+for (const variant of variants) {
+  test(`${variant.name}: past drug help details accept up to 2,000 characters`, async () => withPage(async page => {
+    await seedSession(page, variant.key, {
+      drugUse: 'yes', drugTypes: ['heroin'],
+      drugLastUsed: { heroin: 'more-than-six' }, drugFrequency: { heroin: 'daily' },
+      injectedDrugs: ['none'], helpedReduce: 'yes'
+    })
+    await page.goto(`${baseUrl}/san-training/${variant.name}/drugs-help-past.html`)
+    const field = page.locator('#helped-reduce-yes-details')
+    const counter = page.locator('#conditional-helped-reduce-yes .govuk-character-count__status')
+    await counter.waitFor()
+    assert.equal(await counter.innerText(), 'You have 2,000 characters remaining')
+    const save = page.getByRole('button', { name: 'Save and continue', exact: true })
+    await field.fill('x'.repeat(2001))
+    await save.press('Enter')
+    await page.locator('.govuk-error-summary').getByText('Give details must be 2,000 characters or fewer', { exact: true }).waitFor()
+    await field.fill('x'.repeat(2000))
+    await save.press('Enter')
+    await page.waitForURL(/drugs-changes\.html$/)
+    assert.equal((await savedSession(page, variant.key)).helpedReduceDetails.length, 2000)
+  }))
+}
 
 test('prison: drug help asks about custody indications before support and motivation', async () => withPage(async page => {
   const key = 'sanTrainingPrisonAssessment'
@@ -393,7 +531,7 @@ for (const custody of ['yes', 'no']) {
       const heading = page.locator('main h1:visible')
       assert.equal(await heading.count(), 1)
       assert.equal(await heading.getAttribute('class'), 'govuk-heading-l')
-      assert.equal(await heading.innerText(), 'When did Alex inject drugs?')
+      assert.equal(await heading.innerText(), 'When has Alex injected drugs?')
       assert.match(await page.locator('.san-content-header .govuk-caption-l').innerText(), /^Drug use/)
       const group = page.locator('[data-du-injected-when="heroin"]')
       await group.waitFor()
@@ -559,6 +697,7 @@ for (const variant of variants) {
       await field.waitFor()
       await count.waitFor({ state: 'attached' })
       assert.equal(await field.getAttribute('aria-describedby'), `frequency-${id}-details-info`)
+      await page.locator(`#frequency-${id}`).getByText('How often has Alex used this drug?', { exact: true }).waitFor()
     }
     assert.equal(await page.getByText('Consider why they started using, their history, and any triggers.', { exact: true }).count(), 0)
     const recent = page.locator('[data-du-recent-section]')
@@ -603,12 +742,23 @@ for (const variant of variants) {
     await seedSession(page, variant.key, {
       drugUse: 'yes', drugsInCustody: 'yes', drugTypes: ['heroin', 'other'],
       drugLastUsed: { heroin: 'last-six' }, extraDrugs: extras,
-      drugFrequency: { heroin: 'occasionally', 'extra-1': 'occasionally', 'extra-2': 'occasionally' }, injectedDrugs: ['none']
+      drugFrequency: { heroin: 'occasionally', 'extra-1': 'occasionally', 'extra-2': 'occasionally' },
+      injectedDrugs: ['heroin'], injectedWhen: { heroin: ['last-six'] }
     })
     await page.goto(`${baseUrl}/san-training/${variant.name}/drugs-summary`)
     const summary = page.locator('[data-du-summary]')
     await summary.getByRole('heading', { name: 'First substance', exact: true }).waitFor()
     await summary.getByRole('heading', { name: 'Second substance', exact: true }).waitFor()
+    const cards = summary.locator('.govuk-summary-card')
+    assert.equal(await cards.count(), 3)
+    for (const card of await cards.all()) {
+      const keys = await card.locator('dt.govuk-summary-list__key').allTextContents()
+      assert.deepEqual(keys.slice(0, 3), ['Last used', 'How often', 'Give details'])
+    }
+    const injectionTiming = cards.locator('.govuk-summary-list__row').filter({
+      has: page.locator('a[href="drugs-injected?from=summary#injected-when-heroin"]')
+    })
+    assert.equal(await injectionTiming.locator('dt').innerText(), 'When')
     const periodHeadings = variant.name === 'prison'
       ? ['Used in the 6 months before custody', 'Not used in the 6 months before custody']
       : ['Used in the last 6 months', 'Used more than 6 months ago']
@@ -930,7 +1080,10 @@ test('every journey PNG is a verified capture of its own training variant, not a
           assert.equal(journey.find(capture => capture.stage === 'previous-help').title, 'Has anything helped Alex to stop or reduce their drug use in the past?')
         }
         if (section.id === 'offence') {
-          assert.equal(journey.filter(capture => capture.stage.startsWith('analysis')).length, 0)
+          const analysis = journey.filter(capture => capture.stage.startsWith('analysis'))
+          assert.deepEqual(analysis.map(capture => capture.stage), ['analysis'])
+          assert.equal(analysis[0].tab, 'Practitioner analysis')
+          assert.equal(analysis[0].answeredAnalysisQuestions, 0)
         } else if (['02-no-further', '03-none', '03-never'].includes(scenario)) {
           const exempt = journey.find(capture => capture.stage === 'analysis-not-required')
           assert.equal(exempt.tab, 'Practitioner analysis')
@@ -1038,6 +1191,40 @@ for (const variant of variants) {
     }))
   }
 
+  test(`${variant.name}: accommodation suitability follow-up wording matches the selected answer`, async () => withPage(async page => {
+    const prefix = `${baseUrl}/san-training/${variant.name}/accommodation`
+    await seedSession(page, variant.key, {
+      hasSomewhereToLive: 'yes', accommodationSettled: 'yes', accommodationType: 'settled',
+      releasePlans: 'yes', livingWith: ['friends'], locationSuitable: 'yes'
+    })
+    await page.goto(`${prefix}-details?step=suitable`)
+    const save = page.getByRole('button', { name: 'Save and continue', exact: true })
+    const accommodation = variant.name === 'prison' ? 'proposed accommodation' : 'accommodation'
+    const concernsQuestion = `What are your concerns about the suitability of Alex's ${accommodation}? (optional)`
+    const unsuitableQuestion = "Why is Alex's accommodation not suitable? (optional)"
+    const checkboxes = page.locator('#suitability-concerns label.govuk-checkboxes__label')
+
+    await page.locator('#suitable-concerns').check()
+    await save.click()
+    await page.waitForURL(/accommodation-concerns\?step=suitable$/)
+    await page.getByRole('heading', { level: 1, name: concernsQuestion, exact: true }).waitFor()
+    const options = await checkboxes.allTextContents()
+    assert.ok(options.length > 0)
+
+    await page.getByRole('link', { name: 'Back', exact: true }).click()
+    await page.locator('#suitable-concerns:checked').waitFor()
+    await page.locator('#suitable-no').check()
+    await save.click()
+    await page.waitForURL(/accommodation-concerns\?step=suitable$/)
+    await page.getByRole('heading', { level: 1, name: unsuitableQuestion, exact: true }).waitFor()
+    assert.deepEqual(await checkboxes.allTextContents(), options)
+    await save.click()
+    await page.waitForURL(/accommodation-details\?step=changes$/)
+
+    await page.goto(`${prefix}-summary`)
+    await page.getByText(unsuitableQuestion, { exact: true }).and(page.locator('dt')).waitFor()
+  }))
+
   test(`${variant.name} storyboard accommodation titles match the visible training questions, not hidden headings`, async () => withPage(async page => {
     await seedSession(page, variant.key, {
       hasSomewhereToLive: 'yes', accommodationSettled: 'yes', accommodationType: 'settled',
@@ -1056,6 +1243,7 @@ for (const variant of variants) {
     ]) {
       await page.goto(`${baseUrl}/san-training/${variant.name}/accommodation-details?step=${step}`)
       const heading = page.locator('main h1:visible')
+      await heading.first().waitFor()
       assert.equal(await heading.count(), 1)
       const text = (await heading.innerText()).replace(/\s+/g, ' ').trim()
       assert.equal(text, expected)

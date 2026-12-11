@@ -43,6 +43,54 @@ test('Only the linked Accessibility and Cookies policy pages show the Report a p
   }
 })
 
+test('Session timestamps follow the reference rules and update without reloading', async () => {
+  const { chromium } = await import('playwright')
+  const browser = await chromium.launch({ headless: true, channel: process.env.PLAYWRIGHT_CHANNEL })
+
+  try {
+    const context = await browser.newContext({ timezoneId: 'Europe/London' })
+    const page = await context.newPage()
+    page.setDefaultTimeout(10000)
+    const now = new Date('2026-12-09T23:59:30Z')
+    await page.clock.install({ time: new Date('2026-12-09T23:58:00Z') })
+    await page.clock.pauseAt(now)
+    await page.goto(`${baseUrl}/training-launchpad/select-a-scenario`)
+    await page.getByRole('button', { name: 'Start session', exact: true }).click()
+    await page.waitForURL(`${baseUrl}/training-launchpad/your-sessions?created=*`)
+    const timestamp = page.locator('#launchpad-sessions [data-session-date]').first()
+    const expectLabel = async label => {
+      await timestamp.getByText(label, { exact: true }).waitFor()
+    }
+    await expectLabel('Created just now')
+    const createdAt = await timestamp.getAttribute('datetime')
+    for (const [elapsed, label] of [
+      [60_000, 'Created 1 min ago'],
+      [60_000, 'Created 2 mins ago'],
+      [57 * 60_000, 'Created 59 mins ago'],
+      [60_000, 'Created yesterday at 23:59'],
+      [24 * 60 * 60_000, 'Created on 9 Dec at 23:59']
+    ]) {
+      await page.clock.fastForward(elapsed)
+      await expectLabel(label)
+    }
+    assert.equal(await timestamp.getAttribute('datetime'), createdAt)
+
+    await page.clock.setSystemTime(new Date('2026-12-11T02:00:00Z'))
+    await page.evaluate(() => {
+      const key = 'arnsTrainingLaunchpad'
+      const state = JSON.parse(localStorage.getItem(key))
+      state.sessions[0].createdAt = '2026-12-11T00:40:00Z'
+      localStorage.setItem(key, JSON.stringify(state))
+    })
+    await page.reload()
+    await expectLabel('Created 1 hour ago')
+    await page.clock.fastForward(60 * 60_000)
+    await expectLabel('Created 2 hours ago')
+  } finally {
+    await browser.close()
+  }
+})
+
 test('Reset all sessions requires confirmation and preserves saved scenarios', async () => {
   const { chromium } = await import('playwright')
   const browser = await chromium.launch({ headless: true, channel: process.env.PLAYWRIGHT_CHANNEL })

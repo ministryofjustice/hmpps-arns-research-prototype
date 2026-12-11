@@ -277,7 +277,7 @@ const summaryRow = (question, lines, href, options = {}) => {
     <dt class="govuk-summary-list__key">${escapeHtml(question)}</dt>
     <dd class="govuk-summary-list__value">${display}</dd>
     <dd class="govuk-summary-list__actions">
-      <a class="govuk-link" href="${linkHref}"${editAttribute}>Change<span class="govuk-visually-hidden"> ${escapeHtml(question)}</span></a>
+      <a class="govuk-link" href="${linkHref}"${editAttribute}>Change<span class="govuk-visually-hidden"> ${escapeHtml(options.changeContext ?? question)}</span></a>
     </dd>
   </div>`
 }
@@ -285,9 +285,10 @@ const summaryRow = (question, lines, href, options = {}) => {
 const drugCard = (session, id) => {
   const lastUsed = lastUsedFor(session, id)
   const rows = [summaryRow(
-    'When did Alex last use these drugs?',
+    'Last used',
     [labelled(LAST_USED_LABELS, lastUsed)],
-      summaryChangeHref('drugs-when', `last-used-${id}`)
+    summaryChangeHref('drugs-when', `last-used-${id}`),
+    { changeContext: 'When did Alex last use these drugs?' }
   )]
 
   if (lastUsed) {
@@ -299,10 +300,10 @@ const drugCard = (session, id) => {
       summaryChangeHref('drugs-before', `frequency-${id}`)
     ))
     rows.push(summaryRow(
-      `Give details about Alex's use of ${sentenceDrugLabel(drugLabel(session, id))} (optional)`,
+      'Give details',
       [details],
       summaryChangeHref('drugs-before', `frequency-${id}-use`),
-      { blankIfEmpty: true }
+      { blankIfEmpty: true, changeContext: `Give details about Alex's use of ${sentenceDrugLabel(drugLabel(session, id))} (optional)` }
     ))
   }
 
@@ -316,9 +317,10 @@ const drugCard = (session, id) => {
     if (injected) {
       const when = session.injectedWhen && session.injectedWhen[id]
       rows.push(summaryRow(
-        'When did Alex inject this drug?',
+        'When',
         Array.isArray(when) ? when.map((value) => labelled(INJECTED_WHEN_LABELS, value)) : [],
-        summaryChangeHref('drugs-injected', `injected-when-${id}`)
+        summaryChangeHref('drugs-injected', `injected-when-${id}`),
+        { changeContext: 'When did Alex inject this drug?' }
       ))
     }
   }
@@ -854,7 +856,7 @@ const extraFrequencyHtml = (session, id, withSpacing) => {
         <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
           <h2 class="govuk-fieldset__heading">${label}</h2>
         </legend>
-        <p class="govuk-body govuk-!-font-weight-bold govuk-!-margin-bottom-2">How often was Alex using this drug?</p>
+        <p class="govuk-body govuk-!-font-weight-bold govuk-!-margin-bottom-2">How often has Alex used this drug?</p>
         <div class="govuk-radios govuk-radios--inline" data-module="govuk-radios">
           ${options}
         </div>

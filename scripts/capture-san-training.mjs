@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
+import { existsSync } from 'node:fs'
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -620,8 +621,12 @@ ${renderSections(captured, variant)}`
   }
 
   if (!filters.variant && !filters.section) {
-    const cards = variants.map(([variant, label, filename]) => `<li class="card"><h2><a href="${variant}/${filename}">SAN ${label} journey snapshots</a></h2>
+    let cards = variants.map(([variant, label, filename]) => `<li class="card"><h2><a href="${variant}/${filename}">SAN ${label} journey snapshots</a></h2>
 <a href="${variant}/${filename}"><img src="${variant}/images/accommodation/${firstScreens[variant].file}" alt="${label} training accommodation question"></a></li>`).join('')
+    if (existsSync(path.join(storyboardDir, 'training-environment', 'index.html'))) {
+      cards += `<li class="card"><h2><a href="training-environment/index.html">Training environment (TA)</a></h2>
+<a href="training-environment/index.html"><img src="training-environment/images/index-thumbnail.png" alt="Training launchpad Select a scenario screen"></a></li>`
+    }
     await writeFile(path.join(storyboardDir, 'index.html'), documentHtml('SAN training storyboards', `<h1>SAN training storyboards</h1><p class="lede">Fresh screenshots from each training prototype, using the research scenarios. Open a journey to copy or download individual screens for Miro.</p><ul class="journey__steps">${cards}</ul>`))
   }
 } finally {
