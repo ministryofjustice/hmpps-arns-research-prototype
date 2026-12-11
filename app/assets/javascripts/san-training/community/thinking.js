@@ -22,7 +22,7 @@ const QUESTIONS = [
     sometimes: 'Sometimes shows stable behaviour but can show reckless or risk taking behaviours',
     no: 'No, shows reckless or risk taking behaviours'
   }],
-  ['thinkingActivities', 'activities', 'thinking_activities', 'Does Peter engage in activities that could link to offending?', 'Select if Peter engages in activities that could link to offending', {
+  ['thinkingActivities', 'activities', 'thinking_activities', 'Does Alex engage in activities that could link to offending?', 'Select if Alex engages in activities that could link to offending', {
     none: 'No, does not engage in these activities',
     sometimes: 'Yes, sometimes',
     significant: 'Yes, regularly'

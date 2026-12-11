@@ -107,14 +107,15 @@
   </div>
 
   <div class="govuk-form-group" data-pc-question="partner" data-san-error-group="relationships-partner">
-    <fieldset class="govuk-fieldset" id="relationships-partner">
+    <fieldset class="govuk-fieldset" id="relationships-partner" aria-describedby="relationships-partner-hint">
       <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
-        <h2 class="govuk-fieldset__heading">Does Alex currently have a partner?</h2>
+        <h2 class="govuk-fieldset__heading">Is Alex currently in a relationship?</h2>
       </legend>
+      <div id="relationships-partner-hint" class="govuk-hint">This includes any relationships in custody.</div>
       <div class="govuk-radios" data-module="govuk-radios">
-        {{ radioOption("relationships_partner", "partner-together", "together", "Yes, were living together", "", false, "") | safe }}
-        {{ radioOption("relationships_partner", "partner-apart", "apart", "Yes, were not living together", "", false, "") | safe }}
-        {{ radioOption("relationships_partner", "partner-none", "none", "No", "", false, "") | safe }}
+        {{ radioOption("relationships_partner", "partner-together", "together", "Yes, living together before custody", "", false, "") | safe }}
+        {{ radioOption("relationships_partner", "partner-apart", "apart", "Yes, not living together before custody", "", false, "") | safe }}
+        {{ radioOption("relationships_partner", "partner-none", "none", "No, they are single", "", false, "") | safe }}
       </div>
     </fieldset>
   </div>

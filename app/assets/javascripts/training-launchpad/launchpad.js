@@ -218,6 +218,33 @@ function findScenario () {
   return presets[0]
 }
 
+function formatSessionCreatedAt (created, now) {
+  const minutes = Math.floor((now - created) / 60000)
+  if (minutes < 1) return 'Created just now'
+  if (minutes < 60) return `Created ${minutes} ${minutes === 1 ? 'min' : 'mins'} ago`
+
+  if (created.toDateString() === now.toDateString()) {
+    const hours = Math.floor(minutes / 60)
+    return `Created ${hours} ${hours === 1 ? 'hour' : 'hours'} ago`
+  }
+
+  const yesterday = new Date(now)
+  yesterday.setDate(yesterday.getDate() - 1)
+  const time = created.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
+  if (created.toDateString() === yesterday.toDateString()) return `Created yesterday at ${time}`
+
+  const date = created.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+  return `Created on ${date} at ${time}`
+}
+
+function updateSessionTimestamps () {
+  const now = new Date()
+  for (const node of sessionList.querySelectorAll('[data-session-date][datetime]')) {
+    const label = formatSessionCreatedAt(new Date(node.dateTime), now)
+    if (node.textContent !== label) node.textContent = label
+  }
+}
+
 function renderSessions (openId) {
   sessionList.replaceChildren()
   byId('launchpad-empty-sessions').hidden = state.sessions.length > 0
@@ -230,11 +257,13 @@ function renderSessions (openId) {
     const crn = personCrn(session.fields)
     card.querySelector('[data-session-person]').textContent = [personName(session.fields), crn, session.fields.location].filter(Boolean).join(' • ')
     const created = new Date(session.createdAt)
-    const date = created.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
-    const time = created.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
     const timeNode = card.querySelector('[data-session-date]')
-    timeNode.dateTime = session.createdAt
-    timeNode.textContent = `Created on ${date} at ${time}`
+    if (Number.isFinite(created.getTime())) {
+      timeNode.dateTime = created.toISOString()
+    } else {
+      console.error('Training launchpad: invalid session creation timestamp.')
+      timeNode.textContent = 'Creation time unavailable'
+    }
     card.querySelector('[data-session-details]').append(scenarioDetails(session))
     const select = card.querySelector('[data-session-service]')
     select.id = `service-${session.id}`
@@ -245,6 +274,7 @@ function renderSessions (openId) {
     })
     sessionList.append(card)
   }
+  updateSessionTimestamps()
 }
 
 function startSession (scenario) {
@@ -345,6 +375,7 @@ function showSessionConfirmation (title, text) {
 function initialiseSessions () {
   const createdId = params.get('created')
   renderSessions(createdId || params.get('session'))
+  if (state.sessions.length > 0) window.setInterval(updateSessionTimestamps, 1000)
   const createdSession = createdId && state.sessions.find(({ id }) => id === createdId)
   if (createdSession) {
     showSessionConfirmation('Session created', `${createdSession.fields.name} session started.`)

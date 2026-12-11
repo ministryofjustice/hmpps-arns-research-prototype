@@ -259,7 +259,7 @@ const questionsAnswered = (session) => {
 
 const analysisNotRequired = (session) => session.drugUse === 'no'
 
-const frequencyHeading = () => 'How often was Alex using this drug?'
+const frequencyHeading = () => 'How often has Alex used this drug?'
 
 const summaryRow = (question, lines, href, options = {}) => {
   const value = lines.filter((line) => line != null && line !== '').map((line, index) => {
@@ -277,7 +277,7 @@ const summaryRow = (question, lines, href, options = {}) => {
     <dt class="govuk-summary-list__key">${escapeHtml(question)}</dt>
     <dd class="govuk-summary-list__value">${display}</dd>
     <dd class="govuk-summary-list__actions">
-      <a class="govuk-link" href="${linkHref}"${editAttribute}>Change<span class="govuk-visually-hidden"> ${escapeHtml(question)}</span></a>
+      <a class="govuk-link" href="${linkHref}"${editAttribute}>Change<span class="govuk-visually-hidden"> ${escapeHtml(options.changeContext ?? question)}</span></a>
     </dd>
   </div>`
 }
@@ -299,10 +299,10 @@ const drugCard = (session, id) => {
       summaryChangeHref('drugs-before', `frequency-${id}`)
     ))
     rows.push(summaryRow(
-      `Give details about Alex's use of ${sentenceDrugLabel(drugLabel(session, id))} (optional)`,
+      'Give details',
       [details],
       summaryChangeHref('drugs-before', `frequency-${id}-use`),
-      { blankIfEmpty: true }
+      { blankIfEmpty: true, changeContext: `Give details about Alex's use of ${sentenceDrugLabel(drugLabel(session, id))} (optional)` }
     ))
   }
 

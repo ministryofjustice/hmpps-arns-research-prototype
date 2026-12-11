@@ -145,6 +145,10 @@ const needsSuitabilityConcerns = (session, route) => {
   return routeShows(route, 'suitable') && (session.accommodationSuitable === 'yes-concerns' || session.accommodationSuitable === 'no')
 }
 
+const suitabilityConcernQuestion = (session) => session.accommodationSuitable === 'no'
+  ? "Why is Alex's accommodation not suitable? (optional)"
+  : "What are your concerns about the suitability of Alex's accommodation? (optional)"
+
 const followOnConcern = (session, route, step) => {
   if (step === 'location' && needsLocationConcerns(session, route)) return 'location'
   if (step === 'suitable' && needsSuitabilityConcerns(session, route)) return 'suitable'
@@ -427,7 +431,7 @@ const accommodationRows = (session) => {
       const reasons = Array.isArray(session.suitabilityReasons) ? session.suitabilityReasons : []
       const lines = reasonLines(SUITABILITY_REASON_LABELS, reasons, session.suitabilityOtherDetails)
       rows.push(summaryRow(
-        "What are your concerns about the suitability of Alex's accommodation? (optional)",
+        suitabilityConcernQuestion(session),
         lines.length ? lines : ['Not provided'],
         summaryChangeHref('accommodation-concerns', 'suitable'),
         lines.length ? { secondaryFrom: reasons.length } : {}
@@ -924,6 +928,10 @@ const initSanAccommodation = () => {
       return
     }
     if (!fromSummary()) ensureBackLink(stepHref('accommodation-details', step))
+    if (step === 'suitable') {
+      const heading = document.querySelector('#suitability-concerns h1')
+      if (heading) heading.textContent = suitabilityConcernQuestion(session)
+    }
     showQuestion(CONCERN_BLOCK[step])
     restoreConcerns(session)
   }
