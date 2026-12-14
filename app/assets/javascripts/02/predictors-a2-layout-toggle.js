@@ -19,7 +19,7 @@ export const initA2LayoutToggleButtons = () => {
   // Layout experiments live on prototype 02 only
   if (!path.includes('/02/')) return
 
-  if (path.includes('/a2b')) {
+  if (path.includes('/a2b') || path.includes('/a2c')) {
     activateLayoutToggleButton('a2.html')
     return
   }
