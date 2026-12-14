@@ -3,6 +3,64 @@ import { test } from 'node:test'
 
 const baseUrl = (process.env.BASE_URL || 'http://localhost:3000').replace(/\/$/, '')
 
+test('Research opens by keyboard and deep link, and prints the report without the prototype tabs', async () => {
+  const { chromium } = await import('playwright')
+  const browser = await chromium.launch({ headless: true, channel: process.env.PLAYWRIGHT_CHANNEL })
+
+  try {
+    const page = await browser.newPage()
+    await page.goto(`${baseUrl}/training-launchpad`)
+    await page.getByRole('tab', { name: 'Reference' }).press('ArrowRight')
+    const researchUrl = `${baseUrl}/training-launchpad#research`
+    await page.waitForURL(researchUrl)
+    const panel = page.getByRole('tabpanel', { name: 'Research', exact: true })
+    await page.getByRole('tab', { name: 'Research' }).press('Tab')
+    assert.equal(await panel.evaluate(el => el === document.activeElement), true)
+    await page.reload()
+    const tabs = panel.getByRole('tablist', { name: 'Research report sections' })
+    const results = panel.getByRole('tabpanel', { name: 'Results', exact: true })
+    const breakdown = results.getByRole('heading', { name: 'Who raised each theme' })
+    await results.waitFor()
+    assert.equal(await breakdown.isVisible(), false)
+    await results.locator('summary').press('Enter')
+    await breakdown.waitFor()
+    await results.locator('summary').press('Enter')
+    await tabs.getByRole('tab', { name: 'Results' }).press('ArrowRight')
+    await panel.getByRole('table', { name: 'Other changes, by estimated effort' }).waitFor()
+    assert.equal(await results.isVisible(), false)
+    await tabs.getByRole('tab', { name: 'Changes' }).press('ArrowRight')
+    await panel.getByRole('heading', { name: 'About the research' }).waitFor()
+    await tabs.getByRole('tab', { name: 'References' }).click()
+    await panel.getByRole('link', { name: 'Miro board with all research results' }).waitFor()
+    assert.equal(page.url(), researchUrl)
+
+    await page.emulateMedia({ media: 'print' })
+    await panel.getByRole('heading', { name: 'Who raised each theme' }).waitFor()
+    await panel.getByRole('heading', { name: 'Biggest UX issue:' }).waitFor()
+    const reportText = async (container) => (await container.getByRole('article').innerText()).replace(/\s+/g, ' ').trim()
+    const tabText = await reportText(panel)
+    await page.emulateMedia({ media: 'screen' })
+    await page.addInitScript(() => { window.print = () => { document.body.dataset.printRequested = 'true' } })
+    await panel.getByRole('link', { name: 'Print or save this report as a PDF' }).click()
+    await page.locator('body[data-print-requested]').waitFor()
+    await page.emulateMedia({ media: 'print' })
+    assert.equal(await reportText(page), tabText)
+    assert.equal(await page.getByRole('tablist').count(), 0)
+    assert.equal(await page.getByRole('button', { name: 'Start training launchpad' }).count(), 0)
+    assert.equal(await page.getByRole('link', { name: 'Back to the Research tab' }).isVisible(), false)
+
+    const noJs = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 640 } })
+    await noJs.goto(researchUrl)
+    assert.equal(await noJs.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true)
+    await noJs.getByRole('heading', { name: 'About the research' }).waitFor()
+    await noJs.getByRole('link', { name: 'Print or save this report as a PDF' }).click()
+    assert.equal(await reportText(noJs), tabText)
+    assert.equal(await noJs.getByRole('link', { name: 'Back to the Research tab' }).getAttribute('href'), '/training-launchpad#research')
+  } finally {
+    await browser.close()
+  }
+})
+
 test('Only the linked Accessibility and Cookies policy pages show the Report a problem disclosure', async () => {
   const { chromium } = await import('playwright')
   const browser = await chromium.launch({ headless: true, channel: process.env.PLAYWRIGHT_CHANNEL })
@@ -213,7 +271,7 @@ test('Training launchpad is linked from Home and keeps mock sessions separate fr
     assert.equal(await navLinks.getByRole('link', { name: 'Training launchpad' }).getAttribute('aria-current'), 'page')
     const landingTabs = page.getByRole('tablist')
     await landingTabs.getByRole('tab', { name: 'Reference', exact: true }).waitFor()
-    assert.deepEqual((await landingTabs.getByRole('tab').allTextContents()).map((text) => text.trim()), ['Reference', 'Design'])
+    assert.deepEqual((await landingTabs.getByRole('tab').allTextContents()).map((text) => text.trim()), ['Reference', 'Research', 'Design'])
     assert.equal(await page.locator('#launchpad-customise').count(), 0)
     for (const label of ['Reference', 'Design']) {
       await landingTabs.getByRole('tab', { name: label, exact: true }).click()
