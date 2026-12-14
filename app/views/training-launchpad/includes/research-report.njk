@@ -1,0 +1,253 @@
+{% set participantTotal = 8 %}
+{# Each participant ID is counted once per theme, regardless of how many notes they contributed. #}
+{% set findings = [
+  {
+    theme: "Scenario names or which journey a case opens",
+    participants: ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"],
+    title: "It was hard to choose the right case",
+    detail: "Names such as ‘SP Private Beta’ describe a release, not a task. Even a reviewer who found the descriptions clear could not tell how to choose between community and prison.",
+    quote: "what's the difference between a session and scenario?",
+    speaker: "P1"
+  },
+  {
+    theme: "How to read the needs scores",
+    participants: ["P1", "P2", "P3", "P4", "P5", "P6", "P7", "P8"],
+    title: "A score did not explain itself",
+    detail: "A number, a colour or a question mark did not tell people what a criminogenic needs score meant. One reviewer valued the overview and pointed out that the same number can mean different things in different sections.",
+    quote: "4 out of what?",
+    speaker: "P5"
+  },
+  {
+    theme: "What happens after ‘Start session’",
+    participants: ["P2", "P3", "P4", "P5", "P6", "P7", "P8"],
+    title: "‘Start session’ felt like a false start",
+    detail: "People recognised the green button. They expected to enter the assessment or plan, but landed on Your sessions and had to make another choice."
+  },
+  {
+    theme: "What ‘Generate link’ means",
+    participants: ["P2", "P4", "P5", "P6", "P7", "P8"],
+    title: "‘Generate link’ did not sound like opening a case",
+    detail: "Some expected a link to copy into a browser. Others wanted to know whether opening a saved case would keep their work or start it again.",
+    quote: "unsure if the sessions start again, or return to the work already done",
+    speaker: "P2"
+  },
+  {
+    theme: "What the ‘Randomise’ control changes",
+    participants: ["P1", "P3", "P4", "P5", "P6", "P7"],
+    title: "‘Randomise’ did not say what would change",
+    detail: "Would it change a name, create a new person or shuffle their needs? On Customise scenario, it was also hard to tell which details could be edited by hand."
+  }
+] %}
+
+{% set highlights = [
+  { theme: "Hidden guidance", participants: ["P4", "P5", "P6", "P7"], observation: "noticed that guidance was hidden or wanted it visible before starting." },
+  { theme: "Choosing a service again", participants: ["P1", "P2", "P3", "P7"], observation: "questioned the need for the ‘Service to open’ dropdown." },
+  { theme: "Delete beside Generate", participants: ["P6", "P7", "P8"], observation: "flagged how close ‘Delete’ was to the action for opening a case." },
+  { theme: "Copying a link", participants: ["P4", "P6"], observation: "wondered whether they would have to copy and paste the generated link." }
+] %}
+
+{% set results %}
+  <section>
+    <div class="govuk-inset-text guidance-panel govuk-!-margin-top-2">
+      <h3 class="govuk-heading-m govuk-!-margin-bottom-0">Biggest UX issue:</h3>
+      <p class="govuk-body-l">‘Start session’ looked like the way in, but it opened another list, not the assessment.</p>
+    </div>
+
+    <h4 class="govuk-heading-s">What people mentioned most</h4>
+    <p class="govuk-body">Each filled person represents a reviewer who raised that theme.</p>
+    <dl class="govuk-body launchpad-research__chart">
+      {% for finding in findings %}
+        {% set count = finding.participants | length %}
+        <div>
+          <dt>{{ finding.theme }}</dt>
+          <dd>
+            <svg aria-hidden="true" focusable="false" width="128" height="24" viewBox="0 0 128 24">
+              {% for i in range(participantTotal) %}
+                <g transform="translate({{ i * 16 }},0)" stroke="currentColor" stroke-linejoin="round" fill="{{ 'currentColor' if i < count else 'none' }}">
+                  <ellipse cx="8" cy="7" rx="3.6" ry="4"/>
+                  <path d="M5.5 12.5q2.5 1.5 5 0c2.6 1 4 3.4 4 6.5 0 1.5-2 2-6.5 2s-6.5-.5-6.5-2c0-3.1 1.4-5.5 4-6.5z"/>
+                </g>
+              {% endfor %}
+            </svg>
+            <strong>{{ count }} of {{ participantTotal }} ({{ count * 100 / participantTotal }}%)</strong>
+          </dd>
+        </div>
+      {% endfor %}
+    </dl>
+    {% set reviewerBreakdown %}
+      <h4 class="govuk-heading-s">Who raised each theme</h4>
+      <p class="govuk-body">P1 to P8 are anonymous reviewers. Someone can appear in more than one row. A mention is not necessarily a complaint.</p>
+      <dl class="govuk-body launchpad-research__breakdown">
+        {% for item in findings.concat(highlights) %}
+          <div><dt>{{ item.theme }}</dt><dd>{{ item.participants | join(", ") }}</dd></div>
+        {% endfor %}
+      </dl>
+    {% endset %}
+    {% if printResearch %}
+      {{ reviewerBreakdown | safe }}
+    {% else %}
+      <details class="govuk-details launchpad-research__more">
+        <summary class="govuk-details__summary"><span class="govuk-details__summary-text">View more<span class="govuk-visually-hidden"> participant data</span></span></summary>
+        <div class="govuk-details__text">{{ reviewerBreakdown | safe }}</div>
+      </details>
+    {% endif %}
+
+    <h4 class="govuk-heading-s">Four more things reviewers noticed</h4>
+    <ul class="govuk-list launchpad-research__highlights" role="list">
+      {% for item in highlights %}
+        {% set count = item.participants | length %}
+        <li>
+          <strong class="launchpad-research__highlight-header">{{ item.theme }}</strong>
+          {{ count }} of {{ participantTotal }} reviewers {{ item.observation }}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section>
+    <h3 class="govuk-heading-m">The 5 most problematic things</h3>
+    <ol class="govuk-list govuk-list--number launchpad-research__findings">
+      {% for finding in findings %}
+        <li>
+          <h4 class="govuk-heading-s">{{ finding.title }}</h4>
+          <p class="govuk-body">{{ finding.detail }}</p>
+          {% if finding.quote %}
+            <figure class="launchpad-research__quote">
+              <blockquote><p class="govuk-body">“{{ finding.quote }}”</p></blockquote>
+              <figcaption class="govuk-body-s">Participant {{ finding.speaker }}</figcaption>
+            </figure>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  <section>
+    <h3 class="govuk-heading-m">Three risks to address</h3>
+    <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+      <li><strong>Trainees may need a trainer just to get started.</strong> A reviewer anticipated repeated requests for help from people less confident using digital tools.
+        <p class="govuk-body govuk-!-margin-top-1"><strong><span aria-hidden="true">&rarr;</span> A solution:</strong> Offer a ready-to-use case with one clear starting action.</p>
+      </li>
+      <li><strong>People could open the wrong saved case.</strong> Several sessions can be called ‘Default’.
+        <p class="govuk-body govuk-!-margin-top-1"><strong><span aria-hidden="true">&rarr;</span> A solution:</strong> Show the person, scenario and date before someone chooses a session.</p>
+      </li>
+      <li><strong>People could practise the wrong assessment version.</strong> A blank version in Scenario details made it hard to tell SAN version 1 from version 2.
+        <p class="govuk-body govuk-!-margin-top-1"><strong><span aria-hidden="true">&rarr;</span> A solution:</strong> Name the version in both the scenario list and its details.</p>
+      </li>
+    </ul>
+  </section>
+{% endset %}
+
+{% set changes %}
+  <section>
+    <h3 class="govuk-heading-m">Important changes</h3>
+    <ul class="govuk-list govuk-list--bullet govuk-list--spaced">
+      <li><strong>Consolidate accessibility:</strong> Explain scores and missing values in words, not just colours. Make the selected scenario and expanded details clear to screen readers. Test the order of keyboard focus.</li>
+      <li><strong>Clear Calls to action:</strong> Use ‘Start SAN’ when the button opens a new assessment and ‘Continue’ when it opens saved work. Put essential instructions before the choice, not behind a help link.</li>
+      <li><strong>Simplest route is default:</strong> Let someone start a ready-made case without editing fields or knowing a release name. Keep customisation available for trainers.</li>
+    </ul>
+
+    <table class="govuk-table">
+      <caption class="govuk-table__caption govuk-table__caption--s">Other changes, by estimated effort</caption>
+      <thead class="govuk-table__head">
+        <tr class="govuk-table__row">
+          <th class="govuk-table__header" scope="col">Effort</th>
+          <th class="govuk-table__header" scope="col">Recommended changes</th>
+        </tr>
+      </thead>
+      <tbody class="govuk-table__body">
+        {% for row in [
+          { effort: "Low", actions: ["Spell out unfamiliar terms.", "Say whether a scenario opens SAN, Sentence Plan or both.", "Replace the ‘Randomise’ icon with text that says which details will change."] },
+          { effort: "Medium", actions: ["Separate new sessions from previous ones.", "Show available services before a card is expanded.", "Move ‘Delete’ away from ‘Open’ to reduce accidental clicks."] },
+          { effort: "High", actions: ["Test a direct route from choosing a training task to entering it.", "Keep case setup on a separate route for people who need it."] }
+        ] %}
+          <tr class="govuk-table__row">
+            <th class="govuk-table__header" scope="row">{{ row.effort }}</th>
+            <td class="govuk-table__cell"><ul class="govuk-list govuk-list--bullet govuk-!-margin-bottom-0">
+              {% for action in row.actions %}<li>{{ action }}</li>{% endfor %}
+            </ul></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h4 class="govuk-heading-s">Ideas from participants</h4>
+    <ul class="govuk-list govuk-list--bullet">
+      <li>Show a screenshot on a start page so learners know what to expect (P7).</li>
+      <li>Let trainers save a named fictional person and compare SAN versions side by side (P2).</li>
+      <li>For national rollout, offer one screen, one button and one scenario (P8).</li>
+    </ul>
+
+    <h4 class="govuk-heading-s">Design principles to keep</h4>
+    <ul class="govuk-list govuk-list--bullet">
+      <li>Use the words learners use.</li>
+      <li>Keep the case, version and next step visible rather than asking people to remember them.</li>
+      <li>Show advanced options only when needed. Keep information everyone needs to start in view.</li>
+    </ul>
+
+    <h4 class="govuk-heading-s">Future opportunity</h4>
+    <p class="govuk-body">Test whether practitioners can start the right SAN and return to it without a trainer's help. If that works, use the tested patterns for choosing, starting and resuming cases as a reusable framework for ARNS and other Ministry of Justice training environments.</p>
+  </section>
+{% endset %}
+
+{% set about %}
+  <section>
+    <h3 class="govuk-heading-m">About the research</h3>
+    <p class="govuk-body-l">8 colleagues reviewed the ARNS Training environment.</p>
+    <p class="govuk-body">The interviews took place over two weeks. Each participant from Assess Risks and Needs (ARNS) spent an hour reviewing the current training environment. Some knew the tool; others saw it for the first time. The aim was to identify barriers practitioners might face, not to measure practitioner performance.</p>
+    <p class="govuk-body">The user-centred design (UCD) perspectives represented were:</p>
+    <ul class="govuk-list govuk-list--bullet">
+      <li>Content design</li>
+      <li>Service design</li>
+      <li>Interaction design</li>
+      <li>User research</li>
+      <li>Design system team</li>
+      <li>Learning and development</li>
+      <li>Policy</li>
+    </ul>
+    <h4 class="govuk-heading-s">Pages and questions</h4>
+    <p class="govuk-body">We reviewed <strong>Select a scenario</strong>, <strong>Customise scenario</strong> and <strong>Your sessions</strong>.<br>We asked:</p>
+    <ul class="govuk-list govuk-list--bullet">
+      <li>Is it clear where to start?</li>
+      <li>Are the scenarios clear?</li>
+      <li>Is the user interface clear?</li>
+      <li>How would you start a SAN?</li>
+    </ul>
+    <p class="govuk-body">The source was the 253 entries in the ‘All results’ CSV. P1 to P8 are anonymous participant identifiers. P8's session was recorded as an expert review. The quotes are excerpts from the notes.</p>
+    {% if not printResearch %}
+      <p class="govuk-body govuk-!-display-none-print">
+        <a class="govuk-link" href="/public/doc/arns-training-environment-results.csv" download>Download CSV file with all results</a>
+      </p>
+    {% endif %}
+  </section>
+{% endset %}
+
+{% set references %}
+  <section>
+    <h3 class="govuk-heading-m">References</h3>
+    <ul class="govuk-list govuk-list--bullet">
+      <li><a class="govuk-link" href="https://miro.com/app/board/uXjVEEzFpPE=/?moveToWidgets=AQD-AbO6xJqchYCAMPwDAQEBAQEBAQEBAQEBAQEBAQEB96cGAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAecCAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB9gIBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBno0HAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAdwDAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB-dgIAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQG2AwEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ">Miro board with all research results</a></li>
+      <li><a class="govuk-link" href="https://hmpps-arns-research-prototype-main.apps.live.cloud-platform.service.justice.gov.uk/training-launchpad#reference">Training environment used in the review</a> (password required)</li>
+      <li><a class="govuk-link" href="/public/doc/arns-training-environment-results.csv" download>Download CSV file with all results</a></li>
+    </ul>
+  </section>
+{% endset %}
+
+{% set panels = [
+  { label: "Results", content: results }, { label: "Changes", content: changes },
+  { label: "About", content: about }, { label: "References", content: references }
+] %}
+<article class="launchpad-research" aria-labelledby="launchpad-research-title">
+  <h2 class="govuk-heading-l govuk-!-margin-bottom-1" id="launchpad-research-title">Training environment usability review</h2>
+  <p class="govuk-body"><time datetime="2026-12">December 2026</time></p>
+  {% if not printResearch %}
+    <div class="launchpad-research__tabs" role="tablist" aria-label="Research report sections" hidden>
+      {% for panel in panels %}
+        <button type="button" role="tab" id="tab-report-{{ panel.label | lower }}" aria-controls="report-{{ panel.label | lower }}">{{ panel.label }}</button>
+      {% endfor %}
+    </div>
+  {% endif %}
+  {% for panel in panels %}
+    <div class="launchpad-research__panel" id="report-{{ panel.label | lower }}">{{ panel.content | safe }}</div>
+  {% endfor %}
+</article>
