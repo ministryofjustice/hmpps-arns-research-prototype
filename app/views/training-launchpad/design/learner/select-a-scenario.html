@@ -1,0 +1,63 @@
+{% extends "training-launchpad/select-a-scenario.html" %}
+{% from "moj/components/sub-navigation/macro.njk" import mojSubNavigation %}
+
+{% set launchpadCaption = "Learners" %}
+
+{% block launchpadBeforeHeading %}
+{% set showDismissLink = true %}
+{% include "training-launchpad/includes/confirmation.njk" %}
+{% endblock %}
+
+{% block scenarioHelp %}{% endblock %}
+
+{% block scenarioWorkspace %}
+<div id="learner-scenarios" data-launchpad-interactive hidden>
+{% for group, heading in [["practice", "Practice scenarios"], ["course", "Course scenarios"]] %}
+<h2 class="govuk-heading-m learner-scenario-group-heading" id="learner-{{ group }}-heading">{{ heading }}</h2>
+<table id="learner-{{ group }}-scenarios" class="govuk-table learner-scenario-table" aria-labelledby="learner-{{ group }}-heading">
+</table>
+{% endfor %}
+</div>
+<template id="learner-scenario-row">
+<tbody class="govuk-table__body">
+  <tr class="govuk-table__row">
+    <td class="govuk-table__cell">
+      <div class="learner-scenario-table__heading govuk-!-margin-bottom-1">
+        <h3 class="govuk-heading-m govuk-!-margin-bottom-0" data-name></h3>
+        <strong class="govuk-tag govuk-tag--light-blue" data-progress hidden>In progress</strong>
+      </div>
+      <p class="govuk-body govuk-!-margin-bottom-2" data-description></p>
+    </td>
+    <td class="govuk-table__cell learner-scenario-table__action">
+      <div class="learner-scenario-table__buttons">
+        {% for service, label in [["strengths-and-needs", "Strengths and Needs"], ["sentence-plan", "Sentence Plan"]] %}
+          {{ govukButton({ text: "Start " ~ label, type: "button", attributes: { "data-service": service, "data-label": label } }) }}
+        {% endfor %}
+      </div>
+    </td>
+  </tr>
+  <tr class="govuk-table__row">
+    <td class="govuk-table__cell" colspan="2">
+      <a class="govuk-link learner-scenario-table__reset" href="{{ launchpadBase }}/reset-scenario" data-reset-scenario hidden>Reset scenario</a>
+      <details class="govuk-details govuk-!-margin-bottom-0" data-preview>
+        <summary class="govuk-details__summary"><span class="govuk-details__summary-text">View scenario details</span></summary>
+        <div class="govuk-details__text">
+          <div class="govuk-button-group launchpad-actions" data-delete hidden>
+            {{ govukButton({ text: "Delete scenario", type: "button", classes: "govuk-button--warning" }) }}
+          </div>
+          <h4 class="govuk-heading-m govuk-!-margin-bottom-2">Scenario details</h4>
+          {{ mojSubNavigation({
+            label: "Scenario details",
+            items: [
+              { text: "Person", href: "?section=person", attributes: { "data-section": "person" }, active: true },
+              { text: "Criminogenic needs", href: "?section=needs", attributes: { "data-section": "needs" } }
+            ]
+          }) }}
+          <div data-details></div>
+        </div>
+      </details>
+    </td>
+  </tr>
+</tbody>
+</template>
+{% endblock %}

@@ -76,60 +76,119 @@ function summaryList (rows, compact = false) {
   return list
 }
 
-function scenarioDetails ({ fields, flags }, expandNeeds = false) {
+function factsTable (rows, caption) {
+  const table = element('table', 'govuk-table')
+  table.append(element('caption', 'govuk-visually-hidden', caption))
+  const body = table.createTBody()
+  for (const [label, value] of rows) {
+    const row = body.insertRow()
+    const header = element('th', 'govuk-table__header', label)
+    header.scope = 'row'
+    const cell = element('td', 'govuk-table__cell')
+    cell.append(value == null || value === '' ? 'Not set' : value)
+    row.append(header, cell)
+  }
+  return table
+}
+
+function needsTable () {
+  const table = element('table', 'govuk-table')
+  table.setAttribute('aria-label', 'Criminogenic needs')
+  const row = table.createTHead().insertRow()
+  for (const [label, classes] of [['Criminogenic need', 'govuk-table__header'], ['Score', 'govuk-table__header govuk-table__header--numeric']]) {
+    const header = element('th', classes, label)
+    header.scope = 'col'
+    row.append(header)
+  }
+  return table
+}
+
+function scenarioDetails ({ id, fields, flags }, { expandNeeds = false, tabularFacts = false } = {}) {
   const details = element('div', 'launchpad-scenario-details')
   const person = element('div', 'launchpad-person')
   const needList = element('div', 'launchpad-needs')
   const dob = new Date(`${fields.dateOfBirth}T00:00:00`)
-  person.append(
-    element('h4', 'govuk-heading-s', 'Person'),
-    summaryList([
-      ['Name', personName(fields)],
-      ['Date of birth', Number.isNaN(dob.getTime()) ? fields.dateOfBirth : dob.toLocaleDateString('en-GB', { dateStyle: 'long' })],
-      ['Location', fields.location]
-    ], true),
-    summaryList([
-      ['CRN', personCrn(fields)],
-      ['PNC', fields.pnc],
-      ['OASys', fields.oasysAssessmentPk],
-      ['Sentence plan version', fields.sentencePlanVersion],
-      ['SAN assessment version', fields.sanAssessmentVersion]
-    ], true),
-    element('h4', 'govuk-heading-s', 'Flags')
-  )
+  const personalDetails = [
+    ['Name', personName(fields)],
+    ['Date of birth', Number.isNaN(dob.getTime()) ? fields.dateOfBirth : dob.toLocaleDateString('en-GB', { dateStyle: 'long' })],
+    ['Location', fields.location]
+  ]
+  const identifiers = [
+    ['CRN', personCrn(fields)],
+    ['PNC', fields.pnc],
+    ['OASys', fields.oasysAssessmentPk],
+    ['Sentence plan version', fields.sentencePlanVersion],
+    ['SAN assessment version', fields.sanAssessmentVersion]
+  ]
+  let flagContent
   if (flags.length) {
     const tags = element('ul', 'govuk-list launchpad-flags')
     for (const flag of flags) {
       const label = flag === 'SAN Private Beta' ? 'SAN_BETA' : flag
       tags.append(element('li', 'govuk-tag govuk-tag--teal', label))
     }
-    person.append(tags)
+    flagContent = tags
   } else {
-    person.append(element('p', 'govuk-body-s', 'No flags set'))
+    flagContent = element('p', tabularFacts ? 'govuk-body' : 'govuk-body-s', 'No flags set')
   }
-  if (flags.includes('Merged')) person.append(summaryList([['Previous OASys assessment PK', fields.mergeOldPk]], true))
-  needList.append(element('h4', 'govuk-heading-s', 'Criminogenic needs'))
+  const previousAssessment = flags.includes('Merged') ? [['Previous OASys assessment PK', fields.mergeOldPk]] : []
+  if (tabularFacts) {
+    person.append(factsTable([...personalDetails, ...identifiers, ['Flags', flagContent], ...previousAssessment], 'Person'))
+  } else {
+    person.append(element('h4', 'govuk-heading-s', 'Person'), summaryList(personalDetails, true),
+      summaryList(identifiers, true), element('h4', 'govuk-heading-s', 'Flags'), flagContent)
+    if (previousAssessment.length) person.append(summaryList(previousAssessment, true))
+  }
+  const table = tabularFacts ? needsTable() : null
+  const rows = table?.createTBody()
+  needList.append(table ?? element('h4', 'govuk-heading-s', 'Criminogenic needs'))
   for (const [key, label] of needs) {
     const score = fields[`${key}Score`]
     const threshold = fields[`${key}Threshold`]
-    const need = element('details', 'govuk-details launchpad-need')
-    need.open = expandNeeds && ['ete', 'health', 'thinking'].includes(key)
-    const summary = element('summary', 'govuk-details__summary')
-    const hasScore = score !== undefined && score !== ''
+    const hasScore = score != null && score !== '' && score !== '?'
     const scoreClass = hasScore ? (threshold === 'Yes' ? 'high' : 'low') : 'unknown'
     const badge = element('span', `launchpad-score launchpad-score--${scoreClass}`, hasScore ? score : '?')
     badge.setAttribute('aria-label', hasScore ? `Score ${score}` : 'Score not set')
-    summary.append(badge, element('span', 'govuk-details__summary-text', label))
     const content = element('div', 'govuk-details__text')
-    content.append(summaryList([
-      ['Score', score],
+    const facts = [
+      ['Score', tabularFacts && !hasScore ? 'Not provided' : score],
       ['Above threshold', threshold || 'Unknown'],
       ['Linked to harm', fields[`${key}Harm`]],
       ['Linked to reoffending', fields[`${key}Reoffending`]],
       ['Strengths identified', fields[`${key}Strengths`]]
-    ]))
-    need.append(summary, content)
-    needList.append(need)
+    ]
+    content.append(tabularFacts ? factsTable(facts, label) : summaryList(facts))
+    if (rows) {
+      const row = rows.insertRow()
+      const item = element('td', 'govuk-table__cell')
+      const result = element('td', 'govuk-table__cell govuk-table__cell--numeric')
+      const toggle = element('button', 'govuk-details__summary launchpad-need-toggle')
+      toggle.type = 'button'
+      toggle.append(element('span', 'govuk-details__summary-text', label))
+      item.append(toggle)
+      result.append(hasScore ? badge : 'Not provided')
+      row.append(item, result)
+      const detailRow = rows.insertRow()
+      detailRow.id = `need-details-${id}-${key}`
+      detailRow.hidden = true
+      const cell = detailRow.insertCell()
+      cell.colSpan = 2
+      cell.className = 'launchpad-need-panel'
+      cell.append(content)
+      toggle.setAttribute('aria-controls', detailRow.id)
+      toggle.setAttribute('aria-expanded', 'false')
+      toggle.addEventListener('click', () => {
+        detailRow.hidden = !detailRow.hidden
+        toggle.setAttribute('aria-expanded', String(!detailRow.hidden))
+      })
+    } else {
+      const need = element('details', 'govuk-details launchpad-need')
+      need.open = expandNeeds && ['ete', 'health', 'thinking'].includes(key)
+      const summary = element('summary', 'govuk-details__summary')
+      summary.append(badge, element('span', 'govuk-details__summary-text', label))
+      need.append(summary, content)
+      needList.append(need)
+    }
   }
   details.append(person, needList)
   return details
@@ -268,17 +327,19 @@ function renderSessions (openId) {
     select.id = `service-${session.id}`
     card.querySelector('[data-session-service-label]').htmlFor = select.id
     for (const service of session.services) select.add(new Option(services[service], service))
-    card.querySelector('[data-session-delete]').addEventListener('click', () => {
-      window.location.assign(`${path}/delete-session?${new URLSearchParams({ session: session.id })}`)
-    })
+    const deleteAction = card.querySelector('[data-session-delete]')
+    const deleteUrl = `${path}/delete-session?${new URLSearchParams({ session: session.id })}`
+    if (deleteAction instanceof HTMLAnchorElement) deleteAction.href = deleteUrl
+    else deleteAction.addEventListener('click', () => window.location.assign(deleteUrl))
     sessionList.append(card)
   }
   updateSessionTimestamps()
 }
 
-function startSession (scenario) {
+function startSession (scenario, scenarioId = scenario.id) {
   const session = {
     id: crypto.randomUUID(),
+    scenarioId,
     services: scenario.services,
     flags: scenario.flags,
     fields: scenario.fields,
@@ -290,49 +351,216 @@ function startSession (scenario) {
 }
 
 function initialiseScenarios () {
-  renderScenarios()
-  selectScenario(withRandomFields(findScenario()))
+  const rows = byId('learner-scenarios')
+  if (rows) {
+    initialiseScenarioTable()
+    if (params.has('reset')) {
+      const url = new URL(window.location.href)
+      url.searchParams.delete('reset')
+      window.history.replaceState(null, '', url)
+      const scenario = [...presets, ...state.scenarios].find(item => item.id === params.get('reset'))
+      if (scenario && !state.learnerProgress?.[scenario.id]) {
+        showConfirmation('Scenario reset', `${learnerScenarioName(scenario)} has been reset.`)
+        const banner = byId('launchpad-session-confirmation')
+        const dismiss = banner.querySelector('[data-dismiss-confirmation]')
+        dismiss.href = url.href
+        dismiss.addEventListener('click', event => {
+          event.preventDefault()
+          banner.hidden = true
+          message.textContent = ''
+          document.querySelector('h1').focus()
+        })
+      }
+    }
+  } else {
+    initialiseScenarioWorkspace()
+  }
   if (params.has('deleted')) {
     const url = new URL(window.location.href)
     url.searchParams.delete('deleted')
     window.history.replaceState(null, '', url)
-    scenarioList.querySelector('button').focus()
+    const firstOption = rows ? rows.querySelector('summary') : scenarioList.querySelector('button')
+    firstOption.focus()
     message.textContent = 'Custom scenario deleted.'
   }
+}
+
+function initialiseScenarioWorkspace () {
+  renderScenarios()
+  selectScenario(withRandomFields(findScenario()))
   byId('launchpad-start').addEventListener('click', () => startSession(activeScenario))
-  byId('launchpad-randomise').addEventListener('click', () => {
-    const scoreKeys = scoredNeedKeys.map((key) => `${key}Score`)
-    const unknownScoreKeys = new Set()
-    while (unknownScoreKeys.size < 1 + Math.floor(Math.random() * 2)) {
-      unknownScoreKeys.add(scoreKeys[Math.floor(Math.random() * scoreKeys.length)])
+  byId('launchpad-randomise')?.addEventListener('click', randomiseWorkspace)
+  bindScenarioActions(byId('launchpad-customise-link'), deleteScenario.querySelector('button'), () => activeScenario)
+}
+
+function sessionMatchesScenario (session, source, scenarios) {
+  if (session.scenarioId) return session.scenarioId === source.id
+  return !exampleSessions.some(example => example.id === session.id) && session.fields.name === source.fields.name &&
+    scenarios.filter(item => item.fields.name === source.fields.name).length === 1
+}
+
+function initialiseResetScenario () {
+  const id = params.get('scenario')
+  const source = [...presets, ...state.scenarios].find(item => item.id === id)
+  if (!source || !state.learnerProgress?.[id]) {
+    showError('This scenario has no saved progress to reset.')
+    return
+  }
+  const returnUrl = `${path}/select-a-scenario?${new URLSearchParams({ scenario: id })}`
+  document.querySelector('h1').textContent = `Are you sure you want to reset the '${learnerScenarioName(source)}' scenario?`
+  byId('launchpad-cancel-reset-scenario').href = returnUrl
+  byId('launchpad-reset-scenario').hidden = false
+  const confirm = byId('launchpad-confirm-reset-scenario')
+  confirm.addEventListener('click', () => {
+    const latest = loadState()
+    if (!latest) return
+    if (!latest.learnerProgress?.[id]) {
+      confirm.disabled = true
+      showError('This scenario has no saved progress to reset.')
+      return
     }
-    const keys = activeScenario.random.length
-      ? [...activeScenario.random, ...scoreKeys]
-      : ['givenName', 'familyName', 'dateOfBirth', 'crn', 'pnc', 'oasysAssessmentPk', 'practitionerIdentifier', 'practitionerDisplayName', ...scoreKeys]
-    const fields = randomiseFields(activeScenario.fields, keys)
-    for (const key of scoredNeedKeys) {
-      const score = fields[`${key}Score`]
-      const scoreKey = `${key}Score`
-      if (unknownScoreKeys.has(scoreKey)) {
-        delete fields[scoreKey]
-        delete fields[`${key}Threshold`]
-      } else {
-        fields[`${key}Threshold`] = Number(score) >= 6 ? 'Yes' : 'No'
-      }
+    const learnerProgress = { ...latest.learnerProgress }
+    delete learnerProgress[id]
+    if (saveState({ ...latest, learnerProgress })) {
+      confirm.disabled = true
+      window.location.replace(`${path}/select-a-scenario?${new URLSearchParams({ reset: id })}`)
     }
-    selectScenario({ ...activeScenario, fields })
-    message.textContent = 'Mock person and practitioner details updated.'
   })
-  byId('launchpad-customise-link').addEventListener('click', (event) => {
+}
+
+function initialiseDetailNavigation (section, scenario, selected) {
+  const nav = section.querySelector('.moj-sub-navigation')
+  nav.setAttribute('aria-label', `${learnerScenarioName(scenario)} scenario details`)
+  const links = nav.querySelectorAll('[data-section]')
+  function show (key) {
+    for (const link of links) {
+      const current = link.dataset.section === key
+      section.querySelector(`.launchpad-${link.dataset.section}`).hidden = !current
+      if (current) link.setAttribute('aria-current', 'page')
+      else link.removeAttribute('aria-current')
+    }
+  }
+  for (const link of links) {
+    const key = link.dataset.section
+    link.href = `${path}/select-a-scenario?${new URLSearchParams({ scenario: scenario.id, section: key })}`
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      show(key)
+    })
+  }
+  show(selected === 'needs' ? 'needs' : 'person')
+}
+
+function learnerScenarioName (scenario) {
+  if (scenario.id === 'san-community') return 'Strengths and Needs v2 · Community'
+  if (scenario.id === 'san-prison') return 'Strengths and Needs v2 · Prison'
+  if (scenario.id === 'national-rollout') return 'Sentence Plan · National Rollout'
+  if (scenario.id === 'private-beta') return 'Strengths and Needs & Sentence Plan · Private Beta'
+  return scenario.id === 'default' ? 'Sentence Plan · Random practice case' : scenario.fields.name
+}
+
+function learnerScenarioDescription (scenario, availableServices, sanV2) {
+  const serviceNames = []
+  if (availableServices.includes('strengths-and-needs')) {
+    serviceNames.push(sanV2 ? 'Strengths and Needs (v2)' : 'Strengths and Needs')
+  }
+  if (availableServices.includes('sentence-plan')) serviceNames.push('Sentence Plan')
+  const setting = scenario.random.includes('location') ? 'Community or prison' : scenario.fields.location
+  const details = scenario.random.length ? 'Randomised case details' : 'Set case details'
+  return [serviceNames.join(' and '), setting, details].filter(Boolean).join(' · ')
+}
+
+function initialiseScenarioTable () {
+  const requestedId = params.has('scenario') ? findScenario().id : null
+  const scenarios = [...presets, ...state.scenarios]
+  if (!state.learnerProgress) {
+    const learnerProgress = {}
+    for (const source of scenarios) {
+      const previous = state.sessions.find(session => sessionMatchesScenario(session, source, scenarios))
+      if (previous) learnerProgress[source.id] = { fields: previous.fields, flags: previous.flags }
+    }
+    if (!saveState({ ...state, learnerProgress })) return
+  }
+  for (const source of scenarios) {
+    const ongoing = state.learnerProgress[source.id]
+    const scenario = ongoing ? { ...source, fields: ongoing.fields, flags: ongoing.flags } : withRandomFields(source)
+    const section = byId('learner-scenario-row').content.firstElementChild.cloneNode(true)
+    section.querySelector('[data-name]').textContent = learnerScenarioName(source)
+    section.querySelector('[data-preview]').open = requestedId === source.id
+    section.querySelector('[data-progress]').hidden = !ongoing
+    const sanV2 = ['san-community', 'san-prison'].includes(source.id)
+    const availableServices = sanV2 ? ['strengths-and-needs'] : source.services
+    section.querySelector('[data-description]').textContent = learnerScenarioDescription(source, availableServices, sanV2)
+    section.querySelector('[data-delete]').hidden = !state.scenarios.includes(source)
+    section.querySelector('[data-details]').replaceChildren(scenarioDetails(scenario, { tabularFacts: true }))
+    initialiseDetailNavigation(section, source, requestedId === source.id ? params.get('section') : null)
+    const reset = section.querySelector('[data-reset-scenario]')
+    reset.hidden = !ongoing
+    reset.href = `${path}/reset-scenario?${new URLSearchParams({ scenario: source.id })}`
+    const buttons = [...section.querySelectorAll('button[data-service]')]
+    const showContinue = () => {
+      for (const button of buttons) button.textContent = `Continue ${button.dataset.label}`
+    }
+    if (ongoing) showContinue()
+    const launch = service => {
+      const latest = loadState()
+      if (!latest) return
+      const progress = { fields: scenario.fields, flags: scenario.flags, service }
+      if (!saveState({ ...latest, learnerProgress: { ...latest.learnerProgress, [source.id]: progress } })) return
+      window.open(`${path}/${service}`, '_blank', 'noopener')
+      section.querySelector('[data-progress]').hidden = false
+      reset.hidden = false
+      showContinue()
+    }
+    for (const button of buttons) {
+      const service = button.dataset.service
+      if (availableServices.includes(service)) button.addEventListener('click', () => launch(service))
+      else button.remove()
+    }
+    bindScenarioActions(null, section.querySelector('[data-delete] button'), () => scenario)
+    const group = ['entrant-training', 'pom'].includes(source.id) ? 'course' : 'practice'
+    byId(`learner-${group}-scenarios`).append(section)
+  }
+}
+
+function randomiseWorkspace () {
+  const scenario = activeScenario
+  const scoreKeys = scoredNeedKeys.map((key) => `${key}Score`)
+  const unknownScoreKeys = new Set()
+  while (unknownScoreKeys.size < 1 + Math.floor(Math.random() * 2)) {
+    unknownScoreKeys.add(scoreKeys[Math.floor(Math.random() * scoreKeys.length)])
+  }
+  const keys = scenario.random.length
+    ? [...scenario.random, ...scoreKeys]
+    : ['givenName', 'familyName', 'dateOfBirth', 'crn', 'pnc', 'oasysAssessmentPk', 'practitionerIdentifier', 'practitionerDisplayName', ...scoreKeys]
+  const fields = randomiseFields(scenario.fields, keys)
+  for (const key of scoredNeedKeys) {
+    const score = fields[`${key}Score`]
+    const scoreKey = `${key}Score`
+    if (unknownScoreKeys.has(scoreKey)) {
+      delete fields[scoreKey]
+      delete fields[`${key}Threshold`]
+    } else {
+      fields[`${key}Threshold`] = Number(score) >= 6 ? 'Yes' : 'No'
+    }
+  }
+  selectScenario({ ...scenario, fields })
+  message.textContent = 'Mock person and practitioner details updated.'
+}
+
+function bindScenarioActions (customise, remove, getScenario) {
+  customise?.addEventListener('click', (event) => {
+    const scenario = getScenario()
     try {
-      sessionStorage.setItem(draftKey, JSON.stringify({ id: activeScenario.id, fields: activeScenario.fields }))
+      sessionStorage.setItem(draftKey, JSON.stringify({ id: scenario.id, fields: scenario.fields }))
     } catch (error) {
       event.preventDefault()
       showError('The launchpad could not open this scenario for editing because browser storage is unavailable.', error)
     }
   })
-  deleteScenario.querySelector('button').addEventListener('click', () => {
-    window.location.assign(`${path}/delete-scenario?${new URLSearchParams({ scenario: activeScenario.id })}`)
+  remove.addEventListener('click', () => {
+    window.location.assign(`${path}/delete-scenario?${new URLSearchParams({ scenario: getScenario().id })}`)
   })
 }
 
@@ -364,7 +592,7 @@ function initialiseDeleteScenario () {
   })
 }
 
-function showSessionConfirmation (title, text) {
+function showConfirmation (title, text) {
   byId('launchpad-session-confirmation-title').textContent = title
   byId('launchpad-session-confirmation-message').textContent = text
   byId('launchpad-session-confirmation').hidden = false
@@ -377,13 +605,13 @@ function initialiseSessions () {
   if (state.sessions.length > 0) window.setInterval(updateSessionTimestamps, 1000)
   const createdSession = createdId && state.sessions.find(({ id }) => id === createdId)
   if (createdSession) {
-    showSessionConfirmation('Session created', `${createdSession.fields.name} session started.`)
+    showConfirmation('Session created', `${createdSession.fields.name} session started.`)
   } else if (params.has('removed')) {
     try {
       const removedName = sessionStorage.getItem(removedSessionKey)
       if (removedName !== null) {
         sessionStorage.removeItem(removedSessionKey)
-        showSessionConfirmation('Session removed', `${removedName} has been removed.`)
+        showConfirmation('Session removed', `${removedName} has been removed.`)
       }
     } catch (error) {
       showError('The launchpad could not show the session removal confirmation.', error)
@@ -406,7 +634,7 @@ function initialiseResetSessions () {
     if (!latestState) return
     if (saveState({ ...latestState, sessions: [] })) {
       confirmButton.disabled = true
-      window.location.replace(`${sessionsLink.href}?reset=1`)
+      window.location.replace(`${path}/your-sessions?reset=1`)
     }
   })
 }
@@ -419,7 +647,7 @@ function initialiseDeleteSession () {
     return
   }
 
-  const sessionsUrl = sessionsLink.href
+  const sessionsUrl = `${path}/your-sessions`
   document.querySelector('h1').textContent = `Are you sure you want to remove ${session.fields.name}?`
   byId('launchpad-delete-session-person').textContent = [personName(session.fields), personCrn(session.fields)].filter(Boolean).join(', ')
   byId('launchpad-cancel-delete-session').href = `${sessionsUrl}?${new URLSearchParams({ session: sessionId })}`
@@ -438,7 +666,7 @@ function initialiseDeleteSession () {
       try {
         sessionStorage.setItem(removedSessionKey, sessionToRemove.fields.name)
       } catch (error) {
-        showError(`The session was removed, but the confirmation could not be saved. Return to ${sessionsLink.textContent} to continue.`, error)
+        showError('The session was removed, but the confirmation could not be saved. Return to Your sessions to continue.', error)
         return
       }
       window.location.replace(`${sessionsUrl}?removed=1`)
@@ -464,8 +692,22 @@ function initialiseCustomise () {
     'location',
     'sexuallyMotivatedOffenceHistory'
   ])]
-  byId('launchpad-cancel').href = `${path}/select-a-scenario?${new URLSearchParams({ scenario: activeScenario.id })}`
+  for (const link of form.querySelectorAll('[data-cancel-edit]')) {
+    link.href = `${path}/select-a-scenario?${new URLSearchParams({ scenario: activeScenario.id })}`
+  }
   fillForm()
+  const randomiseDraft = byId('launchpad-randomise-draft')
+  if (randomiseDraft) {
+    randomiseDraft.hidden = !sessionsLink && Boolean(state.learnerProgress?.[activeScenario.id])
+    randomiseDraft.addEventListener('click', () => {
+      const keys = [...form.querySelectorAll('[name="random"]:checked')].map(toggle => toggle.value)
+      const radioKeys = [...form.querySelectorAll('input[type="radio"][value="Random"]:checked')].map(input => input.name)
+      const fields = randomiseFields(activeScenario.fields, [...keys, ...radioKeys])
+      for (const key of keys) form.elements.namedItem(key).value = fields[key] ?? ''
+      activeScenario.fields = fields
+      message.textContent = 'Scenario details marked Random have been updated.'
+    })
+  }
   for (const button of settings) {
     button.addEventListener('click', () => showSettings(button.dataset.launchpadSettings))
   }
@@ -511,17 +753,17 @@ function initialiseCustomise () {
       random: randomKeys,
       fields: { ...activeScenario.fields, ...fields }
     }
-    if (event.submitter?.value === 'save') {
+    if (!sessionsLink || event.submitter?.value === 'save') {
       if (!saveState({ ...state, scenarios: [...state.scenarios, scenario] })) return
       window.location.assign(`${path}/select-a-scenario?${new URLSearchParams({ scenario: scenario.id })}`)
     } else {
-      startSession(withRandomFields(scenario))
+      startSession(withRandomFields(scenario), activeScenario.id)
     }
   })
 }
 
 if (state) {
-  const initialise = { scenarios: initialiseScenarios, sessions: initialiseSessions, customise: initialiseCustomise, 'delete-scenario': initialiseDeleteScenario, 'delete-session': initialiseDeleteSession, 'reset-sessions': initialiseResetSessions }
+  const initialise = { scenarios: initialiseScenarios, sessions: initialiseSessions, customise: initialiseCustomise, 'delete-scenario': initialiseDeleteScenario, 'delete-session': initialiseDeleteSession, 'reset-sessions': initialiseResetSessions, 'reset-scenario': initialiseResetScenario }
   initialise[page]()
   document.querySelectorAll('[data-launchpad-interactive]').forEach((item) => { item.hidden = false })
 }
