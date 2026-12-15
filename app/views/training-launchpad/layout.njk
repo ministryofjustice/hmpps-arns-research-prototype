@@ -3,6 +3,10 @@
 {% from "includes/dev/pds-header/macro.njk" import pdsHeader %}
 
 {% set bodyClasses = "training-launchpad-journey" %}
+{% set designHome = "/training-launchpad/design/home" %}
+{% set launchpadBase = "/training-launchpad/design/" ~ launchpadRole if launchpadRole else "/training-launchpad" %}
+{% set sessionsUrl = launchpadBase ~ "/" ~ (launchpadSessionsPage or "your-sessions") %}
+{% set sessionsLabel = "My learning" if launchpadRole == "learner" else "Your sessions" %}
 
 {% block pageTitle %}{{ launchpadTitle }} - Training - Assess and plan{% endblock %}
 
@@ -13,7 +17,7 @@
 
 {% block header %}
   {{ pdsHeader({
-    titleLink: "/training-launchpad",
+    titleLink: "/training-launchpad#design" if launchpadRole or launchpadPage == "home" else "/training-launchpad",
     environmentName: "DEV",
     environmentNameColour: "govuk-tag--light-blue",
     hideNavigation: true
@@ -21,20 +25,32 @@
   <nav class="launchpad-navigation" aria-label="Training">
     <div class="govuk-width-container launchpad-navigation__inner">
       <strong>Training</strong>
-      <a class="govuk-link govuk-link--no-visited-state" href="/training-launchpad/select-a-scenario"{% if launchpadPage == "scenarios" or launchpadPage == "customise" or launchpadPage == "delete-scenario" %} aria-current="{{ 'page' if launchpadPage == 'scenarios' else 'location' }}"{% endif %}>Scenarios</a>
-      <a class="govuk-link govuk-link--no-visited-state" href="/training-launchpad/your-sessions"{% if launchpadPage == "sessions" %} aria-current="page"{% endif %}>Your sessions</a>
+      {% if launchpadRole or launchpadPage == "home" %}
+        <a class="govuk-link govuk-link--no-visited-state" href="{{ designHome }}"{% if launchpadPage == "home" %} aria-current="page"{% endif %}>Home</a>
+      {% endif %}
+      {% if launchpadPage != "home" %}
+        {% if launchpadRole != "learner" %}
+          <a class="govuk-link govuk-link--no-visited-state" href="{{ launchpadBase }}/select-a-scenario"{% if launchpadPage == "scenarios" or launchpadPage == "customise" or launchpadPage == "delete-scenario" %} aria-current="{{ 'page' if launchpadPage == 'scenarios' else 'location' }}"{% endif %}>Scenarios</a>
+        {% endif %}
+        <a class="govuk-link govuk-link--no-visited-state" data-launchpad-sessions-link href="{{ sessionsUrl }}"{% if launchpadPage == "sessions" %} aria-current="page"{% endif %}>{{ sessionsLabel }}</a>
+      {% endif %}
     </div>
   </nav>
 {% endblock %}
 
 {% block content %}
-  <div data-launchpad-page="{{ launchpadPage }}">
+  <div data-launchpad-page="{{ launchpadPage }}" data-launchpad-base="{{ launchpadBase }}" data-storage-key="{{ 'arnsTrainingLaunchpadDesign' if launchpadRole else 'arnsTrainingLaunchpad' }}">
     {% block launchpadBeforeHeading %}{% endblock %}
-    <span class="govuk-caption-l">Training</span>
+    {% if (launchpadRole == "learner" and launchpadPage == "sessions") or (launchpadRole == "trainer" and launchpadPage == "scenarios") %}
+      <a class="govuk-back-link govuk-!-margin-top-1 govuk-!-margin-bottom-4" href="{{ designHome }}">Back home</a>
+    {% endif %}
+    <span class="govuk-caption-l">{{ launchpadCaption or "Training" }}</span>
     <h1 class="govuk-heading-l" tabindex="-1">{{ launchpadTitle }}</h1>
-    <noscript><p class="govuk-body">Enable JavaScript to use this prototype.</p></noscript>
-    <div id="training-launchpad-error" class="govuk-error-summary" role="alert" tabindex="-1" hidden></div>
-    <p id="training-launchpad-message" class="govuk-visually-hidden" role="status"></p>
+    {% if launchpadPage != "home" %}
+      <noscript><p class="govuk-body">Enable JavaScript to use this prototype.</p></noscript>
+      <div id="training-launchpad-error" class="govuk-error-summary" role="alert" tabindex="-1" hidden></div>
+      <p id="training-launchpad-message" class="govuk-visually-hidden" role="status"></p>
+    {% endif %}
     {% block launchpadContent %}{% endblock %}
   </div>
 {% endblock %}
@@ -72,5 +88,7 @@
 {% endblock %}
 
 {% block pageScripts %}
-  <script type="module" src="/public/javascripts/training-launchpad/launchpad.js"></script>
+  {% if launchpadPage != "home" %}
+    <script type="module" src="/public/javascripts/training-launchpad/launchpad.js"></script>
+  {% endif %}
 {% endblock %}

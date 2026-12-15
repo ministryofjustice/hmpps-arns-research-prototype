@@ -3,7 +3,7 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 
 {% set launchpadPage = "sessions" %}
-{% set launchpadTitle = "Your sessions" %}
+{% set launchpadTitle = "My learning" if launchpadRole == "learner" else "Your sessions" %}
 
 {% block launchpadBeforeHeading %}
 <section id="launchpad-session-confirmation" class="launchpad-session-confirmation" aria-labelledby="launchpad-session-confirmation-title" aria-describedby="launchpad-session-confirmation-message" hidden>
@@ -25,9 +25,9 @@
   <p id="launchpad-empty-sessions" class="govuk-body">You have not started any sessions yet.</p>
   <div id="launchpad-sessions"></div>
   <div class="launchpad-session-actions">
-    {{ govukButton({ text: "Start a new session", href: "/training-launchpad/select-a-scenario", classes: "govuk-button--secondary" }) }}
+    {{ govukButton({ text: "Start a new session", href: launchpadBase ~ "/select-a-scenario", classes: "govuk-button--secondary" }) }}
     <div id="launchpad-reset-sessions" class="launchpad-actions" hidden>
-      {{ govukButton({ text: "Reset all sessions", href: "/training-launchpad/reset-sessions", classes: "govuk-button--warning" }) }}
+      {{ govukButton({ text: "Reset all sessions", href: launchpadBase ~ "/reset-sessions", classes: "govuk-button--warning" }) }}
     </div>
   </div>
 </div>

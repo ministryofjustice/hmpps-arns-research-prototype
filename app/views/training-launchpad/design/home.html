@@ -1,0 +1,26 @@
+{% extends "training-launchpad/layout.njk" %}
+
+{% set launchpadPage = "home" %}
+{% set launchpadCaption = "ARNS Assess and plan" %}
+{% set launchpadTitle = "Training environment" %}
+
+{% block launchpadContent %}
+<p class="govuk-body govuk-!-width-two-thirds">This training environment lets practitioners try the new versions of Strengths and Needs (SAN) and Sentence Plan (SP).</p>
+<p class="govuk-hint">Select a role to access your training space.</p>
+
+<ul class="govuk-grid-row card-group">
+  {% for tile in [
+    { title: "Learner", description: "Start or continue training sessions", href: "/training-launchpad/design/learner/my-learning" },
+    { title: "Trainer", description: "Create and manage scenarios for learners", href: "/training-launchpad/design/trainer/select-a-scenario" }
+  ] %}
+    <li class="govuk-grid-column-one-half card-group__item">
+      <div class="card card--clickable">
+        <h2 class="govuk-heading-m card__heading">
+          <a class="govuk-link govuk-link--no-visited-state card__link" href="{{ tile.href }}" aria-describedby="description-{{ tile.title | lower }}">{{ tile.title }}</a>
+        </h2>
+        <p class="govuk-body card__description" id="description-{{ tile.title | lower }}">{{ tile.description }}</p>
+      </div>
+    </li>
+  {% endfor %}
+</ul>
+{% endblock %}

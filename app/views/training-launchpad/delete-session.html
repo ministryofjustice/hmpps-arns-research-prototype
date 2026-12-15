@@ -10,7 +10,7 @@
   <p id="launchpad-delete-session-person" class="govuk-body"></p>
   <div class="govuk-button-group launchpad-confirm-actions">
     {{ govukButton({ text: "Yes, remove", type: "button", classes: "govuk-button--warning", attributes: { id: "launchpad-confirm-delete-session" } }) }}
-    {{ govukButton({ text: "Cancel", href: "/training-launchpad/your-sessions", classes: "govuk-button--secondary", attributes: { id: "launchpad-cancel-delete-session" } }) }}
+    {{ govukButton({ text: "Cancel", href: sessionsUrl, classes: "govuk-button--secondary", attributes: { id: "launchpad-cancel-delete-session" } }) }}
   </div>
 </div>
 {% endblock %}
