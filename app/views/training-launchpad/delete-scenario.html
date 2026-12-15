@@ -9,6 +9,6 @@
 <p id="launchpad-delete-scenario-warning" class="govuk-body" hidden>This will delete the saved scenario. It will not remove any training sessions you have already started.</p>
 <div class="govuk-button-group launchpad-confirm-actions">
   {{ govukButton({ text: "Yes, delete", type: "button", classes: "govuk-button--warning", attributes: { id: "launchpad-confirm-delete-scenario", hidden: "hidden" } }) }}
-  {{ govukButton({ text: "Cancel", href: "/training-launchpad/select-a-scenario", classes: "govuk-button--secondary", attributes: { id: "launchpad-cancel-delete-scenario" } }) }}
+  {{ govukButton({ text: "Cancel", href: launchpadBase ~ "/select-a-scenario", classes: "govuk-button--secondary", attributes: { id: "launchpad-cancel-delete-scenario" } }) }}
 </div>
 {% endblock %}

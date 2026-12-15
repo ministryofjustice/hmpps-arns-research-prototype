@@ -245,6 +245,56 @@ test('Deleting a saved scenario requires confirmation and preserves other data',
   }
 })
 
+test('Design Home routes learners to My learning and trainers to scenarios without changing Reference sessions', async () => {
+  const { chromium } = await import('playwright')
+  const browser = await chromium.launch({ headless: true, channel: process.env.PLAYWRIGHT_CHANNEL })
+
+  try {
+    const page = await browser.newPage()
+    page.setDefaultTimeout(10000)
+    await page.goto(`${baseUrl}/training-launchpad#design`)
+    await page.getByRole('tabpanel', { name: 'Design' }).getByRole('button', { name: 'Start training launchpad' }).click()
+    await page.getByRole('heading', { name: 'Training environment', level: 1, exact: true }).waitFor()
+    await page.getByText('ARNS Assess and plan', { exact: true }).waitFor()
+    const learner = page.getByRole('link', { name: 'Learner', exact: true })
+    const trainer = page.getByRole('link', { name: 'Trainer', exact: true })
+    await page.getByText('Start or continue training sessions', { exact: true }).waitFor()
+    await page.getByText('Create and manage scenarios for learners', { exact: true }).waitFor()
+
+    await learner.press('Enter')
+    const myLearning = page.getByRole('heading', { name: 'My learning', level: 1 })
+    await myLearning.waitFor()
+    const titles = page.locator('#launchpad-sessions [data-session-title]')
+    await titles.first().waitFor()
+    const examples = await titles.allTextContents()
+    await page.getByRole('button', { name: 'Reset all sessions', exact: true }).click()
+    await page.getByRole('button', { name: 'Yes, reset all sessions' }).click()
+    await myLearning.waitFor()
+    await page.getByText('You have not started any sessions yet.').waitFor()
+    await page.getByRole('button', { name: 'Start a new session' }).click()
+    await page.getByRole('button', { name: 'Start session', exact: true }).click()
+    await myLearning.waitFor()
+    await page.getByRole('heading', { name: 'Session created' }).waitFor()
+    const createdTitle = await titles.innerText()
+
+    const nav = page.getByRole('navigation', { name: 'Training' })
+    await nav.getByRole('link', { name: 'Home' }).click()
+    await trainer.click()
+    await page.getByRole('heading', { name: 'Select a scenario', level: 1 }).waitFor()
+    await nav.getByRole('link', { name: 'Your sessions' }).click()
+    await page.getByRole('heading', { name: 'Your sessions', level: 1 }).waitFor()
+    await titles.first().waitFor()
+    assert.deepEqual(await titles.allTextContents(), [createdTitle])
+
+    await page.goto(`${baseUrl}/training-launchpad/your-sessions`)
+    await titles.first().waitFor()
+    assert.deepEqual(await titles.allTextContents(), examples)
+    assert.equal(await nav.getByRole('link', { name: 'Home' }).count(), 0)
+  } finally {
+    await browser.close()
+  }
+})
+
 test('Training launchpad is linked from Home and keeps mock sessions separate from training', async () => {
   const { chromium } = await import('playwright')
   const browser = await chromium.launch({ headless: true, channel: process.env.PLAYWRIGHT_CHANNEL })
@@ -273,17 +323,11 @@ test('Training launchpad is linked from Home and keeps mock sessions separate fr
     await landingTabs.getByRole('tab', { name: 'Reference', exact: true }).waitFor()
     assert.deepEqual((await landingTabs.getByRole('tab').allTextContents()).map((text) => text.trim()), ['Reference', 'Research', 'Design'])
     assert.equal(await page.locator('#launchpad-customise').count(), 0)
-    for (const label of ['Reference', 'Design']) {
-      await landingTabs.getByRole('tab', { name: label, exact: true }).click()
-      const panel = page.getByRole('tabpanel', { name: label, exact: true })
-      const card = panel.locator('.assessment-research-prototypes__start-card')
-      assert.equal(await card.count(), 1)
-      await card.getByRole('button', { name: 'Start training launchpad', exact: true }).click()
-      await page.waitForURL(`${baseUrl}/training-launchpad/select-a-scenario`)
-      await page.getByRole('heading', { name: 'Select a scenario', level: 1 }).waitFor()
-      assert.equal(await page.getByRole('tablist').count(), 0)
-      if (label === 'Reference') await page.getByRole('link', { name: 'HMPPS Assess and plan' }).click()
-    }
+    const reference = page.getByRole('tabpanel', { name: 'Reference', exact: true })
+    await reference.getByRole('button', { name: 'Start training launchpad', exact: true }).click()
+    await page.waitForURL(`${baseUrl}/training-launchpad/select-a-scenario`)
+    await page.getByRole('heading', { name: 'Select a scenario', level: 1 }).waitFor()
+    assert.equal(await page.getByRole('tablist').count(), 0)
     await page.evaluate(() => {
       sessionStorage.setItem('sanTrainingCommunityAssessment', 'community-training-test')
       sessionStorage.setItem('sanTrainingPrisonAssessment', 'prison-training-test')

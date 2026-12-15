@@ -145,6 +145,18 @@ router.get('/public/kit-fallback/:filename', (req, res, next) => {
   )
 })
 
+router.get('/training-launchpad/design/:role/:page', (req, res, next) => {
+  const { role } = req.params
+  const page = req.params.page.replace(/\.html$/, '')
+  const sessionsPage = role === 'learner' ? 'my-learning' : 'your-sessions'
+  if (!['learner', 'trainer'].includes(role) || ![
+    sessionsPage, 'select-a-scenario', 'customise-scenario', 'delete-scenario', 'delete-session', 'reset-sessions'
+  ].includes(page)) return next()
+
+  const view = page === sessionsPage ? 'your-sessions' : page
+  res.render(`training-launchpad/${view}`, { launchpadRole: role, launchpadSessionsPage: sessionsPage })
+})
+
 router.get('/san-training/:variant/:page', (req, res, next) => {
   const variant = req.params.variant
   const view = String(req.params.page || '').replace(/\.html$/, '')

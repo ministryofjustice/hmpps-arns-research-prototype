@@ -1,12 +1,11 @@
 import { exampleSessions, needs, presets, randomiseFields, services } from './scenarios.js'
 
-const storageKey = 'arnsTrainingLaunchpad'
-const draftKey = 'arnsTrainingLaunchpadDraft'
-const removedSessionKey = 'arnsTrainingLaunchpadRemovedSession'
-const path = '/training-launchpad'
+const { launchpadPage: page, launchpadBase: path, storageKey } = document.querySelector('[data-launchpad-page]').dataset
+const sessionsLink = document.querySelector('[data-launchpad-sessions-link]')
+const draftKey = `${storageKey}Draft`
+const removedSessionKey = `${storageKey}RemovedSession`
 const scoredNeedKeys = ['acc', 'ete', 'drug', 'alcohol', 'relationships', 'thinking', 'lifestyle']
 const byId = (id) => document.getElementById(id)
-const page = document.querySelector('[data-launchpad-page]').dataset.launchpadPage
 const params = new URLSearchParams(window.location.search)
 const form = byId('launchpad-customise')
 const scenarioList = byId('launchpad-scenarios')
@@ -286,7 +285,7 @@ function startSession (scenario) {
     createdAt: new Date().toISOString()
   }
   if (saveState({ ...state, sessions: [session, ...state.sessions] })) {
-    window.location.assign(`${path}/your-sessions?created=${session.id}`)
+    window.location.assign(`${sessionsLink.href}?created=${session.id}`)
   }
 }
 
@@ -407,7 +406,7 @@ function initialiseResetSessions () {
     if (!latestState) return
     if (saveState({ ...latestState, sessions: [] })) {
       confirmButton.disabled = true
-      window.location.replace(`${path}/your-sessions?reset=1`)
+      window.location.replace(`${sessionsLink.href}?reset=1`)
     }
   })
 }
@@ -420,7 +419,7 @@ function initialiseDeleteSession () {
     return
   }
 
-  const sessionsUrl = `${path}/your-sessions`
+  const sessionsUrl = sessionsLink.href
   document.querySelector('h1').textContent = `Are you sure you want to remove ${session.fields.name}?`
   byId('launchpad-delete-session-person').textContent = [personName(session.fields), personCrn(session.fields)].filter(Boolean).join(', ')
   byId('launchpad-cancel-delete-session').href = `${sessionsUrl}?${new URLSearchParams({ session: sessionId })}`
@@ -439,7 +438,7 @@ function initialiseDeleteSession () {
       try {
         sessionStorage.setItem(removedSessionKey, sessionToRemove.fields.name)
       } catch (error) {
-        showError('The session was removed, but the confirmation could not be saved. Return to Your sessions to continue.', error)
+        showError(`The session was removed, but the confirmation could not be saved. Return to ${sessionsLink.textContent} to continue.`, error)
         return
       }
       window.location.replace(`${sessionsUrl}?removed=1`)

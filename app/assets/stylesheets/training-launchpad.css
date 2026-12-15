@@ -16,6 +16,10 @@
   padding-bottom: 70px;
 }
 
+[data-launchpad-page="home"] .card-group {
+  padding-bottom: 100px;
+}
+
 .launchpad-navigation {
   background: #f2f6fa;
   border-bottom: 1px solid #8eb8dc;

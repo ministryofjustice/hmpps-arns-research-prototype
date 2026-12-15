@@ -96,7 +96,10 @@ heading, with the support and motivation questions as subheadings.
 ## Training launchpad
 
 Open `/training-launchpad` from the home page or the top navigation. The
-Reference and Design tabs both start at `/training-launchpad/select-a-scenario`.
+Reference tab starts at `/training-launchpad/select-a-scenario`. The Design tab
+opens Training environment Home at `/training-launchpad/design/home`. Learner
+opens My learning (the sessions list); Trainer opens Select a scenario with
+access to Your sessions. Both roles can return to Home to switch routes.
 The Research tab (`/training-launchpad#research`) reports the review by eight
 ARNS participants. Results, Changes, About and References are keyboard-accessible
 report tabs. The charts count people, not notes; “View more” identifies the
@@ -108,15 +111,17 @@ Templates and scripts are in their own `training-launchpad/` folders under
 `app/views/` and `app/assets/javascripts/`. The journey's stylesheet is
 `app/assets/stylesheets/training-launchpad.css`.
 
-Your sessions starts with fictional examples. Saved scenarios
-and mock sessions use the `arnsTrainingLaunchpad` local storage key.
+The sessions list starts with fictional examples. Reference stores its saved
+scenarios and mock sessions under `arnsTrainingLaunchpad` in local storage.
+The two Design routes share `arnsTrainingLaunchpadDesign`, so starting or
+resetting a Design session does not change Reference data.
 Session timestamps update while the list is open: they use minutes for the
 first hour (even across midnight), then same-day hours, yesterday's time, or
 the date and time for older sessions, using the browser's local time.
 Reset all sessions opens a confirmation page and leaves saved scenarios intact.
 Deleting a saved scenario also requires confirmation and leaves existing sessions intact.
-A short-lived `arnsTrainingLaunchpadDraft` session storage entry carries the
-preview into Customise scenario. Generate link is a placeholder and does not
+A short-lived session storage entry carries the preview into Customise scenario
+separately for each prototype. Generate link is a placeholder and does not
 open a session preview or navigate.
 The training footer's support tray shows a fixed example preferences ID.
 Only the linked Accessibility and Cookies policy pages have a separate

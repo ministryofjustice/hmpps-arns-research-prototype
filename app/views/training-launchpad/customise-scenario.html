@@ -69,7 +69,7 @@
     <div class="govuk-button-group launchpad-actions">
       {{ govukButton({ text: "Create session", name: "action", value: "create" }) }}
       {{ govukButton({ text: "Save as a new scenario", name: "action", value: "save", classes: "govuk-button--secondary" }) }}
-      <a class="govuk-link" href="/training-launchpad/select-a-scenario" id="launchpad-cancel">Cancel</a>
+      <a class="govuk-link" href="{{ launchpadBase }}/select-a-scenario" id="launchpad-cancel">Cancel</a>
     </div>
   </div>
   <p class="govuk-body-s">Based on: <strong id="launchpad-customise-base"></strong></p>
