@@ -51,6 +51,136 @@
   margin-bottom: 28px;
 }
 
+.learner-scenario-group-heading {
+  margin-bottom: 0;
+  padding: 10px 15px;
+  background-color: var(--launchpad-blue);
+  color: #fff;
+}
+
+.learner-scenario-table + .learner-scenario-group-heading {
+  margin-top: 40px;
+}
+
+.learner-scenario-table {
+  border-top: 1px solid var(--govuk-border-colour, #cecece);
+}
+
+.learner-scenario-table > tbody > tr:first-child > td {
+  padding-block: 20px 0;
+  border-bottom: 0;
+}
+
+.learner-scenario-table > tbody > tr > td[colspan] {
+  padding: 0 0 20px;
+}
+
+.learner-scenario-table__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 10px;
+}
+
+.learner-scenario-table__action {
+  text-align: right;
+  width: 27em;
+}
+
+.learner-scenario-table .launchpad-scenario-details {
+  display: block;
+}
+
+.learner-scenario-table .moj-sub-navigation {
+  margin-bottom: 10px;
+}
+
+.learner-scenario-table .moj-sub-navigation__link:not([aria-current="page"]):hover {
+  text-decoration-line: underline;
+  text-decoration-thickness: max(3px, .1875rem, .12em);
+}
+
+.learner-scenario-table .launchpad-person > .govuk-table,
+.learner-scenario-table .launchpad-needs > .govuk-table {
+  width: 29.375rem;
+  max-width: 100%;
+}
+
+.learner-scenario-table .launchpad-person .govuk-table__header {
+  padding-right: clamp(40px, 6vw, 80px);
+}
+
+.launchpad-need-panel {
+  padding: 0;
+}
+
+.learner-scenario-table .launchpad-need-panel .govuk-table {
+  width: 23rem;
+  max-width: 100%;
+}
+
+.learner-scenario-table .launchpad-need-panel td.govuk-table__cell:last-child {
+  text-align: right;
+}
+
+.learner-scenario-table .launchpad-needs > .govuk-table > tbody > tr > .govuk-table__cell {
+  vertical-align: middle;
+}
+
+.learner-scenario-table .launchpad-score {
+  display: inline;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.learner-scenario-table .launchpad-needs .launchpad-need-toggle {
+  display: block;
+  margin-bottom: 0;
+  padding-block: 0;
+  border: 0;
+  font: inherit;
+  text-align: left;
+}
+
+.launchpad-need-toggle:not(:focus) {
+  background-color: transparent;
+}
+
+.launchpad-need-toggle[aria-expanded="true"]::before {
+  transform: rotate(90deg);
+}
+
+.learner-scenario-table__action .govuk-button {
+  margin-bottom: 0;
+}
+
+.learner-scenario-table__reset {
+  float: right;
+  margin-left: 10px;
+}
+
+.learner-scenario-table [data-preview] > .govuk-details__text {
+  clear: both;
+}
+
+.learner-scenario-table__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.learner-scenario-table [hidden] {
+  display: none;
+}
+
+@media (max-width: 40em) {
+  .learner-scenario-table__action {
+    width: 32%;
+  }
+}
+
 .launchpad-help .govuk-details__text .govuk-body {
   margin-bottom: 16px;
 }
@@ -396,16 +526,26 @@
   border: 5px solid #007f5c;
 }
 
-.launchpad-session-confirmation::before {
+.launchpad-confirmation-dismiss {
+  float: right;
+  margin: 0 0 0 10px;
+}
+
+.launchpad-session-confirmation > h2 {
+  display: flow-root;
+  position: relative;
+}
+
+.launchpad-session-confirmation > h2::before {
   content: "";
   position: absolute;
-  top: 15px;
-  left: 14px;
+  top: 0.5lh;
+  left: -36px;
   width: 20px;
   height: 9px;
   border: solid #007f5c;
   border-width: 0 0 4px 4px;
-  transform: rotate(-45deg);
+  transform: translateY(-50%) rotate(-45deg);
 }
 
 .launchpad-session {
@@ -427,6 +567,15 @@
   color: var(--launchpad-blue);
   font-size: 19px;
   grid-column: 1;
+}
+
+.launchpad-session__header--expandable strong {
+  display: list-item;
+  list-style: disclosure-closed inside;
+}
+
+.launchpad-session[open] > .launchpad-session__header--expandable strong {
+  list-style-type: disclosure-open;
 }
 
 .launchpad-session__header:hover {
@@ -468,6 +617,12 @@
 
 .launchpad-session__controls {
   align-items: flex-end;
+}
+
+.launchpad-session__controls .launchpad-session__delete-link {
+  display: block;
+  width: fit-content;
+  margin-left: auto;
 }
 
 .launchpad-session__controls > div {

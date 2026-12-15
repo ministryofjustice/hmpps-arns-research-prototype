@@ -148,13 +148,28 @@ router.get('/public/kit-fallback/:filename', (req, res, next) => {
 router.get('/training-launchpad/design/:role/:page', (req, res, next) => {
   const { role } = req.params
   const page = req.params.page.replace(/\.html$/, '')
-  const sessionsPage = role === 'learner' ? 'my-learning' : 'your-sessions'
+  const view = role === 'learner' && page === 'my-learning' ? 'your-sessions' : page
+  if (role === 'learner') {
+    if (view === 'reset-scenario') {
+      return res.render('training-launchpad/design/learner/reset-scenario', { launchpadRole: role })
+    }
+    if (['your-sessions', 'reset-sessions', 'delete-session'].includes(view)) {
+      return res.redirect('/training-launchpad/design/learner/select-a-scenario')
+    }
+    if (['strengths-and-needs', 'sentence-plan'].includes(view)) {
+      return res.render('training-launchpad/design/service-placeholder.njk', {
+        trainingService: view === 'sentence-plan' ? 'Sentence Plan (SP)' : 'Strengths and Needs (SAN)'
+      })
+    }
+  }
   if (!['learner', 'trainer'].includes(role) || ![
-    sessionsPage, 'select-a-scenario', 'customise-scenario', 'delete-scenario', 'delete-session', 'reset-sessions'
-  ].includes(page)) return next()
+    'your-sessions', 'select-a-scenario', 'customise-scenario', 'delete-scenario', 'delete-session', 'reset-sessions'
+  ].includes(view)) return next()
 
-  const view = page === sessionsPage ? 'your-sessions' : page
-  res.render(`training-launchpad/${view}`, { launchpadRole: role, launchpadSessionsPage: sessionsPage })
+  const folder = role === 'learner' && ['select-a-scenario', 'your-sessions'].includes(view)
+    ? 'training-launchpad/design/learner'
+    : 'training-launchpad'
+  res.render(`${folder}/${view}`, { launchpadRole: role })
 })
 
 router.get('/san-training/:variant/:page', (req, res, next) => {

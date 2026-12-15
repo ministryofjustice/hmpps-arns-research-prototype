@@ -5,13 +5,13 @@
 {% set launchpadTitle = "Training environment" %}
 
 {% block launchpadContent %}
-<p class="govuk-body govuk-!-width-two-thirds">This training environment lets practitioners try the new versions of Strengths and Needs (SAN) and Sentence Plan (SP).</p>
-<p class="govuk-hint">Select a role to access your training space.</p>
+<p class="govuk-body govuk-!-width-two-thirds">This training environment lets practitioners try different versions of Strengths and Needs (SAN) and Sentence Plan (SP).</p>
+<p class="govuk-hint">Select a role to access a training space.</p>
 
 <ul class="govuk-grid-row card-group">
   {% for tile in [
-    { title: "Learner", description: "Start or continue training sessions", href: "/training-launchpad/design/learner/my-learning" },
-    { title: "Trainer", description: "Create and manage scenarios for learners", href: "/training-launchpad/design/trainer/select-a-scenario" }
+    { title: "Learners", description: "Quickly start or continue existing training scenarios", href: "/training-launchpad/design/learner/select-a-scenario" },
+    { title: "Trainers", description: "Advanced controls to customise training scenarios", href: "/training-launchpad/design/trainer/select-a-scenario" }
   ] %}
     <li class="govuk-grid-column-one-half card-group__item">
       <div class="card card--clickable">

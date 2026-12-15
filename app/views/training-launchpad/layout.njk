@@ -5,8 +5,7 @@
 {% set bodyClasses = "training-launchpad-journey" %}
 {% set designHome = "/training-launchpad/design/home" %}
 {% set launchpadBase = "/training-launchpad/design/" ~ launchpadRole if launchpadRole else "/training-launchpad" %}
-{% set sessionsUrl = launchpadBase ~ "/" ~ (launchpadSessionsPage or "your-sessions") %}
-{% set sessionsLabel = "My learning" if launchpadRole == "learner" else "Your sessions" %}
+{% set sessionsUrl = launchpadBase ~ "/your-sessions" %}
 
 {% block pageTitle %}{{ launchpadTitle }} - Training - Assess and plan{% endblock %}
 
@@ -22,6 +21,7 @@
     environmentNameColour: "govuk-tag--light-blue",
     hideNavigation: true
   }) }}
+  {% if launchpadPage not in ["reset-scenario", "delete-scenario", "reset-sessions", "delete-session"] %}
   <nav class="launchpad-navigation" aria-label="Training">
     <div class="govuk-width-container launchpad-navigation__inner">
       <strong>Training</strong>
@@ -29,19 +29,20 @@
         <a class="govuk-link govuk-link--no-visited-state" href="{{ designHome }}"{% if launchpadPage == "home" %} aria-current="page"{% endif %}>Home</a>
       {% endif %}
       {% if launchpadPage != "home" %}
+        <a class="govuk-link govuk-link--no-visited-state" href="{{ launchpadBase }}/select-a-scenario"{% if launchpadPage in ["scenarios", "customise"] %} aria-current="{{ 'page' if launchpadPage == 'scenarios' else 'location' }}"{% endif %}>Scenarios</a>
         {% if launchpadRole != "learner" %}
-          <a class="govuk-link govuk-link--no-visited-state" href="{{ launchpadBase }}/select-a-scenario"{% if launchpadPage == "scenarios" or launchpadPage == "customise" or launchpadPage == "delete-scenario" %} aria-current="{{ 'page' if launchpadPage == 'scenarios' else 'location' }}"{% endif %}>Scenarios</a>
+          <a class="govuk-link govuk-link--no-visited-state" data-launchpad-sessions-link href="{{ sessionsUrl }}"{% if launchpadPage == "sessions" %} aria-current="page"{% endif %}>Your sessions</a>
         {% endif %}
-        <a class="govuk-link govuk-link--no-visited-state" data-launchpad-sessions-link href="{{ sessionsUrl }}"{% if launchpadPage == "sessions" %} aria-current="page"{% endif %}>{{ sessionsLabel }}</a>
       {% endif %}
     </div>
   </nav>
+  {% endif %}
 {% endblock %}
 
 {% block content %}
   <div data-launchpad-page="{{ launchpadPage }}" data-launchpad-base="{{ launchpadBase }}" data-storage-key="{{ 'arnsTrainingLaunchpadDesign' if launchpadRole else 'arnsTrainingLaunchpad' }}">
     {% block launchpadBeforeHeading %}{% endblock %}
-    {% if (launchpadRole == "learner" and launchpadPage == "sessions") or (launchpadRole == "trainer" and launchpadPage == "scenarios") %}
+    {% if (launchpadRole and launchpadPage == "scenarios") or (launchpadRole == "learner" and launchpadPage == "sessions") %}
       <a class="govuk-back-link govuk-!-margin-top-1 govuk-!-margin-bottom-4" href="{{ designHome }}">Back home</a>
     {% endif %}
     <span class="govuk-caption-l">{{ launchpadCaption or "Training" }}</span>

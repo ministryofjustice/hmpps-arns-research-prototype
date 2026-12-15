@@ -3,21 +3,19 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 
 {% set launchpadPage = "sessions" %}
-{% set launchpadTitle = "My learning" if launchpadRole == "learner" else "Your sessions" %}
+{% set launchpadTitle = "Your sessions" %}
+{% set sessionAction = "Start session" if launchpadRole == "trainer" else "Generate link" %}
 
 {% block launchpadBeforeHeading %}
-<section id="launchpad-session-confirmation" class="launchpad-session-confirmation" aria-labelledby="launchpad-session-confirmation-title" aria-describedby="launchpad-session-confirmation-message" hidden>
-  <h2 id="launchpad-session-confirmation-title" class="govuk-heading-m govuk-!-margin-bottom-0"></h2>
-  <p id="launchpad-session-confirmation-message" class="govuk-body govuk-!-margin-bottom-0"></p>
-</section>
+{% include "training-launchpad/includes/confirmation.njk" %}
 {% endblock %}
 
 {% block launchpadContent %}
 <details class="govuk-details launchpad-help">
-  <summary class="govuk-details__summary"><span class="govuk-details__summary-text">What is this page for?</span></summary>
+  <summary class="govuk-details__summary"><span class="govuk-details__summary-text">{{ "About this page" if launchpadRole == "trainer" else "What is this page for?" }}</span></summary>
   <div class="govuk-details__text">
     <p class="govuk-body">This page shows the training sessions you have started in this browser. Each session is a made-up case study you can use to practise an assessment.</p>
-    <p class="govuk-body"><strong>Generate link</strong> is not available at the moment. Select <strong>Delete session</strong> to remove one session, or <strong>Reset all sessions</strong> to remove all of them.</p>
+    <p class="govuk-body"><strong>{{ sessionAction }}</strong> is not available at the moment. Select <strong>Delete session</strong> to remove one session, or <strong>Reset all sessions</strong> to remove all of them.</p>
   </div>
 </details>
 
@@ -34,7 +32,7 @@
 
 <template id="launchpad-session-template">
   <details class="launchpad-session">
-    <summary class="launchpad-session__header">
+    <summary class="launchpad-session__header{% if launchpadRole == 'trainer' %} launchpad-session__header--expandable{% endif %}">
       <strong data-session-title></strong>
       <span data-session-person></span>
       <time data-session-date></time>
@@ -49,8 +47,12 @@
           <label class="govuk-label govuk-!-font-weight-bold" data-session-service-label>Service to open</label>
           <select class="govuk-select" data-session-service></select>
         </div>
-        {{ govukButton({ text: "Generate link", type: "button" }) }}
-        {{ govukButton({ text: "Delete session", type: "button", classes: "govuk-button--secondary", attributes: { "data-session-delete": "" } }) }}
+        {{ govukButton({ text: sessionAction, type: "button" }) }}
+        {% if launchpadRole == "trainer" %}
+          <a class="govuk-link launchpad-session__delete-link" data-session-delete>Delete session</a>
+        {% else %}
+          {{ govukButton({ text: "Delete session", type: "button", classes: "govuk-button--secondary", attributes: { "data-session-delete": "" } }) }}
+        {% endif %}
       </div>
     </div>
   </details>

@@ -1,0 +1,16 @@
+{% extends "training-launchpad/layout.njk" %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% set launchpadPage = "reset-scenario" %}
+{% set launchpadTitle = "Reset scenario" %}
+
+{% block launchpadContent %}
+<div id="launchpad-reset-scenario" hidden>
+  <p class="govuk-body">This will remove all saved progress and reset the scenario to the beginning.</p>
+  <p class="govuk-body">Other scenarios will not change.</p>
+  <div class="govuk-button-group launchpad-confirm-actions">
+    {{ govukButton({ text: "Yes, reset this scenario", type: "button", classes: "govuk-button--warning", attributes: { id: "launchpad-confirm-reset-scenario" } }) }}
+    {{ govukButton({ text: "Cancel", href: launchpadBase ~ "/select-a-scenario", classes: "govuk-button--secondary", attributes: { id: "launchpad-cancel-reset-scenario" } }) }}
+  </div>
+</div>
+{% endblock %}

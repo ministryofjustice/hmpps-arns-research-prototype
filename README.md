@@ -97,9 +97,26 @@ heading, with the support and motivation questions as subheadings.
 
 Open `/training-launchpad` from the home page or the top navigation. The
 Reference tab starts at `/training-launchpad/select-a-scenario`. The Design tab
-opens Training environment Home at `/training-launchpad/design/home`. Learner
-opens My learning (the sessions list); Trainer opens Select a scenario with
-access to Your sessions. Both roles can return to Home to switch routes.
+opens Training environment Home at `/training-launchpad/design/home`. Learners
+open Start or continue a scenario; trainers open Select a scenario and can navigate to
+Your sessions.
+For learner-only changes, override the inherited Nunjucks blocks (such as
+`launchpadContent`) in `app/views/training-launchpad/design/learner/`. Trainer
+and Reference do not use these templates. Learner session-list links
+redirect to the scenario table; the sessions template is retained for later.
+On the learner route, Practice scenarios and Course scenarios appear in separate tables with expandable details.
+PQiP/PSO Entrant Training and POM Module 8 are course scenarios. Each description lists the services
+(including the SAN version when known), setting, and whether case details are randomised or set.
+Each scenario opens on Person, with sub-navigation to switch to Criminogenic needs.
+Start and Continue open a SAN or Sentence Plan placeholder in a new tab.
+Progress is stored once per scenario, separately from trainer sessions. On
+first use, existing non-example sessions initialise each scenario's progress.
+Learners cannot edit scenarios from the list. In-progress scenarios
+show a Reset scenario link below the service buttons. A confirmation page lets the
+learner cancel without changes or confirm the reset. Confirming clears that
+scenario's saved progress without deleting the scenario or changing other cases.
+A dismissible success banner on the scenario list names the scenario that was reset. All scenario details stay collapsed on return. Trainer and Reference
+retain the sidebar. Trainers can randomise fields marked Random from the Customise scenario page.
 The Research tab (`/training-launchpad#research`) reports the review by eight
 ARNS participants. Results, Changes, About and References are keyboard-accessible
 report tabs. The charts count people, not notes; “View more” identifies the

@@ -1,0 +1,15 @@
+{% extends "govuk-prototype-kit/layouts/govuk-branded.njk" %}
+
+{% from "govuk/components/service-navigation/macro.njk" import govukServiceNavigation %}
+
+{% block govukServiceNavigation %}
+{{ govukServiceNavigation({ serviceName: serviceName }) }}
+{% endblock %}
+
+{% block pageTitle %}{{ trainingService }} - Training preview{% endblock %}
+{% block content %}
+<span class="govuk-caption-l">Training service preview</span>
+<h1 class="govuk-heading-l">{{ trainingService }}</h1>
+<p class="govuk-body">In the training environment, your scenario would open in {{ trainingService }} here. This is a placeholder, not the live service.</p>
+<p class="govuk-body">Close this tab to return to your scenarios.</p>
+{% endblock %}
