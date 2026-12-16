@@ -206,6 +206,17 @@ function showSettings (key) {
   }
 }
 
+const birthDateParts = ['dateOfBirth-year', 'dateOfBirth-month', 'dateOfBirth-day']
+
+function fillBirthDate (value) {
+  const parts = (value || '').split('-')
+  birthDateParts.forEach((name, index) => {
+    const field = form.elements.namedItem(name)
+    field.value = parts[index] ?? ''
+    field.setCustomValidity('')
+  })
+}
+
 function fillForm () {
   form.reset()
   for (const field of form.elements) {
@@ -214,13 +225,16 @@ function fillForm () {
     else if (field.type === 'radio') {
       const value = activeScenario.random.includes(field.name) ? 'Random' : activeScenario.fields[field.name]
       field.checked = value === field.value || (!value && field.name === 'stubbedCrn' && field.value === 'None')
-    } else if (Object.hasOwn(activeScenario.fields, field.name)) field.value = activeScenario.fields[field.name]
+    } else if (Object.hasOwn(activeScenario.fields, field.name)) field.value = activeScenario.fields[field.name] ?? ''
   }
+  if (byId('dateOfBirth-day')) fillBirthDate(activeScenario.fields.dateOfBirth)
   for (const toggle of form.querySelectorAll('[name="random"]')) {
     form.elements.namedItem(toggle.value).disabled = toggle.checked
   }
   form.elements.name.value = `${activeScenario.fields.name} (Customised)`.slice(0, 80)
   form.elements.name.setCustomValidity('')
+  const description = form.elements.namedItem('description')
+  if (description) description.value = scenarioTileDescription(activeScenario)
   byId('launchpad-customise-base').textContent = activeScenario.fields.name
   showSettings('subject')
 }
@@ -243,6 +257,10 @@ function withRandomFields (scenario) {
   return { ...scenario, fields: randomiseFields(scenario.fields, scenario.random) }
 }
 
+function scenarioTileDescription (scenario) {
+  return scenario.hint || scenario.description
+}
+
 function renderScenarios () {
   scenarioList.replaceChildren()
   for (const scenario of [...presets, ...state.scenarios]) {
@@ -252,7 +270,7 @@ function renderScenarios () {
     button.value = scenario.id
     const label = element('strong', '', scenario.fields.name)
     label.id = `scenario-label-${scenario.id}`
-    const description = element('span', '', scenario.hint || scenario.description)
+    const description = element('span', '', scenarioTileDescription(scenario))
     description.id = `scenario-description-${scenario.id}`
     button.setAttribute('aria-labelledby', label.id)
     button.setAttribute('aria-describedby', description.id)
@@ -353,7 +371,7 @@ function startSession (scenario, scenarioId = scenario.id) {
 function initialiseScenarios () {
   const rows = byId('learner-scenarios')
   if (rows) {
-    initialiseScenarioTable()
+    initialiseScenarioTable(rows)
     if (params.has('reset')) {
       const url = new URL(window.location.href)
       url.searchParams.delete('reset')
@@ -361,19 +379,17 @@ function initialiseScenarios () {
       const scenario = [...presets, ...state.scenarios].find(item => item.id === params.get('reset'))
       if (scenario && !state.learnerProgress?.[scenario.id]) {
         showConfirmation('Scenario reset', `${learnerScenarioName(scenario)} has been reset.`)
-        const banner = byId('launchpad-session-confirmation')
-        const dismiss = banner.querySelector('[data-dismiss-confirmation]')
-        dismiss.href = url.href
-        dismiss.addEventListener('click', event => {
-          event.preventDefault()
-          banner.hidden = true
-          message.textContent = ''
-          document.querySelector('h1').focus()
-        })
       }
     }
   } else {
     initialiseScenarioWorkspace()
+    if (path.endsWith('/trainer') && params.has('created')) {
+      const url = new URL(window.location.href)
+      url.searchParams.delete('created')
+      window.history.replaceState(null, '', url)
+      const saved = state.scenarios.find(scenario => scenario.id === params.get('scenario'))
+      if (saved) showConfirmation('New scenario added', `${saved.fields.name} has been added to your scenarios list.`)
+    }
   }
   if (params.has('deleted')) {
     const url = new URL(window.location.href)
@@ -471,7 +487,7 @@ function learnerScenarioDescription (scenario, availableServices, sanV2) {
   return [serviceNames.join(' and '), setting, details].filter(Boolean).join(' · ')
 }
 
-function initialiseScenarioTable () {
+function initialiseScenarioTable (rows) {
   const requestedId = params.has('scenario') ? findScenario().id : null
   const scenarios = [...presets, ...state.scenarios]
   if (!state.learnerProgress) {
@@ -519,8 +535,7 @@ function initialiseScenarioTable () {
       else button.remove()
     }
     bindScenarioActions(null, section.querySelector('[data-delete] button'), () => scenario)
-    const group = ['entrant-training', 'pom'].includes(source.id) ? 'course' : 'practice'
-    byId(`learner-${group}-scenarios`).append(section)
+    rows.append(section)
   }
 }
 
@@ -595,7 +610,18 @@ function initialiseDeleteScenario () {
 function showConfirmation (title, text) {
   byId('launchpad-session-confirmation-title').textContent = title
   byId('launchpad-session-confirmation-message').textContent = text
-  byId('launchpad-session-confirmation').hidden = false
+  const banner = byId('launchpad-session-confirmation')
+  banner.hidden = false
+  const dismiss = banner.querySelector('[data-dismiss-confirmation]')
+  if (dismiss) {
+    dismiss.href = window.location.href
+    dismiss.addEventListener('click', event => {
+      event.preventDefault()
+      banner.hidden = true
+      message.textContent = ''
+      document.querySelector('h1').focus()
+    })
+  }
   message.textContent = `${title}.`
 }
 
@@ -701,11 +727,16 @@ function initialiseCustomise () {
     randomiseDraft.hidden = !sessionsLink && Boolean(state.learnerProgress?.[activeScenario.id])
     randomiseDraft.addEventListener('click', () => {
       const keys = [...form.querySelectorAll('[name="random"]:checked')].map(toggle => toggle.value)
+      const editableKeys = [...form.querySelectorAll('[data-randomise-field]')].map(group => group.dataset.randomiseField)
+      keys.push(...editableKeys)
       const radioKeys = [...form.querySelectorAll('input[type="radio"][value="Random"]:checked')].map(input => input.name)
       const fields = randomiseFields(activeScenario.fields, [...keys, ...radioKeys])
-      for (const key of keys) form.elements.namedItem(key).value = fields[key] ?? ''
+      for (const key of keys) {
+        if (key === 'dateOfBirth' && byId('dateOfBirth-day')) fillBirthDate(fields[key])
+        else form.elements.namedItem(key).value = fields[key] ?? ''
+      }
       activeScenario.fields = fields
-      message.textContent = 'Scenario details marked Random have been updated.'
+      message.textContent = editableKeys.length ? 'Scenario details have been randomised.' : 'Scenario details marked Random have been updated.'
     })
   }
   for (const button of settings) {
@@ -715,6 +746,9 @@ function initialiseCustomise () {
     toggle.addEventListener('change', () => { form.elements.namedItem(toggle.value).disabled = toggle.checked })
   }
   form.elements.name.addEventListener('input', () => form.elements.name.setCustomValidity(''))
+  byId('dateOfBirth-day')?.closest('fieldset').addEventListener('input', () => {
+    for (const name of birthDateParts) form.elements.namedItem(name).setCustomValidity('')
+  })
   form.addEventListener('invalid', (event) => {
     const section = event.target.closest('section[id^="launchpad-settings-"]')
     if (section) showSettings(section.id.replace('launchpad-settings-', ''))
@@ -725,7 +759,24 @@ function initialiseCustomise () {
     event.preventDefault()
     event.stopPropagation()
     const data = new FormData(form)
-    const { flags, random, mockedNeeds, ...fields } = Object.fromEntries(data)
+    if (data.has('dateOfBirth-day')) {
+      const parts = birthDateParts.map(name => data.get(name))
+      const [year, month, day] = parts
+      let date = ''
+      if (parts.some(Boolean)) {
+        date = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
+        const parsed = new Date(`${date}T00:00:00Z`)
+        if (parts.includes('') || Number.isNaN(parsed.getTime()) || !parsed.toISOString().startsWith(`${date}T`)) {
+          const field = form.elements.namedItem(birthDateParts[parts.indexOf('')] ?? 'dateOfBirth-day')
+          field.setCustomValidity('Enter a complete, real date of birth.')
+          form.reportValidity()
+          return
+        }
+      }
+      for (const name of birthDateParts) data.delete(name)
+      data.set('dateOfBirth', date)
+    }
+    const { flags, random, mockedNeeds, description, ...fields } = Object.fromEntries(data)
     const randomKeys = data.getAll('random')
     for (const key of ['location', 'sexuallyMotivatedOffenceHistory']) {
       if (fields[key] === 'Random') randomKeys.push(key)
@@ -747,7 +798,7 @@ function initialiseCustomise () {
     }
     const scenario = {
       id: crypto.randomUUID(),
-      description: `Custom scenario based on ${activeScenario.fields.name}.`,
+      description: description?.trim() ?? `Custom scenario based on ${activeScenario.fields.name}.`,
       services: activeScenario.services,
       flags: data.getAll('flags'),
       random: randomKeys,
@@ -755,7 +806,9 @@ function initialiseCustomise () {
     }
     if (!sessionsLink || event.submitter?.value === 'save') {
       if (!saveState({ ...state, scenarios: [...state.scenarios, scenario] })) return
-      window.location.assign(`${path}/select-a-scenario?${new URLSearchParams({ scenario: scenario.id })}`)
+      const query = new URLSearchParams({ scenario: scenario.id })
+      if (path.endsWith('/trainer')) query.set('created', '1')
+      window.location.assign(`${path}/select-a-scenario?${query}`)
     } else {
       startSession(withRandomFields(scenario), activeScenario.id)
     }

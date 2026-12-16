@@ -11,19 +11,14 @@
 {% block scenarioHelp %}{% endblock %}
 
 {% block scenarioWorkspace %}
-<div id="learner-scenarios" data-launchpad-interactive hidden>
-{% for group, heading in [["practice", "Practice scenarios"], ["course", "Course scenarios"]] %}
-<h2 class="govuk-heading-m learner-scenario-group-heading" id="learner-{{ group }}-heading">{{ heading }}</h2>
-<table id="learner-{{ group }}-scenarios" class="govuk-table learner-scenario-table" aria-labelledby="learner-{{ group }}-heading">
+<table id="learner-scenarios" class="govuk-table learner-scenario-table" aria-label="Scenarios" data-launchpad-interactive hidden>
 </table>
-{% endfor %}
-</div>
 <template id="learner-scenario-row">
 <tbody class="govuk-table__body">
   <tr class="govuk-table__row">
     <td class="govuk-table__cell">
       <div class="learner-scenario-table__heading govuk-!-margin-bottom-1">
-        <h3 class="govuk-heading-m govuk-!-margin-bottom-0" data-name></h3>
+        <h2 class="govuk-heading-m govuk-!-margin-bottom-0" data-name></h2>
         <strong class="govuk-tag govuk-tag--light-blue" data-progress hidden>In progress</strong>
       </div>
       <p class="govuk-body govuk-!-margin-bottom-2" data-description></p>
@@ -45,7 +40,7 @@
           <div class="govuk-button-group launchpad-actions" data-delete hidden>
             {{ govukButton({ text: "Delete scenario", type: "button", classes: "govuk-button--warning" }) }}
           </div>
-          <h4 class="govuk-heading-m govuk-!-margin-bottom-2">Scenario details</h4>
+          <h3 class="govuk-heading-m govuk-!-margin-bottom-2">Scenario details</h3>
           {{ mojSubNavigation({
             label: "Scenario details",
             items: [

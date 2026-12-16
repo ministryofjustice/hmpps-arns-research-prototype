@@ -4,6 +4,7 @@
 
 {% set launchpadPage = "sessions" %}
 {% set launchpadTitle = "Your sessions" %}
+{% if launchpadRole == "trainer" %}{% set launchpadCaption = "Trainers" %}{% endif %}
 {% set sessionAction = "Start session" if launchpadRole == "trainer" else "Generate link" %}
 
 {% block launchpadBeforeHeading %}
