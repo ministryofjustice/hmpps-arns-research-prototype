@@ -3,8 +3,16 @@
 {% from "govuk/components/button/macro.njk" import govukButton %}
 
 {% set launchpadPage = "scenarios" %}
+{% if launchpadRole == "trainer" %}{% set launchpadCaption = "Trainers" %}{% endif %}
 {% set sessionAction = "Generate session" if launchpadRole == "trainer" else "Start session" %}
-{% set launchpadTitle = "Start or continue a scenario" if launchpadRole == "learner" else "Select a scenario" %}
+{% set launchpadTitle = "Start or continue a scenario" if launchpadRole == "learner" else ("Select or customise a scenario" if launchpadRole == "trainer" else "Select a scenario") %}
+
+{% block launchpadBeforeHeading %}
+{% if launchpadRole == "trainer" %}
+  {% set showDismissLink = true %}
+  {% include "training-launchpad/includes/confirmation.njk" %}
+{% endif %}
+{% endblock %}
 
 {% block launchpadContent %}
 {% block scenarioHelp %}
@@ -37,7 +45,7 @@
       {% if launchpadRole != "trainer" %}
       {{ govukButton({ html: '<span aria-hidden="true">&#x2684;</span> Randomise', type: "button", classes: "launchpad-button--blue", attributes: { id: "launchpad-randomise", "aria-label": "Randomise scenario details" } }) }}
       {% endif %}
-      <div id="launchpad-delete-scenario" hidden>
+      <div id="launchpad-delete-scenario"{% if launchpadRole == "trainer" %} class="launchpad-actions__end"{% endif %} hidden>
         {{ govukButton({ text: "Delete scenario", type: "button", classes: "govuk-button--warning" }) }}
       </div>
     </div>

@@ -51,17 +51,6 @@
   margin-bottom: 28px;
 }
 
-.learner-scenario-group-heading {
-  margin-bottom: 0;
-  padding: 10px 15px;
-  background-color: var(--launchpad-blue);
-  color: #fff;
-}
-
-.learner-scenario-table + .learner-scenario-group-heading {
-  margin-top: 40px;
-}
-
 .learner-scenario-table {
   border-top: 1px solid var(--govuk-border-colour, #cecece);
 }
@@ -268,6 +257,12 @@
   margin-bottom: 0;
 }
 
+@media (min-width: 40.0625em) {
+  .launchpad-actions__end {
+    margin-inline-start: auto;
+  }
+}
+
 .launchpad-actions .govuk-button,
 .launchpad-actions .govuk-link {
   margin-bottom: 0;
@@ -416,8 +411,23 @@
   margin-bottom: 0;
 }
 
+.launchpad-scenario-fields {
+  display: grid;
+  gap: 22px;
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+
+.launchpad-scenario-fields + .launchpad-actions {
+  align-self: flex-end;
+}
+
 .launchpad-scenario-input {
   max-width: 390px;
+}
+
+.launchpad-scenario-description {
+  max-width: 550px;
 }
 
 #launchpad-customise .launchpad-workspace {
@@ -487,11 +497,8 @@
   width: 100px;
 }
 
-.launchpad-practitioner-input {
-  width: 390px;
-}
-
-#pnc.launchpad-input {
+.launchpad-practitioner-input,
+.launchpad-input--wide {
   width: 390px;
 }
 
