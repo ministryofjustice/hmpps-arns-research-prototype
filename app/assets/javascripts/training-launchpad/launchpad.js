@@ -1,13 +1,17 @@
-import { exampleSessions, needs, presets, randomiseFields, services } from './scenarios.js'
+import { additionalTrainerSessions, exampleSessions, needs, presets, randomiseFields, samplePersonFields, services, versionKeys } from './scenarios.js'
 
 const { launchpadPage: page, launchpadBase: path, storageKey } = document.querySelector('[data-launchpad-page]').dataset
-const sessionsLink = document.querySelector('[data-launchpad-sessions-link]')
+const designTrainer = path === '/training-launchpad/design/trainer'
+const designLearner = path === '/training-launchpad/design/learner'
 const draftKey = `${storageKey}Draft`
 const removedSessionKey = `${storageKey}RemovedSession`
 const scoredNeedKeys = ['acc', 'ete', 'drug', 'alcohol', 'relationships', 'thinking', 'lifestyle']
 const byId = (id) => document.getElementById(id)
 const params = new URLSearchParams(window.location.search)
 const form = byId('launchpad-customise')
+const detailNavigation = byId('trainer-detail-navigation')
+const scaleData = document.querySelector('[data-score-scales]')?.dataset.scoreScales
+const scoreScales = scaleData ? JSON.parse(scaleData) : null
 const scenarioList = byId('launchpad-scenarios')
 const sessionList = byId('launchpad-sessions')
 const message = byId('training-launchpad-message')
@@ -36,6 +40,12 @@ function loadState () {
     const state = stored === null ? { scenarios: [], sessions: exampleSessions } : JSON.parse(stored)
     if (!Array.isArray(state?.scenarios) || !Array.isArray(state?.sessions)) {
       throw new Error('Invalid launchpad storage')
+    }
+    if ((designTrainer || designLearner) && !state.trainerExamplesExpanded) {
+      if (state.sessions.some(session => exampleSessions.some(example => example.id === session.id))) {
+        state.sessions = [...state.sessions, ...additionalTrainerSessions].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+      }
+      state.trainerExamplesExpanded = true
     }
     return state
   } catch (error) {
@@ -103,7 +113,7 @@ function needsTable () {
   return table
 }
 
-function scenarioDetails ({ id, fields, flags }, { expandNeeds = false, tabularFacts = false } = {}) {
+function scenarioDetails ({ id, fields, flags }, { expandNeeds = false, tabularFacts = false, scales } = {}) {
   const details = element('div', 'launchpad-scenario-details')
   const person = element('div', 'launchpad-person')
   const needList = element('div', 'launchpad-needs')
@@ -147,11 +157,12 @@ function scenarioDetails ({ id, fields, flags }, { expandNeeds = false, tabularF
     const threshold = fields[`${key}Threshold`]
     const hasScore = score != null && score !== '' && score !== '?'
     const scoreClass = hasScore ? (threshold === 'Yes' ? 'high' : 'low') : 'unknown'
-    const badge = element('span', `launchpad-score launchpad-score--${scoreClass}`, hasScore ? score : '?')
-    badge.setAttribute('aria-label', hasScore ? `Score ${score}` : 'Score not set')
+    const scoreText = hasScore && scales?.[key] ? `${score} out of ${scales[key]}` : score
+    const badge = element('span', `launchpad-score launchpad-score--${scoreClass}`, hasScore ? scoreText : '?')
+    badge.setAttribute('aria-label', hasScore ? `Score ${scoreText}` : 'Score not set')
     const content = element('div', 'govuk-details__text')
     const facts = [
-      ['Score', tabularFacts && !hasScore ? 'Not provided' : score],
+      ['Score', tabularFacts && !hasScore ? 'Not provided' : scoreText],
       ['Above threshold', threshold || 'Unknown'],
       ['Linked to harm', fields[`${key}Harm`]],
       ['Linked to reoffending', fields[`${key}Reoffending`]],
@@ -199,6 +210,15 @@ function showOption (button, selected) {
 }
 
 function showSettings (key) {
+  const nav = form.querySelector('.launchpad-settings-nav')
+  if (nav && !nav.hidden) {
+    for (const link of nav.querySelectorAll('a')) {
+      const selected = link.hash === `#launchpad-settings-${key}`
+      byId(link.hash.slice(1)).hidden = !selected
+      if (selected) link.setAttribute('aria-current', 'page')
+      else link.removeAttribute('aria-current')
+    }
+  }
   for (const button of settings) {
     const selected = button.dataset.launchpadSettings === key
     showOption(button, selected)
@@ -223,6 +243,10 @@ function fillForm () {
     if (field.name === 'flags') field.checked = activeScenario.flags.includes(field.value)
     else if (field.name === 'random') field.checked = activeScenario.random.includes(field.value)
     else if (field.type === 'radio') {
+      if (versionKeys.includes(field.name) && !['Version 1', 'Version 2', 'Random'].includes(activeScenario.fields[field.name])) {
+        field.checked = activeScenario.fields[field.name] === null ? field.value === 'Do not include' : field.defaultChecked
+        continue
+      }
       const value = activeScenario.random.includes(field.name) ? 'Random' : activeScenario.fields[field.name]
       field.checked = value === field.value || (!value && field.name === 'stubbedCrn' && field.value === 'None')
     } else if (Object.hasOwn(activeScenario.fields, field.name)) field.value = activeScenario.fields[field.name] ?? ''
@@ -248,13 +272,26 @@ function selectScenario (scenario) {
   byId('launchpad-scenario-description').textContent = scenario.id === 'default'
     ? 'Scenario with fully randomised subject and practitioner details.'
     : scenario.description
-  byId('launchpad-scenario-details').replaceChildren(scenarioDetails(scenario))
+  renderDetailPreview(byId('launchpad-scenario-details'), scenario)
   byId('launchpad-customise-link').href = `${path}/customise-scenario?${new URLSearchParams({ scenario: scenario.id })}`
   deleteScenario.hidden = !state.scenarios.some(({ id }) => id === scenario.id)
+  const deleteLink = deleteScenario.querySelector('a')
+  if (deleteLink) deleteLink.href = `${path}/delete-scenario?${new URLSearchParams({ scenario: scenario.id })}`
+}
+
+function renderDetailPreview (preview, scenario) {
+  if (detailNavigation) {
+    preview.replaceChildren(detailNavigation.content.cloneNode(true), scenarioDetails(scenario, { tabularFacts: true, scales: scoreScales }))
+    const selected = params.get(page === 'sessions' ? 'session' : 'scenario') === scenario.id && params.get('section')
+    initialiseDetailNavigation(preview, scenario, selected, scenario.fields.name)
+    if (page === 'sessions' && selected) preview.closest('details').open = true
+  } else {
+    preview.replaceChildren(scenarioDetails(scenario))
+  }
 }
 
 function withRandomFields (scenario) {
-  return { ...scenario, fields: randomiseFields(scenario.fields, scenario.random) }
+  return { ...scenario, fields: randomiseFields(scenario.fields, scenario.random, scoreScales) }
 }
 
 function scenarioTileDescription (scenario) {
@@ -270,11 +307,14 @@ function renderScenarios () {
     button.value = scenario.id
     const label = element('strong', '', scenario.fields.name)
     label.id = `scenario-label-${scenario.id}`
-    const description = element('span', '', scenarioTileDescription(scenario))
-    description.id = `scenario-description-${scenario.id}`
     button.setAttribute('aria-labelledby', label.id)
-    button.setAttribute('aria-describedby', description.id)
-    button.append(label, description)
+    button.append(label)
+    if (!path.endsWith('/trainer')) {
+      const description = element('span', '', scenarioTileDescription(scenario))
+      description.id = `scenario-description-${scenario.id}`
+      button.setAttribute('aria-describedby', description.id)
+      button.append(description)
+    }
     showOption(button, scenario.id === activeScenario?.id)
     button.addEventListener('click', () => {
       selectScenario(withRandomFields(scenario))
@@ -321,6 +361,19 @@ function updateSessionTimestamps () {
   }
 }
 
+function fillSessionMetadata (card, session) {
+  const crn = personCrn(session.fields)
+  card.querySelector('[data-session-person]').textContent = [personName(session.fields), crn, session.fields.location].filter(Boolean).join(' • ')
+  const created = new Date(session.createdAt)
+  const timeNode = card.querySelector('[data-session-date]')
+  if (Number.isFinite(created.getTime())) {
+    timeNode.dateTime = created.toISOString()
+  } else {
+    if (session.createdAt) console.error('Training launchpad: invalid session creation timestamp.')
+    timeNode.textContent = 'Creation time unavailable'
+  }
+}
+
 function renderSessions (openId) {
   sessionList.replaceChildren()
   byId('launchpad-empty-sessions').hidden = state.sessions.length > 0
@@ -330,17 +383,25 @@ function renderSessions (openId) {
     const card = byId('launchpad-session-template').content.firstElementChild.cloneNode(true)
     card.open = session === openSession
     card.querySelector('[data-session-title]').textContent = session.fields.name
-    const crn = personCrn(session.fields)
-    card.querySelector('[data-session-person]').textContent = [personName(session.fields), crn, session.fields.location].filter(Boolean).join(' • ')
-    const created = new Date(session.createdAt)
-    const timeNode = card.querySelector('[data-session-date]')
-    if (Number.isFinite(created.getTime())) {
-      timeNode.dateTime = created.toISOString()
-    } else {
-      console.error('Training launchpad: invalid session creation timestamp.')
-      timeNode.textContent = 'Creation time unavailable'
+    const status = card.querySelector('[data-session-status]')
+    if (status) {
+      const completed = session.completed ?? exampleSessions.find(example => example.id === session.id)?.completed
+      const omitProgressTag = ['example-2', 'example-3'].includes(session.id) ||
+        (session.fields.name === 'SAN v2 Community' && session.createdAt === '2026-12-15T12:02:20.159Z')
+      if (session.status) {
+        status.textContent = session.status
+        status.classList.add(`govuk-tag--${session.status === 'Not started' ? 'grey' : session.status === 'Completed' ? 'green' : 'light-blue'}`)
+        if (session.status !== 'Not started') card.querySelector('[data-session-action]').textContent = 'Continue session'
+      } else if (!completed && omitProgressTag) {
+        status.remove()
+      } else {
+        status.textContent = completed ? 'Completed' : 'In progress'
+        status.classList.add(completed ? 'govuk-tag--green' : 'govuk-tag--light-blue')
+        card.querySelector('[data-session-action]').textContent = 'Continue session'
+      }
     }
-    card.querySelector('[data-session-details]').append(scenarioDetails(session))
+    fillSessionMetadata(card, session)
+    renderDetailPreview(card.querySelector('[data-session-details]'), session)
     const select = card.querySelector('[data-session-service]')
     select.id = `service-${session.id}`
     card.querySelector('[data-session-service-label]').htmlFor = select.id
@@ -364,7 +425,7 @@ function startSession (scenario, scenarioId = scenario.id) {
     createdAt: new Date().toISOString()
   }
   if (saveState({ ...state, sessions: [session, ...state.sessions] })) {
-    window.location.assign(`${sessionsLink.href}?created=${session.id}`)
+    window.location.assign(`${path}/your-sessions?created=${session.id}`)
   }
 }
 
@@ -372,24 +433,15 @@ function initialiseScenarios () {
   const rows = byId('learner-scenarios')
   if (rows) {
     initialiseScenarioTable(rows)
-    if (params.has('reset')) {
-      const url = new URL(window.location.href)
-      url.searchParams.delete('reset')
-      window.history.replaceState(null, '', url)
-      const scenario = [...presets, ...state.scenarios].find(item => item.id === params.get('reset'))
-      if (scenario && !state.learnerProgress?.[scenario.id]) {
-        showConfirmation('Scenario reset', `${learnerScenarioName(scenario)} has been reset.`)
-      }
-    }
   } else {
     initialiseScenarioWorkspace()
-    if (path.endsWith('/trainer') && params.has('created')) {
-      const url = new URL(window.location.href)
-      url.searchParams.delete('created')
-      window.history.replaceState(null, '', url)
-      const saved = state.scenarios.find(scenario => scenario.id === params.get('scenario'))
-      if (saved) showConfirmation('New scenario added', `${saved.fields.name} has been added to your scenarios list.`)
-    }
+  }
+  if (designTrainer && params.has('created')) {
+    const url = new URL(window.location.href)
+    url.searchParams.delete('created')
+    window.history.replaceState(null, '', url)
+    const saved = state.scenarios.find(scenario => scenario.id === params.get('scenario'))
+    if (saved) showConfirmation('New scenario added', `${saved.fields.name} has been added to your scenarios list.`)
   }
   if (params.has('deleted')) {
     const url = new URL(window.location.href)
@@ -415,38 +467,9 @@ function sessionMatchesScenario (session, source, scenarios) {
     scenarios.filter(item => item.fields.name === source.fields.name).length === 1
 }
 
-function initialiseResetScenario () {
-  const id = params.get('scenario')
-  const source = [...presets, ...state.scenarios].find(item => item.id === id)
-  if (!source || !state.learnerProgress?.[id]) {
-    showError('This scenario has no saved progress to reset.')
-    return
-  }
-  const returnUrl = `${path}/select-a-scenario?${new URLSearchParams({ scenario: id })}`
-  document.querySelector('h1').textContent = `Are you sure you want to reset the '${learnerScenarioName(source)}' scenario?`
-  byId('launchpad-cancel-reset-scenario').href = returnUrl
-  byId('launchpad-reset-scenario').hidden = false
-  const confirm = byId('launchpad-confirm-reset-scenario')
-  confirm.addEventListener('click', () => {
-    const latest = loadState()
-    if (!latest) return
-    if (!latest.learnerProgress?.[id]) {
-      confirm.disabled = true
-      showError('This scenario has no saved progress to reset.')
-      return
-    }
-    const learnerProgress = { ...latest.learnerProgress }
-    delete learnerProgress[id]
-    if (saveState({ ...latest, learnerProgress })) {
-      confirm.disabled = true
-      window.location.replace(`${path}/select-a-scenario?${new URLSearchParams({ reset: id })}`)
-    }
-  })
-}
-
-function initialiseDetailNavigation (section, scenario, selected) {
+function initialiseDetailNavigation (section, scenario, selected, name = learnerScenarioName(scenario)) {
   const nav = section.querySelector('.moj-sub-navigation')
-  nav.setAttribute('aria-label', `${learnerScenarioName(scenario)} scenario details`)
+  nav.setAttribute('aria-label', `${name} scenario details`)
   const links = nav.querySelectorAll('[data-section]')
   function show (key) {
     for (const link of links) {
@@ -458,7 +481,9 @@ function initialiseDetailNavigation (section, scenario, selected) {
   }
   for (const link of links) {
     const key = link.dataset.section
-    link.href = `${path}/select-a-scenario?${new URLSearchParams({ scenario: scenario.id, section: key })}`
+    const query = new URLSearchParams({ [page === 'sessions' ? 'session' : 'scenario']: scenario.id, section: key })
+    const target = page === 'sessions' ? 'your-sessions' : page === 'scenario' ? 'scenario' : 'select-a-scenario'
+    link.href = `${path}/${target}?${query}`
     link.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
       event.preventDefault()
@@ -488,55 +513,322 @@ function learnerScenarioDescription (scenario, availableServices, sanV2) {
 }
 
 function initialiseScenarioTable (rows) {
-  const requestedId = params.has('scenario') ? findScenario().id : null
   const scenarios = [...presets, ...state.scenarios]
-  if (!state.learnerProgress) {
-    const learnerProgress = {}
-    for (const source of scenarios) {
-      const previous = state.sessions.find(session => sessionMatchesScenario(session, source, scenarios))
-      if (previous) learnerProgress[source.id] = { fields: previous.fields, flags: previous.flags }
+  const single = page === 'scenario'
+  const requestedId = single ? params.get('scenario') : params.has('scenario') ? findScenario().id : null
+  if (single && !scenarios.some(s => s.id === requestedId)) {
+    showError('This scenario is not available in this browser.')
+    return
+  }
+  if (!designTrainer && !initialiseLearnerSessions(scenarios)) return
+  const previewKey = `${storageKey}${designTrainer ? 'Trainer' : 'Learner'}Previews`
+  let previews = {}
+  if (single) {
+    try {
+      previews = JSON.parse(sessionStorage.getItem(previewKey)) ?? {}
+    } catch (error) {
+      showError('The scenario preview could not be restored. New example details are shown instead.', error)
     }
-    if (!saveState({ ...state, learnerProgress })) return
   }
   for (const source of scenarios) {
-    const ongoing = state.learnerProgress[source.id]
-    const scenario = ongoing ? { ...source, fields: ongoing.fields, flags: ongoing.flags } : withRandomFields(source)
+    if (single && source.id !== requestedId) continue
+    const scenario = previews[source.id] ? { ...source, fields: previews[source.id] } : withRandomFields(source)
+    if (!single && source.random.length) previews[source.id] = scenario.fields
     const section = byId('learner-scenario-row').content.firstElementChild.cloneNode(true)
-    section.querySelector('[data-name]').textContent = learnerScenarioName(source)
-    section.querySelector('[data-preview]').open = requestedId === source.id
-    section.querySelector('[data-progress]').hidden = !ongoing
+    const name = learnerScenarioName(source)
     const sanV2 = ['san-community', 'san-prison'].includes(source.id)
-    const availableServices = sanV2 ? ['strengths-and-needs'] : source.services
-    section.querySelector('[data-description]').textContent = learnerScenarioDescription(source, availableServices, sanV2)
+    const availableServices = source.services
+    if (single) {
+      document.querySelector('h1').textContent = name
+      document.title = `${name} - Training - Assess and plan`
+      if (designTrainer) {
+        const customise = byId('launchpad-customise-link')
+        customise.href = `${path}/customise-scenario?${new URLSearchParams({ scenario: source.id })}`
+        bindScenarioActions(customise, null, () => scenario)
+      }
+      renderLearnerHistory(source, availableServices)
+      const create = byId('learner-create-session')
+      const latestContainer = byId('learner-latest-session')
+      byId('scenario-heading-actions').hidden = false
+      create.addEventListener('click', () => {
+        const latest = loadState()
+        if (!latest) return
+        const existing = scenarioSessions(latest, source.id)
+        if (!Array.isArray(existing)) {
+          showError('The session history is no longer available. Reload the page before creating a session.')
+          return
+        }
+        const previewAlreadyUsed = existing.some(({ fields }) =>
+          personName(fields) === personName(scenario.fields) && personCrn(fields) === personCrn(scenario.fields))
+        const fields = previewAlreadyUsed ? withRandomFields(source).fields : scenario.fields
+        const session = { id: crypto.randomUUID(), scenarioId: source.id, services: availableServices, createdAt: new Date().toISOString(), fields, flags: scenario.flags, status: 'Not started' }
+        if (!saveScenarioSessions(latest, source.id, [session, ...existing])) return
+        renderLearnerHistory(source, availableServices)
+        latestContainer.classList.add('learner-history__just-created')
+        message.textContent = 'New session created. It is now the latest session.'
+      })
+      window.addEventListener('pagehide', () => latestContainer.classList.remove('learner-history__just-created'))
+    } else {
+      const link = section.querySelector('[data-name]')
+      link.textContent = name
+      link.href = `${path}/scenario?${new URLSearchParams({ scenario: source.id })}`
+      section.querySelector('[data-session-count]').dataset.sessionCount = source.id
+    }
+    section.querySelector('[data-preview]').open = !single && requestedId === source.id && !params.has('history') && !params.has('created')
+    section.querySelector('[data-description]').textContent = designTrainer && state.scenarios.includes(source) ? source.description : learnerScenarioDescription(source, availableServices, sanV2)
     section.querySelector('[data-delete]').hidden = !state.scenarios.includes(source)
-    section.querySelector('[data-details]').replaceChildren(scenarioDetails(scenario, { tabularFacts: true }))
+    const deleteLink = section.querySelector('[data-delete-link]')
+    if (deleteLink) deleteLink.href = `${path}/delete-scenario?${new URLSearchParams({ scenario: source.id })}`
+    section.querySelector('[data-details]').replaceChildren(scenarioDetails(scenario, { tabularFacts: true, scales: scoreScales }))
     initialiseDetailNavigation(section, source, requestedId === source.id ? params.get('section') : null)
-    const reset = section.querySelector('[data-reset-scenario]')
-    reset.hidden = !ongoing
-    reset.href = `${path}/reset-scenario?${new URLSearchParams({ scenario: source.id })}`
-    const buttons = [...section.querySelectorAll('button[data-service]')]
-    const showContinue = () => {
-      for (const button of buttons) button.textContent = `Continue ${button.dataset.label}`
-    }
-    if (ongoing) showContinue()
-    const launch = service => {
-      const latest = loadState()
-      if (!latest) return
-      const progress = { fields: scenario.fields, flags: scenario.flags, service }
-      if (!saveState({ ...latest, learnerProgress: { ...latest.learnerProgress, [source.id]: progress } })) return
-      window.open(`${path}/${service}`, '_blank', 'noopener')
-      section.querySelector('[data-progress]').hidden = false
-      reset.hidden = false
-      showContinue()
-    }
-    for (const button of buttons) {
-      const service = button.dataset.service
-      if (availableServices.includes(service)) button.addEventListener('click', () => launch(service))
-      else button.remove()
-    }
     bindScenarioActions(null, section.querySelector('[data-delete] button'), () => scenario)
     rows.append(section)
   }
+  if (!single) {
+    const updateCounts = data => {
+      for (const label of rows.querySelectorAll('[data-session-count]')) {
+        const count = scenarioSessions(data, label.dataset.sessionCount).length
+        label.textContent = `${count} ${count === 1 ? 'session' : 'sessions'}`
+      }
+    }
+    updateCounts(state)
+    window.addEventListener('pageshow', event => {
+      if (!event.persisted) return
+      const latest = loadState()
+      if (latest) updateCounts(latest)
+    })
+    try {
+      sessionStorage.setItem(previewKey, JSON.stringify(previews))
+    } catch (error) {
+      showError('The preview details could not be saved for the individual scenario page.', error)
+    }
+  }
+}
+
+function initialiseLearnerSessions (scenarios) {
+  const missing = scenarios.filter(source => !state.learnerSessions?.[source.id])
+  const learnerSessions = { ...state.learnerSessions }
+  const privateBeta = scenarios.find(source => source.id === 'private-beta')
+  const seedPrivateBeta = privateBeta && !state.privateBetaExampleSeeded
+  let samplePersonSequence = state.samplePersonSequence ?? 0
+  if (state.samplePersonSequence === undefined) {
+    for (const [scenarioId, history] of Object.entries(learnerSessions)) {
+      learnerSessions[scenarioId] = history.map(session =>
+        [1, 2, 3, 4].some(n => session.id === `${scenarioId}-sample-${n}`)
+          ? { ...session, fields: samplePersonFields(session.fields, ++samplePersonSequence) }
+          : session
+      )
+    }
+  } else if (!missing.length && !seedPrivateBeta) return true
+  const newestFirst = (a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0)
+  for (const source of missing) {
+    const [active, ...archived] = state.learnerProgress
+      ? [state.learnerProgress[source.id], ...(state.learnerHistory?.[source.id] ?? [])]
+      : state.sessions.filter(session => !session.status && sessionMatchesScenario(session, source, scenarios))
+    const examples = ['2026-12-03T14:29:00Z', '2026-12-01T15:12:00Z', '2026-11-30T09:06:00Z'].map((createdAt, i) => ({
+      id: `${source.id}-sample-${i + 1}`,
+      fields: samplePersonFields(source.fields, ++samplePersonSequence),
+      flags: source.flags,
+      createdAt,
+      status: i ? 'Completed' : 'In progress'
+    }))
+    learnerSessions[source.id] = [
+      ...(active ? [{ ...active, id: active.id || crypto.randomUUID(), status: active.completed ? 'Completed' : 'In progress' }] : []),
+      ...archived.map(s => ({ ...s, id: s.id || crypto.randomUUID(), status: s.completed ? 'Completed' : 'Previous session' })),
+      ...(active || archived.length ? examples.slice(1) : examples)
+    ].sort(newestFirst)
+  }
+  if (seedPrivateBeta && !learnerSessions['private-beta'].some(session => session.id === 'private-beta-sample-4')) {
+    learnerSessions['private-beta'] = [...learnerSessions['private-beta'], {
+      id: 'private-beta-sample-4',
+      fields: samplePersonFields(privateBeta.fields, ++samplePersonSequence),
+      flags: privateBeta.flags,
+      createdAt: '2026-12-02T10:00:00Z',
+      status: 'In progress'
+    }].sort(newestFirst)
+  }
+  return saveState({ ...state, privateBetaExampleSeeded: Boolean(privateBeta), learnerSessions, samplePersonSequence })
+}
+
+function allSessions (data) {
+  if (!designLearner) return data.sessions
+  return Object.entries(data.learnerSessions).flatMap(([scenarioId, history]) =>
+    history.map(session => ({ ...session, scenarioId }))
+  ).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+}
+
+function scenarioSessions (data, scenarioId) {
+  if (!designTrainer) return data.learnerSessions?.[scenarioId]
+  if (scenarioId === undefined) return data.sessions
+  const scenarios = [...presets, ...data.scenarios]
+  const source = scenarios.find(item => item.id === scenarioId)
+  if (!source) return []
+  return data.sessions.filter(session => {
+    if (session.scenarioId) return session.scenarioId === scenarioId
+    const example = exampleSessions.find(item => item.id === session.id)
+    return example ? presets.includes(source) && example.fields.name === source.fields.name : sessionMatchesScenario(session, source, scenarios)
+  })
+}
+
+function saveScenarioSessions (data, scenarioId, sessions) {
+  if (!designTrainer) return saveState({ ...data, learnerSessions: { ...data.learnerSessions, [scenarioId]: sessions } })
+  if (scenarioId === undefined) return saveState({ ...data, sessions })
+  const previous = new Set(scenarioSessions(data, scenarioId).map(session => session.id))
+  const replacements = new Map(sessions.map(session => [session.id, session]))
+  const all = data.sessions.filter(session => !previous.has(session.id) || replacements.has(session.id))
+  return saveState({ ...data, sessions: [...sessions.filter(session => !previous.has(session.id)), ...all.map(session => replacements.get(session.id) ?? session)] })
+}
+
+function sessionStatus (session) {
+  return session.status ?? (session.completed ? 'Completed' : 'In progress')
+}
+
+function updateLearnerSessionStatus (scenarioId, id, status, service) {
+  const latest = loadState()
+  if (!latest) return
+  const sessions = scenarioSessions(latest, scenarioId)
+  const current = sessions?.find(item => item.id === id)
+  if (!current) {
+    showError('This session is no longer available. Return to All scenarios to see your sessions.')
+    return
+  }
+  if (status === 'In progress' && ['In progress', 'Completed'].includes(sessionStatus(current))) return current
+  const updated = service ? { ...current, status, service } : { ...current, status }
+  const next = sessions.map(item => item.id === id ? updated : item)
+  if (saveScenarioSessions(latest, scenarioId, next)) return updated
+}
+
+function initialiseLearnerSessionConfirmation () {
+  const overview = params.get('from') === 'sessions' && page !== 'delete-all-sessions'
+  const scenarioId = overview && designTrainer ? undefined : params.get('scenario')
+  const id = params.get('history')
+  const deleteAll = page === 'delete-all-sessions'
+  const source = [...presets, ...state.scenarios].find(item => item.id === scenarioId)
+  const history = scenarioSessions(state, scenarioId)
+  const session = Array.isArray(history) && history.find(item => item.id === id)
+  if ((!overview && !source) || (deleteAll ? !history?.length : !session)) {
+    showError(deleteAll ? 'No sessions were found for this scenario.' : 'This training session could not be found.')
+    return
+  }
+  const scenarioUrl = overview ? `${path}/your-sessions` : `${path}/scenario?${new URLSearchParams({ scenario: scenarioId })}`
+  const returnUrl = overview ? `${scenarioUrl}?${new URLSearchParams({ session: id })}` : deleteAll ? scenarioUrl : `${scenarioUrl}&${new URLSearchParams({ history: id })}`
+  byId('learner-session-person').textContent = deleteAll ? learnerScenarioName(source) : [session.fields.name, personName(session.fields), personCrn(session.fields)].filter(Boolean).join(', ')
+  byId('learner-cancel-action').href = returnUrl
+  byId('learner-confirm-action').addEventListener('click', () => {
+    if (page === 'reset-session') {
+      if (updateLearnerSessionStatus(scenarioId, id, 'Not started')) window.location.replace(returnUrl)
+      return
+    }
+    const latest = loadState()
+    if (!latest) return
+    const sessions = scenarioSessions(latest, scenarioId)
+    if (deleteAll ? !sessions?.length : !sessions?.some(item => item.id === id)) {
+      showError(deleteAll ? 'No sessions were found for this scenario.' : 'This training session could not be found.')
+      return
+    }
+    const remaining = deleteAll ? [] : sessions.filter(item => item.id !== id)
+    if (saveScenarioSessions(latest, scenarioId, remaining)) {
+      window.location.replace(scenarioUrl)
+    }
+  })
+  byId('learner-session-confirmation').hidden = false
+}
+
+function renderLearnerHistory (source, availableServices) {
+  const filterId = byId('sessions-scenario-filter')?.value
+  const statusFilter = filterId?.startsWith('status:') ? filterId.slice(7) : null
+  const scenarioId = source?.id || (statusFilter ? undefined : filterId)
+  const history = scenarioId ? scenarioSessions(state, scenarioId)
+    : statusFilter ? allSessions(state).filter(session => sessionStatus(session) === statusFilter) : allSessions(state)
+  const scenarios = [...presets, ...state.scenarios]
+  const latestSession = byId('learner-latest-session')
+  const previousSessions = byId('learner-previous-sessions')
+  if (source) byId('previous-sessions-section').hidden = history.length < 2
+  latestSession.replaceChildren()
+  previousSessions.replaceChildren()
+  byId('learner-history').hidden = false
+  const deleteAll = byId('learner-delete-all')
+  if (source) deleteAll.querySelector('a').href = `${path}/delete-all-sessions?${new URLSearchParams({ scenario: source.id })}`
+  deleteAll.hidden = !history.length || Boolean(filterId)
+  sessionList.hidden = history.length === 0
+  byId('learner-history-empty').hidden = history.length > 0
+  if (!source) byId('learner-history-empty').textContent = statusFilter ? 'There are no sessions with this status.' : filterId ? 'There are no sessions for this scenario.' : 'No sessions yet.'
+  const personLabels = new Map()
+  for (const [index, session] of history.entries()) {
+    const id = session.id
+    const card = byId('learner-history-card').content.firstElementChild.cloneNode(true)
+    const ownerId = scenarioId || session.scenarioId
+    const scenario = source ?? (ownerId
+      ? scenarios.find(item => item.id === ownerId)
+      : scenarios.find(item => item.fields.name === session.fields.name))
+    const sessionServices = availableServices ?? session.services ?? scenario?.services
+    const historyScenarioId = source?.id ?? (designLearner ? ownerId : undefined)
+    card.querySelector('[data-session-title]').textContent = scenario ? learnerScenarioName(scenario) : session.fields.name
+    const tag = card.querySelector('[data-session-status]')
+    const resume = card.querySelector('[data-continue-session]')
+    resume.id = `continue-session-${id}`
+    const starts = card.querySelector('.learner-scenario-table__buttons')
+    const displayStatus = status => {
+      resume.hidden = status === 'Not started'
+      card.querySelector('[data-reset-session]').hidden = status === 'Not started'
+      starts.hidden = !resume.hidden
+      tag.textContent = status
+      tag.className = `govuk-tag govuk-tag--${status === 'In progress' ? 'light-blue' : status === 'Completed' ? 'green' : 'grey'}`
+    }
+    displayStatus(sessionStatus(session))
+    fillSessionMetadata(card, session)
+    const person = card.querySelector('[data-session-person]')
+    const label = person.textContent
+    const first = personLabels.get(label)
+    if (first) {
+      first.person.textContent = `${label} • Session ${first.id.slice(0, 8)}`
+      person.textContent = `${label} • Session ${id.slice(0, 8)}`
+    } else {
+      personLabels.set(label, { person, id })
+    }
+    const selected = (source ? params.get('history') : params.get('created') || params.get('session')) === id
+    const toggle = card.querySelector('[aria-expanded]')
+    const body = card.querySelector('.launchpad-session__body')
+    body.id = `learner-session-details-${id}`
+    toggle.setAttribute('aria-controls', body.id)
+    const expand = open => {
+      toggle.setAttribute('aria-expanded', String(open))
+      body.hidden = !open
+    }
+    expand(selected)
+    toggle.addEventListener('click', () => expand(body.hidden))
+    const actionQuery = new URLSearchParams(source ? { scenario: source.id, history: id } : { from: 'sessions', history: id })
+    if (!source && designLearner) actionQuery.set('scenario', historyScenarioId)
+    for (const action of ['reset-session', 'delete-session']) {
+      card.querySelector(`[data-${action}]`).addEventListener('click', () => window.location.assign(`${path}/${action}?${actionQuery}`))
+    }
+    const launch = service => {
+      if (!sessionServices?.length && !session.service) {
+        showError('The service for this session is no longer available.')
+        return
+      }
+      const current = updateLearnerSessionStatus(historyScenarioId, id, 'In progress', service)
+      if (!current) return
+      displayStatus(sessionStatus(current))
+      const query = new URLSearchParams({ history: id })
+      if (scenario) query.set('scenario', scenario.id)
+      if (statusFilter && sessionStatus(current) !== statusFilter) {
+        byId('sessions-scenario-filter').value = `status:${sessionStatus(current)}`
+        renderLearnerHistory()
+      }
+      byId(resume.id).focus()
+      window.open(`${path}/${current.service ?? sessionServices[0]}?${query}`, '_blank', 'noopener')
+    }
+    resume.addEventListener('click', () => launch())
+    for (const button of starts.querySelectorAll('[data-service]')) {
+      const service = button.dataset.service
+      if (sessionServices?.includes(service)) button.addEventListener('click', () => launch(service))
+      else button.remove()
+    }
+    const container = index === 0 ? latestSession : previousSessions
+    container.append(card)
+  }
+  updateSessionTimestamps()
 }
 
 function randomiseWorkspace () {
@@ -574,7 +866,7 @@ function bindScenarioActions (customise, remove, getScenario) {
       showError('The launchpad could not open this scenario for editing because browser storage is unavailable.', error)
     }
   })
-  remove.addEventListener('click', () => {
+  remove?.addEventListener('click', () => {
     window.location.assign(`${path}/delete-scenario?${new URLSearchParams({ scenario: getScenario().id })}`)
   })
 }
@@ -588,8 +880,9 @@ function initialiseDeleteScenario () {
   }
 
   const scenariosUrl = `${path}/select-a-scenario`
-  document.querySelector('h1').textContent = `Are you sure you want to delete ${scenario.fields.name}?`
-  byId('launchpad-cancel-delete-scenario').href = `${scenariosUrl}?${new URLSearchParams({ scenario: scenarioId })}`
+  const name = path.endsWith('/trainer') ? `'${scenario.fields.name}'` : scenario.fields.name
+  document.querySelector('h1').textContent = `Are you sure you want to delete ${name}?`
+  byId('launchpad-cancel-delete-scenario').href = `${designTrainer ? `${path}/scenario` : scenariosUrl}?${new URLSearchParams({ scenario: scenarioId })}`
   byId('launchpad-delete-scenario-warning').hidden = false
   const confirmButton = byId('launchpad-confirm-delete-scenario')
   confirmButton.hidden = false
@@ -627,9 +920,34 @@ function showConfirmation (title, text) {
 
 function initialiseSessions () {
   const createdId = params.get('created')
-  renderSessions(createdId || params.get('session'))
-  if (state.sessions.length > 0) window.setInterval(updateSessionTimestamps, 1000)
-  const createdSession = createdId && state.sessions.find(({ id }) => id === createdId)
+  if (designLearner && !initialiseLearnerSessions([...presets, ...state.scenarios])) return
+  const sessions = allSessions(state)
+  if (designTrainer || designLearner) {
+    const filter = byId('sessions-scenario-filter')
+    for (const scenario of [...presets, ...state.scenarios]) {
+      const label = learnerScenarioName(scenario).replace(/\bStrengths and Needs\b/gi, 'SAN').replace(/\bSentence Plan\b/gi, 'SP')
+      filter.add(new Option(label, scenario.id))
+    }
+    filter.append(document.createElement('hr'))
+    for (const status of ['Not started', 'In progress', 'Completed']) {
+      filter.add(new Option(status, `status:${status}`))
+    }
+    filter.addEventListener('change', () => {
+      renderLearnerHistory()
+      const count = sessionList.querySelectorAll('.launchpad-session').length
+      message.textContent = `${count} ${count === 1 ? 'session' : 'sessions'} shown.`
+    })
+    window.addEventListener('pageshow', event => {
+      if (!event.persisted) return
+      filter.value = ''
+      renderLearnerHistory()
+      message.textContent = ''
+    })
+    filter.value = ''
+    renderLearnerHistory()
+  } else renderSessions(createdId || params.get('session'))
+  if (sessions.length > 0) window.setInterval(updateSessionTimestamps, 1000)
+  const createdSession = createdId && sessions.find(({ id }) => id === createdId)
   if (createdSession) {
     showConfirmation('Session created', `${createdSession.fields.name} session started.`)
   } else if (params.has('removed')) {
@@ -642,13 +960,14 @@ function initialiseSessions () {
     } catch (error) {
       showError('The launchpad could not show the session removal confirmation.', error)
     }
-  } else if (params.has('reset') && state.sessions.length === 0) {
+  } else if (params.has('reset') && sessions.length === 0) {
     message.textContent = 'All mock sessions were deleted.'
   }
 }
 
 function initialiseResetSessions () {
-  if (state.sessions.length === 0) {
+  if (designLearner && !initialiseLearnerSessions([...presets, ...state.scenarios])) return
+  if (allSessions(state).length === 0) {
     showError('There are no training sessions to reset.')
     return
   }
@@ -658,7 +977,10 @@ function initialiseResetSessions () {
   confirmButton.addEventListener('click', () => {
     const latestState = loadState()
     if (!latestState) return
-    if (saveState({ ...latestState, sessions: [] })) {
+    const cleared = designLearner
+      ? { learnerSessions: Object.fromEntries(Object.keys(latestState.learnerSessions).map(id => [id, []])) }
+      : { sessions: [] }
+    if (saveState({ ...latestState, ...cleared })) {
       confirmButton.disabled = true
       window.location.replace(`${path}/your-sessions?reset=1`)
     }
@@ -700,6 +1022,49 @@ function initialiseDeleteSession () {
   })
 }
 
+function initialiseLayoutToggle () {
+  const toggle = document.querySelector('.launchpad-layout-toggle')
+  const header = form.querySelector('.launchpad-customise-header')
+  const fields = header.querySelector('.launchpad-scenario-fields')
+  const nav = form.querySelector('.launchpad-settings-nav')
+  const scenario = byId('launchpad-settings-scenario')
+  const identifiers = byId('launchpad-settings-identifiers')
+  const identifierFields = form.querySelector('[data-identifier-fields]')
+  const identifierHeading = identifierFields.previousElementSibling
+  const randomise = byId('launchpad-randomise-draft')
+  const sidebar = form.querySelector('.launchpad-workspace__sidebar')
+  function setLayout (alternative) {
+    nav.hidden = !alternative
+    sidebar.hidden = alternative
+    randomise.classList.toggle('govuk-!-width-full', !alternative)
+    randomise.classList.toggle('govuk-!-margin-bottom-3', !alternative)
+    randomise.classList.toggle('govuk-!-margin-bottom-0', alternative)
+    form.classList.toggle('launchpad-customise--alternative', alternative)
+    toggle.setAttribute('aria-pressed', String(alternative))
+    identifierHeading.hidden = alternative
+    if (alternative) {
+      identifiers.append(identifierFields)
+      scenario.append(fields)
+      nav.append(randomise)
+    } else {
+      identifierHeading.after(identifierFields)
+      identifiers.hidden = true
+      header.prepend(fields)
+      byId('launchpad-settings-title').after(randomise)
+      scenario.hidden = true
+    }
+    showSettings(alternative ? 'scenario' : 'subject')
+  }
+  setLayout(true)
+  toggle.addEventListener('click', () => setLayout(nav.hidden))
+  for (const link of nav.querySelectorAll('a')) {
+    link.addEventListener('click', event => {
+      event.preventDefault()
+      showSettings(link.hash.slice('#launchpad-settings-'.length))
+    })
+  }
+}
+
 function initialiseCustomise () {
   activeScenario = withRandomFields(findScenario())
   try {
@@ -719,18 +1084,19 @@ function initialiseCustomise () {
     'sexuallyMotivatedOffenceHistory'
   ])]
   for (const link of form.querySelectorAll('[data-cancel-edit]')) {
-    link.href = `${path}/select-a-scenario?${new URLSearchParams({ scenario: activeScenario.id })}`
+    link.href = `${path}/${designTrainer ? 'scenario' : 'select-a-scenario'}?${new URLSearchParams({ scenario: activeScenario.id })}`
   }
   fillForm()
+  if (designTrainer) initialiseLayoutToggle()
   const randomiseDraft = byId('launchpad-randomise-draft')
   if (randomiseDraft) {
-    randomiseDraft.hidden = !sessionsLink && Boolean(state.learnerProgress?.[activeScenario.id])
+    randomiseDraft.hidden = designLearner && Boolean(state.learnerSessions?.[activeScenario.id]?.some(s => s.service && s.status === 'In progress'))
     randomiseDraft.addEventListener('click', () => {
       const keys = [...form.querySelectorAll('[name="random"]:checked')].map(toggle => toggle.value)
       const editableKeys = [...form.querySelectorAll('[data-randomise-field]')].map(group => group.dataset.randomiseField)
       keys.push(...editableKeys)
       const radioKeys = [...form.querySelectorAll('input[type="radio"][value="Random"]:checked')].map(input => input.name)
-      const fields = randomiseFields(activeScenario.fields, [...keys, ...radioKeys])
+      const fields = randomiseFields(activeScenario.fields, [...keys, ...radioKeys], scoreScales)
       for (const key of keys) {
         if (key === 'dateOfBirth' && byId('dateOfBirth-day')) fillBirthDate(fields[key])
         else form.elements.namedItem(key).value = fields[key] ?? ''
@@ -778,7 +1144,14 @@ function initialiseCustomise () {
     }
     const { flags, random, mockedNeeds, description, ...fields } = Object.fromEntries(data)
     const randomKeys = data.getAll('random')
-    for (const key of ['location', 'sexuallyMotivatedOffenceHistory']) {
+    const randomRadioKeys = ['location', 'sexuallyMotivatedOffenceHistory']
+    if (path.endsWith('/trainer')) {
+      randomRadioKeys.push(...versionKeys)
+      for (const key of versionKeys) {
+        if (fields[key] === 'Do not include') fields[key] = null
+      }
+    }
+    for (const key of randomRadioKeys) {
       if (fields[key] === 'Random') randomKeys.push(key)
     }
     for (const [key] of needs) {
@@ -804,7 +1177,7 @@ function initialiseCustomise () {
       random: randomKeys,
       fields: { ...activeScenario.fields, ...fields }
     }
-    if (!sessionsLink || event.submitter?.value === 'save') {
+    if (designLearner || event.submitter?.value === 'save') {
       if (!saveState({ ...state, scenarios: [...state.scenarios, scenario] })) return
       const query = new URLSearchParams({ scenario: scenario.id })
       if (path.endsWith('/trainer')) query.set('created', '1')
@@ -816,7 +1189,7 @@ function initialiseCustomise () {
 }
 
 if (state) {
-  const initialise = { scenarios: initialiseScenarios, sessions: initialiseSessions, customise: initialiseCustomise, 'delete-scenario': initialiseDeleteScenario, 'delete-session': initialiseDeleteSession, 'reset-sessions': initialiseResetSessions, 'reset-scenario': initialiseResetScenario }
+  const initialise = { scenarios: initialiseScenarios, scenario: () => initialiseScenarioTable(byId('learner-scenarios')), sessions: initialiseSessions, customise: initialiseCustomise, 'delete-scenario': initialiseDeleteScenario, 'delete-session': byId('learner-session-confirmation') ? initialiseLearnerSessionConfirmation : initialiseDeleteSession, 'delete-all-sessions': initialiseLearnerSessionConfirmation, 'reset-sessions': initialiseResetSessions, 'reset-session': initialiseLearnerSessionConfirmation }
   initialise[page]()
   document.querySelectorAll('[data-launchpad-interactive]').forEach((item) => { item.hidden = false })
 }

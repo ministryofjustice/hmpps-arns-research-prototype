@@ -98,24 +98,34 @@ heading, with the support and motivation questions as subheadings.
 Open `/training-launchpad` from the home page or the top navigation. The
 Reference tab starts at `/training-launchpad/select-a-scenario`. The Design tab
 opens Training environment Home at `/training-launchpad/design/home`. Learners
-open Start or continue a scenario; trainers open Select or customise a scenario and can navigate to
-Your sessions.
-For learner-only changes, override the inherited Nunjucks blocks (such as
-`launchpadContent`) in `app/views/training-launchpad/design/learner/`. Trainer
-and Reference do not use these templates. Learner session-list links
+and trainers both open All scenarios, with linked scenario names and expandable previews. Trainers can also navigate to
+Your sessions. On each trainer scenario page, Customise scenario opens the editor for that scenario, and Latest session and Session history show its records from Your sessions. In the Design trainer scenario preview and each saved session, the Person and Criminogenic needs tabs separate the case details. Each provided need score shows its scale, for example `3 out of 6` for Accommodation.
+The Dev tab (`/training-launchpad#dev`) opens the trainer scenario list directly at `/training-launchpad/dev/trainer/select-a-scenario`, without a role-selection Home page.
+On the Dev trainer selection page, Default, SP National Rollout, SP Private Beta, PQiP/PSO Entrant Training and POM Module 8 use the Reference controls. Both SAN v2 presets and saved custom scenarios retain the trainer selection controls; only SAN v2 Community and SAN v2 Prison offer **Randomise all details**. Customise scenario and Your sessions use the Reference design for every scenario.
+For Dev-only changes, edit `app/views/training-launchpad/dev/`,
+`app/assets/javascripts/training-launchpad-dev/`, `app/assets/stylesheets/training-launchpad-dev.css`
+and the `/training-launchpad/dev/:role/:page` handler in `app/routes.js`.
+Dev starts with its own example data and keeps saved scenarios, sessions, learner progress and drafts separate from Design and Reference.
+The two Design roles share the list and individual scenario template in `app/views/training-launchpad/design/scenarios.html`.
+Trainer-only actions are scoped to the trainer role. Learner session-list links
 redirect to the scenario table; the sessions template is retained for later.
 On the learner route, all scenarios appear in one list with expandable details. Each description lists the services
 (including the SAN version when known), setting, and whether case details are randomised or set.
-Each scenario opens on Person, with sub-navigation to switch to Criminogenic needs.
+Each scenario opens on Person, with sub-navigation to switch to Criminogenic needs. Learner scores show the same scale as trainer scores, for example `3 out of 6`.
 Start and Continue open a SAN or Sentence Plan placeholder in a new tab.
-Progress is stored once per scenario, separately from trainer sessions. On
-first use, existing non-example sessions initialise each scenario's progress.
-Learners cannot edit scenarios from the list. In-progress scenarios
-show a Reset scenario link below the service buttons. A confirmation page lets the
-learner cancel without changes or confirm the reset. Confirming clears that
-scenario's saved progress without deleting the scenario or changing other cases.
-A dismissible success banner on the scenario list names the scenario that was reset. All scenario details stay collapsed on return. Trainer and Reference
-retain the sidebar. On Customise scenario, trainers can edit text and score fields directly or use Randomise all settings to populate them before editing.
+Each learner scenario heading links to a standalone page with the scenario details,
+a Back to all scenarios link, and expandable session history for that scenario in this browser.
+Person and Criminogenic needs details appear in the scenario preview, not in individual learner session cards.
+All scenarios has no Start actions. The scenario page lists its sessions newest first,
+with the latest above Session history. Create new session adds a Not started session and moves the previous latest into history.
+Only a newly created session has a green border, and the border returns to normal after leaving or reloading the page.
+Initial history includes example sessions and preserves previously saved learner progress.
+Each session card shows its Start or Continue actions even when collapsed. A Not started card offers Start buttons for its available services;
+choosing one starts that existing session. Continue session reopens the saved service. In the expanded card, Reset session opens a confirmation page
+and sets only that session to Not started, retaining its original case details, creation time and position.
+Delete session, beside Reset session, opens a separate confirmation screen. Confirming removes only the selected learner session.
+Delete all sessions appears below the last session and requires confirmation before clearing the current scenario's latest session and history.
+Learner sessions are stored separately from trainer sessions. Reference retains the sidebar. On Customise scenario, trainers can edit text and score fields directly or use Randomise all details to populate them before editing.
 The Research tab (`/training-launchpad#research`) reports the review by eight
 ARNS participants. Results, Changes, About and References are keyboard-accessible
 report tabs. The charts count people, not notes; “View more” identifies the

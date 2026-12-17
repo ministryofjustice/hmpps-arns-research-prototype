@@ -1,0 +1,8 @@
+{% from "moj/components/sub-navigation/macro.njk" import mojSubNavigation %}
+{{ mojSubNavigation({
+  label: "Scenario details",
+  items: [
+    { text: "Person", href: "?section=person", attributes: { "data-section": "person" }, active: true },
+    { text: "Criminogenic needs", href: "?section=needs", attributes: { "data-section": "needs" } }
+  ]
+}) }}

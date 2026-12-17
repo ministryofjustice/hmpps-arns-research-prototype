@@ -1,0 +1,43 @@
+{% from "govuk/components/button/macro.njk" import govukButton %}
+<div id="learner-history" hidden>
+  <p id="learner-history-empty" class="govuk-body" hidden>{{ "There are no sessions for this scenario." if individualScenario else "No sessions yet." }}</p>
+  <div id="launchpad-sessions">
+    {% if individualScenario %}
+    <section aria-labelledby="latest-session-heading">
+      <h2 id="latest-session-heading" class="govuk-heading-m">Latest session</h2>
+    {% endif %}
+      <div id="learner-latest-session"></div>
+    {% if individualScenario %}
+    </section>
+    <section id="previous-sessions-section" aria-labelledby="history-heading" hidden>
+      <h2 id="history-heading" class="govuk-heading-m">Session history</h2>
+    {% endif %}
+      <div id="learner-previous-sessions"></div>
+    {% if individualScenario %}</section>{% endif %}
+      <div id="learner-delete-all" class="govuk-!-padding-top-4" hidden>
+        {{ govukButton({ text: "Delete all sessions", href: launchpadBase ~ ("/delete-all-sessions" if individualScenario else "/reset-sessions"), classes: "govuk-button--warning" }) }}
+      </div>
+  </div>
+  <template id="learner-history-card">
+    <div class="launchpad-session">
+      <div class="learner-history__header">
+        <button type="button" class="launchpad-session__header launchpad-session__header--expandable" aria-expanded="false">
+          {% include "training-launchpad/includes/session-header.njk" %}
+        </button>
+        <div class="learner-history__actions">
+          {{ govukButton({ text: "Continue session", type: "button", classes: "govuk-button--secondary", attributes: { "data-continue-session": "" } }) }}
+          <div class="learner-scenario-table__buttons">
+            {% for service, label in [["strengths-and-needs", "Strengths and Needs"], ["sentence-plan", "Sentence Plan"]] %}
+              {{ govukButton({ text: "Start " ~ label, type: "button", attributes: { "data-service": service, "data-label": label } }) }}
+            {% endfor %}
+          </div>
+          <time data-session-date></time>
+        </div>
+      </div>
+      <div class="launchpad-session__body" hidden>
+        {{ govukButton({ text: "Reset session", type: "button", classes: "govuk-button--secondary", attributes: { "data-reset-session": "" } }) }}
+        {{ govukButton({ text: "Delete session", type: "button", classes: "govuk-button--warning", attributes: { "data-delete-session": "" } }) }}
+      </div>
+    </div>
+  </template>
+</div>

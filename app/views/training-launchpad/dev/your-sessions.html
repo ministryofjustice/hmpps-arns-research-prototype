@@ -1,0 +1,55 @@
+{% extends "training-launchpad/dev/layout.njk" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% set launchpadPage = "sessions" %}
+{% set launchpadTitle = "Your sessions" %}
+
+{% block launchpadBeforeHeading %}
+{% include "training-launchpad/dev/includes/confirmation.njk" %}
+{% endblock %}
+
+{% block launchpadContent %}
+<details class="govuk-details launchpad-help">
+  <summary class="govuk-details__summary"><span class="govuk-details__summary-text">What is this page for?</span></summary>
+  <div class="govuk-details__text">
+    <p class="govuk-body">This page shows the training sessions you have started in this browser. Each session is a made-up case study you can use to practise an assessment.</p>
+    <p class="govuk-body"><strong>Start session</strong> and <strong>Generate link</strong> are not available at the moment. Select <strong>Delete session</strong> to remove one session, or <strong>Reset all sessions</strong> to remove all of them.</p>
+  </div>
+</details>
+
+<div data-launchpad-interactive hidden>
+  <p id="launchpad-empty-sessions" class="govuk-body">You have not started any sessions yet.</p>
+  <div id="launchpad-sessions"></div>
+  <div class="launchpad-session-actions">
+    {{ govukButton({ text: "Start a new session", href: launchpadBase ~ "/select-a-scenario", classes: "govuk-button--secondary" }) }}
+    <div id="launchpad-reset-sessions" class="launchpad-actions" hidden>
+      {{ govukButton({ text: "Reset all sessions", href: launchpadBase ~ "/reset-sessions", classes: "govuk-button--warning" }) }}
+    </div>
+  </div>
+</div>
+
+<template id="launchpad-session-template">
+  <details class="launchpad-session">
+    <summary class="launchpad-session__header">
+      <strong data-session-title></strong>
+      <span data-session-person></span>
+      <time data-session-date></time>
+    </summary>
+    <div class="launchpad-session__body">
+      <details class="govuk-details launchpad-session__details">
+        <summary class="govuk-details__summary"><span class="govuk-details__summary-text">View scenario details</span></summary>
+        <div class="govuk-details__text" data-session-details></div>
+      </details>
+      <div class="govuk-button-group launchpad-actions launchpad-session__controls">
+        <div>
+          <label class="govuk-label govuk-!-font-weight-bold" data-session-service-label>Service to open</label>
+          <select class="govuk-select" data-session-service></select>
+        </div>
+        {{ govukButton({ text: "Generate link", type: "button", attributes: { "data-session-action": "" } }) }}
+        {{ govukButton({ text: "Delete session", type: "button", classes: "govuk-button--secondary", attributes: { "data-session-delete": "" } }) }}
+      </div>
+    </div>
+  </details>
+</template>
+{% endblock %}

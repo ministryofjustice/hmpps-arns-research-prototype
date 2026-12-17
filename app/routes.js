@@ -149,27 +149,63 @@ router.get('/training-launchpad/design/:role/:page', (req, res, next) => {
   const { role } = req.params
   const page = req.params.page.replace(/\.html$/, '')
   const view = role === 'learner' && page === 'my-learning' ? 'your-sessions' : page
+  if (!['learner', 'trainer'].includes(role)) return next()
+  if (['select-a-scenario', 'scenario'].includes(view)) {
+    return res.render('training-launchpad/design/scenarios', { launchpadRole: role, individualScenario: view === 'scenario' })
+  }
+  if (['reset-session', 'delete-all-sessions'].includes(view) || (view === 'delete-session' && (role === 'learner' || req.query.scenario || req.query.from === 'sessions'))) {
+    return res.render('training-launchpad/design/confirm-session', { launchpadRole: role, sessionAction: view })
+  }
+  if (['strengths-and-needs', 'sentence-plan'].includes(view)) {
+    return res.render('training-launchpad/design/service-placeholder.njk', {
+      trainingService: view === 'sentence-plan' ? 'Sentence Plan (SP)' : 'Strengths and Needs (SAN)'
+    })
+  }
+  if (role === 'learner' && view === 'reset-scenario') {
+    return res.redirect('/training-launchpad/design/learner/select-a-scenario')
+  }
+  if (![
+    'your-sessions', 'customise-scenario', 'delete-scenario', 'delete-session', 'reset-sessions'
+  ].includes(view)) return next()
+
+  res.render(`training-launchpad/${view}`, { launchpadRole: role })
+})
+
+router.get(['/training-launchpad/dev/home', '/training-launchpad/dev/home.html'], (req, res) => {
+  res.redirect('/training-launchpad/dev/trainer/select-a-scenario')
+})
+
+const devReferenceScenarios = ['default', 'national-rollout', 'private-beta', 'entrant-training', 'pom']
+
+router.get('/training-launchpad/dev/:role/:page', (req, res, next) => {
+  const { role } = req.params
+  const page = req.params.page.replace(/\.html$/, '')
+  const base = 'training-launchpad/dev'
   if (role === 'learner') {
-    if (view === 'reset-scenario') {
-      return res.render('training-launchpad/design/learner/reset-scenario', { launchpadRole: role })
+    if (['my-learning', 'your-sessions', 'reset-sessions', 'delete-session'].includes(page)) {
+      return res.redirect(`/${base}/learner/select-a-scenario`)
     }
-    if (['your-sessions', 'reset-sessions', 'delete-session'].includes(view)) {
-      return res.redirect('/training-launchpad/design/learner/select-a-scenario')
-    }
-    if (['strengths-and-needs', 'sentence-plan'].includes(view)) {
-      return res.render('training-launchpad/design/service-placeholder.njk', {
-        trainingService: view === 'sentence-plan' ? 'Sentence Plan (SP)' : 'Strengths and Needs (SAN)'
+    if (['strengths-and-needs', 'sentence-plan'].includes(page)) {
+      return res.render(`${base}/service-placeholder.njk`, {
+        trainingService: page === 'sentence-plan' ? 'Sentence Plan (SP)' : 'Strengths and Needs (SAN)'
       })
+    }
+    if (['select-a-scenario', 'reset-scenario'].includes(page)) {
+      return res.render(`${base}/learner/${page}`, { launchpadRole: role })
     }
   }
   if (!['learner', 'trainer'].includes(role) || ![
     'your-sessions', 'select-a-scenario', 'customise-scenario', 'delete-scenario', 'delete-session', 'reset-sessions'
-  ].includes(view)) return next()
-
-  const folder = role === 'learner' && ['select-a-scenario', 'your-sessions'].includes(view)
-    ? 'training-launchpad/design/learner'
-    : 'training-launchpad'
-  res.render(`${folder}/${view}`, { launchpadRole: role })
+  ].includes(page)) return next()
+  const referenceView = role === 'trainer' && (
+    page === 'customise-scenario' ||
+    (page === 'select-a-scenario' && devReferenceScenarios.includes(req.query.scenario || 'default'))
+  )
+  res.render(`${base}/${page}`, {
+    launchpadBase: `/${base}/${role}`,
+    launchpadRole: referenceView ? null : role,
+    devReferenceScenarios: role === 'trainer' ? devReferenceScenarios : []
+  })
 })
 
 router.get('/san-training/:variant/:page', (req, res, next) => {

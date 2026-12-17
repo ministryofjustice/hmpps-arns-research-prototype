@@ -1,0 +1,76 @@
+{% extends "training-launchpad/select-a-scenario.html" %}
+
+{% set launchpadCaption = "Scenario" if individualScenario else ("Trainers" if launchpadRole == "trainer" else "Learners") %}
+
+{% block launchpadHeading %}
+  {% if individualScenario %}
+    <div class="launchpad-sessions-heading">
+      {{ super() }}
+      <div id="scenario-heading-actions" hidden>
+        <div class="learner-scenario-table__buttons">
+          {% if launchpadRole == "trainer" %}
+            <a id="launchpad-customise-link" class="govuk-link govuk-body govuk-!-margin-bottom-0" href="{{ launchpadBase }}/customise-scenario">Customise scenario</a>
+          {% endif %}
+          {{ govukButton({ text: "Start a new session", type: "button", classes: "govuk-button--secondary", attributes: { id: "learner-create-session" } }) }}
+        </div>
+      </div>
+    </div>
+  {% else %}
+    {{ super() }}
+    <p class="govuk-body">Select a training scenario to start or continue a session.</p>
+  {% endif %}
+{% endblock %}
+
+{% block launchpadBeforeHeading %}
+{% if individualScenario %}
+<a class="govuk-back-link govuk-!-margin-top-1 govuk-!-margin-bottom-4" href="{{ launchpadBase }}/select-a-scenario">Back to all scenarios</a>
+{% else %}
+{% set showDismissLink = true %}
+{% include "training-launchpad/includes/confirmation.njk" %}
+{% endif %}
+{% endblock %}
+
+{% block scenarioHelp %}{% endblock %}
+
+{% block scenarioWorkspace %}
+{% from "training-launchpad/includes/score-scales.njk" import scoreScales %}
+<table id="learner-scenarios" class="govuk-table learner-scenario-table" aria-label="Scenarios" data-score-scales="{{ scoreScales | dump | escape }}" data-launchpad-interactive hidden>
+</table>
+<template id="learner-scenario-row">
+<tbody class="govuk-table__body">
+  <tr class="govuk-table__row">
+    <td class="govuk-table__cell">
+      {% if not individualScenario %}
+        <div class="learner-scenario-table__heading govuk-!-margin-bottom-1">
+          <h2 class="govuk-heading-m govuk-!-margin-bottom-0"><a class="govuk-link" data-name></a></h2>
+          <span data-session-count></span>
+        </div>
+      {% endif %}
+      <p class="govuk-body govuk-!-margin-bottom-2" data-description></p>
+    </td>
+  </tr>
+  <tr class="govuk-table__row">
+    <td class="govuk-table__cell">
+      <details class="govuk-details govuk-!-margin-bottom-0" data-preview>
+        {% include "training-launchpad/includes/scenario-details-summary.njk" %}
+        <div class="govuk-details__text launchpad-detail-preview">
+          <h3 class="govuk-heading-m govuk-!-margin-bottom-2">Scenario details</h3>
+          {% include "training-launchpad/includes/detail-navigation.njk" %}
+          <div data-details></div>
+          <div class="govuk-button-group launchpad-actions" data-delete hidden>
+            {% if launchpadRole == "trainer" %}
+              {{ govukButton({ text: "Delete scenario", href: launchpadBase ~ "/delete-scenario", classes: "govuk-button--warning", attributes: { "data-delete-link": "" } }) }}
+            {% else %}
+              {{ govukButton({ text: "Delete scenario", type: "button", classes: "govuk-button--warning" }) }}
+            {% endif %}
+          </div>
+        </div>
+      </details>
+    </td>
+  </tr>
+</tbody>
+</template>
+{% if individualScenario %}
+{% include "training-launchpad/includes/session-history.njk" %}
+{% endif %}
+{% endblock %}

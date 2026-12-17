@@ -2,10 +2,10 @@
 
 {% from "govuk/components/button/macro.njk" import govukButton %}
 
-{% set launchpadPage = "scenarios" %}
-{% if launchpadRole == "trainer" %}{% set launchpadCaption = "Trainers" %}{% endif %}
-{% set sessionAction = "Generate session" if launchpadRole == "trainer" else "Start session" %}
-{% set launchpadTitle = "Start or continue a scenario" if launchpadRole == "learner" else ("Select or customise a scenario" if launchpadRole == "trainer" else "Select a scenario") %}
+{% set launchpadPage = "scenario" if individualScenario else "scenarios" %}
+{% set sessionAction = "Generate new session" if launchpadRole == "trainer" else "Start session" %}
+{% set launchpadTitle = "All scenarios" if launchpadRole else "Select a scenario" %}
+{% if individualScenario %}{% set launchpadTitle = "Scenario" %}{% endif %}
 
 {% block launchpadBeforeHeading %}
 {% if launchpadRole == "trainer" %}
@@ -16,7 +16,7 @@
 
 {% block launchpadContent %}
 {% block scenarioHelp %}
-<details class="govuk-details launchpad-help">
+<details class="govuk-details launchpad-help{% if launchpadRole == 'trainer' %} govuk-!-width-two-thirds{% endif %}">
   <summary class="govuk-details__summary"><span class="govuk-details__summary-text">{{ "About this page" if launchpadRole == "trainer" else "What is this page for?" }}</span></summary>
   <div class="govuk-details__text">
     <p class="govuk-body">Use this page to choose a training scenario. Each scenario is a made-up case study with realistic data that you or your learners can use to practise an assessment.</p>
@@ -46,11 +46,15 @@
       {{ govukButton({ html: '<span aria-hidden="true">&#x2684;</span> Randomise', type: "button", classes: "launchpad-button--blue", attributes: { id: "launchpad-randomise", "aria-label": "Randomise scenario details" } }) }}
       {% endif %}
       <div id="launchpad-delete-scenario"{% if launchpadRole == "trainer" %} class="launchpad-actions__end"{% endif %} hidden>
+        {% if launchpadRole == "trainer" %}
+        <a class="govuk-link" href="{{ launchpadBase }}/delete-scenario">Delete scenario</a>
+        {% else %}
         {{ govukButton({ text: "Delete scenario", type: "button", classes: "govuk-button--warning" }) }}
+        {% endif %}
       </div>
     </div>
     <h3 class="govuk-heading-m launchpad-details-heading">Scenario details</h3>
-    <div id="launchpad-scenario-details"></div>
+    <div id="launchpad-scenario-details"{% if launchpadRole == "trainer" %} class="launchpad-detail-preview"{% endif %}></div>
   </section>
 </div>
 {% endblock %}

@@ -1,0 +1,51 @@
+{% extends "training-launchpad/dev/layout.njk" %}
+
+{% from "govuk/components/button/macro.njk" import govukButton %}
+
+{% set launchpadPage = "scenarios" %}
+{% set sessionAction = "Generate session" if launchpadRole == "trainer" else "Start session" %}
+{% set launchpadTitle = "Start or continue a scenario" if launchpadRole == "learner" else "Select a scenario" %}
+
+{% block launchpadBeforeHeading %}
+{% if launchpadRole == "trainer" %}
+  {% set showDismissLink = true %}
+  {% include "training-launchpad/dev/includes/confirmation.njk" %}
+{% endif %}
+{% endblock %}
+
+{% block launchpadContent %}
+{% block scenarioHelp %}
+<details class="govuk-details launchpad-help">
+  <summary class="govuk-details__summary"><span class="govuk-details__summary-text">What is this page for?</span></summary>
+  <div class="govuk-details__text">
+    <p class="govuk-body">Use this page to choose a training scenario. Each scenario is a made-up case study with realistic data that you or your learners can use to practise an assessment.</p>
+    <p class="govuk-body">Select a scenario from the list, check its details, then select <strong>Start session</strong>. The session is added to <a class="govuk-link" href="{{ sessionsUrl }}">your sessions</a>, where you can open it.</p>
+    <p class="govuk-body">Where available, use the randomise button to get new random details for this scenario.</p>
+  </div>
+</details>
+{% endblock %}
+
+{% block scenarioWorkspace %}
+<div class="launchpad-workspace" data-launchpad-interactive hidden>
+  <aside class="launchpad-workspace__sidebar" aria-labelledby="launchpad-scenarios-title">
+    <h2 class="govuk-heading-s" id="launchpad-scenarios-title">Scenarios</h2>
+    <ul id="launchpad-scenarios" class="govuk-list"></ul>
+  </aside>
+  <section class="launchpad-workspace__body" aria-labelledby="launchpad-scenario-name">
+    <h2 id="launchpad-scenario-name" class="govuk-heading-m"></h2>
+    <p id="launchpad-scenario-description" class="govuk-body"></p>
+    <div class="govuk-button-group launchpad-actions">
+      {{ govukButton({ text: sessionAction, type: "button", attributes: { id: "launchpad-start", "data-default-label": sessionAction } }) }}
+      {{ govukButton({ text: "Customise scenario", href: launchpadBase ~ "/customise-scenario", classes: "govuk-button--secondary", attributes: { id: "launchpad-customise-link", hidden: true } }) }}
+      {% set randomiseLabel = "Randomise all details" if launchpadRole == "trainer" else "Randomise" %}
+      {{ govukButton({ html: randomiseLabel if launchpadRole == "trainer" else '<span aria-hidden="true">&#x2684;</span> Randomise', type: "button", classes: "launchpad-button--blue", attributes: { id: "launchpad-randomise", "aria-label": randomiseLabel if launchpadRole == "trainer" else "Randomise scenario details" } }) }}
+      <div id="launchpad-delete-scenario"{% if launchpadRole == "trainer" %} class="launchpad-actions__end"{% endif %} hidden>
+        {{ govukButton({ text: "Delete scenario", type: "button", classes: "govuk-button--warning" }) }}
+      </div>
+    </div>
+    <h3 class="govuk-heading-m launchpad-details-heading">Scenario details</h3>
+    <div id="launchpad-scenario-details"></div>
+  </section>
+</div>
+{% endblock %}
+{% endblock %}

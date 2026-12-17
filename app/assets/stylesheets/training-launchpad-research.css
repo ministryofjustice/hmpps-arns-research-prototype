@@ -202,7 +202,7 @@
     content: none;
   }
 
-  body:has(#research:target) :is(.govuk-tabs__title, .govuk-tabs__list, #reference, #design, .assessment-home-hint, .govuk-service-navigation, .govuk-footer) {
+  body:has(#research:target) :is(.govuk-tabs__title, .govuk-tabs__list, #reference, #design, #dev, .assessment-home-hint, .govuk-service-navigation, .govuk-footer) {
     display: none;
   }
 

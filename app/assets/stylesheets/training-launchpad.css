@@ -51,7 +51,16 @@
   margin-bottom: 28px;
 }
 
-.learner-scenario-table {
+.launchpad-preview-open,
+details[open] > summary > .launchpad-preview-closed {
+  display: none;
+}
+
+details[open] > summary > .launchpad-preview-open {
+  display: inline;
+}
+
+[data-launchpad-page="scenarios"] .learner-scenario-table {
   border-top: 1px solid var(--govuk-border-colour, #cecece);
 }
 
@@ -60,8 +69,21 @@
   border-bottom: 0;
 }
 
-.learner-scenario-table > tbody > tr > td[colspan] {
+[data-launchpad-page="scenario"] .learner-scenario-table > tbody > tr:first-child > td {
+  padding-block-start: 0;
+}
+
+.learner-scenario-table > tbody > tr:last-child > td {
   padding: 0 0 20px;
+}
+
+[data-launchpad-page="scenario"] .learner-scenario-table > tbody > tr:last-child > td {
+  border-bottom: 0;
+}
+
+.learner-scenario-table__heading [data-session-count] {
+  color: #505a5f;
+  margin-inline-start: auto;
 }
 
 .learner-scenario-table__heading {
@@ -71,31 +93,30 @@
   gap: 5px 10px;
 }
 
-.learner-scenario-table__action {
-  text-align: right;
-  width: 27em;
-}
-
-.learner-scenario-table .launchpad-scenario-details {
+.launchpad-detail-preview .launchpad-scenario-details {
   display: block;
 }
 
-.learner-scenario-table .moj-sub-navigation {
+.launchpad-detail-preview .moj-sub-navigation {
   margin-bottom: 10px;
 }
 
-.learner-scenario-table .moj-sub-navigation__link:not([aria-current="page"]):hover {
+.launchpad-detail-preview .moj-sub-navigation__link:not([aria-current="page"]):hover {
   text-decoration-line: underline;
   text-decoration-thickness: max(3px, .1875rem, .12em);
 }
 
-.learner-scenario-table .launchpad-person > .govuk-table,
-.learner-scenario-table .launchpad-needs > .govuk-table {
+[data-launchpad-page="scenario"] .learner-scenario-table .moj-sub-navigation__list {
+  max-width: 29.375rem;
+}
+
+.launchpad-detail-preview .launchpad-person > .govuk-table,
+.launchpad-detail-preview .launchpad-needs > .govuk-table {
   width: 29.375rem;
   max-width: 100%;
 }
 
-.learner-scenario-table .launchpad-person .govuk-table__header {
+.launchpad-detail-preview .launchpad-person .govuk-table__header {
   padding-right: clamp(40px, 6vw, 80px);
 }
 
@@ -103,27 +124,27 @@
   padding: 0;
 }
 
-.learner-scenario-table .launchpad-need-panel .govuk-table {
+.launchpad-detail-preview .launchpad-need-panel .govuk-table {
   width: 23rem;
   max-width: 100%;
 }
 
-.learner-scenario-table .launchpad-need-panel td.govuk-table__cell:last-child {
+.launchpad-detail-preview .launchpad-need-panel td.govuk-table__cell:last-child {
   text-align: right;
 }
 
-.learner-scenario-table .launchpad-needs > .govuk-table > tbody > tr > .govuk-table__cell {
+.launchpad-detail-preview .launchpad-needs > .govuk-table > tbody > tr > .govuk-table__cell {
   vertical-align: middle;
 }
 
-.learner-scenario-table .launchpad-score {
+.launchpad-detail-preview .launchpad-score {
   display: inline;
   border: 0;
   background: transparent;
   color: inherit;
 }
 
-.learner-scenario-table .launchpad-needs .launchpad-need-toggle {
+.launchpad-detail-preview .launchpad-needs .launchpad-need-toggle {
   display: block;
   margin-bottom: 0;
   padding-block: 0;
@@ -140,17 +161,89 @@
   transform: rotate(90deg);
 }
 
-.learner-scenario-table__action .govuk-button {
+[data-launchpad-page="scenario"] #learner-history-empty {
+  margin-bottom: 200px;
+}
+
+.learner-history__just-created > .launchpad-session {
+  border: 5px solid var(--govuk-success-colour, #0f7a52);
+}
+
+.learner-history__header [data-session-title] {
+  font-weight: normal;
+}
+
+.learner-history__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
+.learner-history__header .launchpad-session__header {
+  flex: 1 1 20rem;
+  grid-template-rows: 1fr auto;
+  row-gap: 12px;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: start;
+}
+
+.learner-history__header .launchpad-session__title-row {
+  align-self: center;
   margin-bottom: 0;
 }
 
-.learner-scenario-table__reset {
-  float: right;
-  margin-left: 10px;
+#learner-history [data-session-status] {
+  margin-inline-start: 0;
+}
+
+.learner-history__header [aria-expanded="true"] strong {
+  list-style-type: disclosure-open;
+}
+
+.learner-history__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  margin-inline-start: auto;
+}
+
+.learner-history__actions time {
+  color: #505a5f;
+  font-size: 16px;
+}
+
+.learner-history__actions .govuk-button {
+  margin: 0;
+}
+
+.learner-history__actions [hidden],
+.launchpad-session__body .govuk-button[hidden] {
+  display: none;
 }
 
 .learner-scenario-table [data-preview] > .govuk-details__text {
   clear: both;
+}
+
+#learner-history .launchpad-session__body .govuk-button {
+  margin-bottom: 0;
+}
+
+#learner-history .launchpad-session__body:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 5px;
+}
+
+#scenario-heading-actions .learner-scenario-table__buttons {
+  align-items: center;
+  column-gap: 20px;
 }
 
 .learner-scenario-table__buttons {
@@ -162,12 +255,6 @@
 
 .learner-scenario-table [hidden] {
   display: none;
-}
-
-@media (max-width: 40em) {
-  .learner-scenario-table__action {
-    width: 32%;
-  }
 }
 
 .launchpad-help .govuk-details__text .govuk-body {
@@ -270,6 +357,12 @@
 
 #launchpad-delete-scenario {
   align-self: flex-start;
+}
+
+@media (min-width: 40.0625em) {
+  #launchpad-delete-scenario:has(.govuk-link) {
+    align-self: center;
+  }
 }
 
 .training-launchpad-journey .launchpad-button--blue {
@@ -407,6 +500,61 @@
   margin-bottom: 22px;
 }
 
+.launchpad-layout-toggle {
+  appearance: none;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: text;
+  font: inherit;
+  padding: 0;
+  text-align: inherit;
+  width: 100%;
+}
+
+.launchpad-settings-nav:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--govuk-border-colour, #cecece);
+}
+
+.launchpad-settings-nav .moj-sub-navigation {
+  flex: 1 1 auto;
+  margin-bottom: 0;
+}
+
+.launchpad-settings-nav .moj-sub-navigation__list {
+  box-shadow: none;
+}
+
+.launchpad-settings-nav #launchpad-randomise-draft {
+  margin-left: auto;
+}
+
+.launchpad-customise--alternative .launchpad-workspace {
+  display: block;
+  border: 0;
+}
+
+.launchpad-customise--alternative .launchpad-workspace__body {
+  padding: 0;
+}
+
+.launchpad-customise--alternative > .launchpad-customise-header,
+.launchpad-customise--alternative .launchpad-sidebar-intro {
+  display: none;
+}
+
+.launchpad-customise--alternative > .govuk-button-group {
+  border-top: 1px solid var(--launchpad-border);
+  margin-right: 0;
+  padding-top: 20px;
+}
+
 .launchpad-customise-header .govuk-form-group {
   margin-bottom: 0;
 }
@@ -436,6 +584,28 @@
 
 .launchpad-field-heading {
   margin-top: 40px;
+}
+
+.launchpad-field-heading[hidden] {
+  display: none;
+}
+
+#launchpad-customise .govuk-radios--inline > .govuk-radios__divider {
+  font-weight: 700;
+}
+
+@media (min-width: 40.0625em) {
+  .launchpad-customise--alternative #stubbedCrn-hint,
+  .launchpad-customise--alternative .govuk-fieldset:has(> #scenario-flags-hint),
+  .launchpad-customise--alternative .govuk-checkboxes__item:has(> #mocked-needs-item-hint) {
+    max-width: 66.6667%;
+  }
+
+  #launchpad-customise .govuk-radios--inline > .govuk-radios__divider {
+    align-self: center;
+    width: auto;
+    margin: 0 20px 0 0;
+  }
 }
 
 .launchpad-random {
@@ -570,6 +740,19 @@
   cursor: pointer;
 }
 
+.launchpad-session__title-row {
+  grid-column: 1 / -1;
+  margin-bottom: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 10px;
+}
+
+.launchpad-session__title-row [data-session-status] {
+  margin-inline-start: auto;
+}
+
 .launchpad-session__header strong {
   color: var(--launchpad-blue);
   font-size: 19px;
@@ -579,13 +762,24 @@
 .launchpad-session__header--expandable strong {
   display: list-item;
   list-style: disclosure-closed inside;
+  color: var(--govuk-link-colour, #1a65a6);
+  text-decoration: underline;
+  text-decoration-thickness: max(1px, .0625rem);
+  text-underline-offset: .1578em;
+}
+
+summary.launchpad-session__header--expandable:hover [data-session-title],
+.learner-history__header [data-session-title]:hover {
+  color: var(--govuk-link-hover-colour, #0f385c);
+  text-decoration-thickness: max(3px, .1875rem, .12em);
+  text-decoration-skip-ink: none;
 }
 
 .launchpad-session[open] > .launchpad-session__header--expandable strong {
   list-style-type: disclosure-open;
 }
 
-.launchpad-session__header:hover {
+.launchpad-session__header:not(.launchpad-session__header--expandable):hover {
   background-color: var(--launchpad-grey);
 }
 
@@ -605,8 +799,17 @@
   color: #505a5f;
 }
 
+@media (min-width: 761px) {
+  .launchpad-session__header--expandable time {
+    grid-row: 2;
+  }
+
+  .launchpad-session__header--expandable {
+    align-items: end;
+  }
+}
+
 .launchpad-session__body {
-  border-top: 1px solid var(--launchpad-border);
   padding: 20px;
 }
 
@@ -652,6 +855,51 @@
 
 .launchpad-confirm-actions .govuk-button[hidden] {
   display: none;
+}
+
+@media (min-width: 40.0625em) {
+  .launchpad-sessions-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+
+  .launchpad-sessions-heading .govuk-heading-l,
+  .launchpad-sessions-heading .govuk-button {
+    margin-bottom: 0;
+  }
+
+  [data-launchpad-page="sessions"] .launchpad-sessions-heading .govuk-button {
+    transform: translateY(-5px);
+  }
+
+  [data-launchpad-page="scenario"] .launchpad-sessions-heading {
+    margin-bottom: 10px;
+  }
+}
+
+.launchpad-sessions-intro,
+.launchpad-sessions-filter:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.launchpad-sessions-filter,
+.launchpad-sessions-filter select {
+  max-width: 100%;
+}
+
+.launchpad-sessions-intro > p {
+  flex: 1 1 18rem;
+}
+
+.launchpad-sessions-filter {
+  margin-left: auto;
 }
 
 .launchpad-session-actions {

@@ -7,10 +7,21 @@
 {% from "govuk/components/inset-text/macro.njk" import govukInsetText %}
 {% from "govuk/components/radios/macro.njk" import govukRadios %}
 {% from "govuk/components/select/macro.njk" import govukSelect %}
+{% from "moj/components/sub-navigation/macro.njk" import mojSubNavigation %}
 
 {% set launchpadPage = "customise" %}
 {% if launchpadRole == "trainer" %}{% set launchpadCaption = "Trainers" %}{% endif %}
 {% set launchpadTitle = "Edit scenario" if launchpadRole == "learner" else "Customise scenario" %}
+{% set subjectLabel = "Person details" if launchpadRole == "trainer" else "Subject details" %}
+{% set flagsLabel = "Assessment details" if launchpadRole == "trainer" else "Scenario flags" %}
+
+{% macro cancelEdit() %}
+  {% if launchpadRole == "trainer" %}
+    {{ govukButton({ text: "Cancel", href: launchpadBase ~ "/select-a-scenario", classes: "govuk-button--secondary", attributes: { "data-cancel-edit": "" } }) }}
+  {% else %}
+    <a class="govuk-link" href="{{ launchpadBase }}/select-a-scenario" data-cancel-edit>Cancel</a>
+  {% endif %}
+{% endmacro %}
 
 {% macro randomToggle(key, text) %}
   <label class="launchpad-random">
@@ -19,7 +30,7 @@
   </label>
 {% endmacro %}
 
-{% macro input(key, text, type = "text", random = false, hint = "", classes = "launchpad-input") %}
+{% macro input(key, text, type = "text", random = false, hint = "", classes = "launchpad-input", max = null) %}
   {{ govukInput({
     id: key,
     name: key,
@@ -28,7 +39,7 @@
     classes: classes,
     hint: { text: hint } if hint else null,
     formGroup: ({ attributes: { "data-randomise-field": key } } if launchpadRole == "trainer" else { afterInput: { html: randomToggle(key, text) } }) if random else {},
-    attributes: { min: "0" } if type == "number" else ({ pattern: "[0-9]{4}-[0-9]{2}-[0-9]{2}" } if key == "dateOfBirth" else {})
+    attributes: ({ min: "0", max: max } if max and launchpadRole == "trainer" else { min: "0" }) if type == "number" else ({ pattern: "[0-9]{4}-[0-9]{2}-[0-9]{2}" } if key == "dateOfBirth" else {})
   }) }}
 {% endmacro %}
 
@@ -38,7 +49,7 @@
     name: key,
     classes: "govuk-radios--small" ~ (" govuk-radios--inline" if inline else ""),
     fieldset: { legend: { text: text } },
-    hint: { text: hint } if hint else null,
+    hint: ({ text: hint } if hint is string else hint) if hint else null,
     items: choices
   }) }}
 {% endmacro %}
@@ -46,25 +57,34 @@
 {% set yesNo = [{ value: "Yes", text: "Yes" }, { value: "No", text: "No" }] %}
 {% set randomChoice = { value: "Random", text: "Random" } %}
 {% set accessModes = [{ value: "Read and write", text: "Read and write" }, { value: "Read only", text: "Read only" }] %}
+{% from "training-launchpad/includes/score-scales.njk" import scoreScales %}
 {% set needs = [
-  { key: "acc", label: "Accommodation", score: true, max: 6 },
-  { key: "ete", label: "Education, training and employability", score: true, max: 4 },
+  { key: "acc", label: "Accommodation" },
+  { key: "ete", label: "Education, training and employability" },
   { key: "finance", label: "Finance" },
-  { key: "drug", label: "Drug use", score: true, max: 8 },
-  { key: "alcohol", label: "Alcohol use", score: true, max: 4 },
+  { key: "drug", label: "Drug use" },
+  { key: "alcohol", label: "Alcohol use" },
   { key: "health", label: "Health and wellbeing" },
-  { key: "relationships", label: "Personal relationships and community", score: true, max: 6 },
-  { key: "thinking", label: "Thinking, behaviours and attitudes", score: true, max: 10 },
-  { key: "lifestyle", label: "Lifestyle and associates", score: true, max: 6 }
+  { key: "relationships", label: "Personal relationships and community" },
+  { key: "thinking", label: "Thinking, behaviours and attitudes" },
+  { key: "lifestyle", label: "Lifestyle and associates" }
 ] %}
+
+{% block launchpadHeading %}
+  {% if launchpadRole == "trainer" %}
+    <h1 class="govuk-heading-l govuk-!-margin-bottom-2"><button type="button" class="launchpad-layout-toggle" aria-pressed="false" aria-label="Customise scenario: toggle alternative layout">{{ launchpadTitle }}</button></h1>
+  {% else %}
+    {{ super() }}
+  {% endif %}
+{% endblock %}
 
 {% block launchpadContent %}
 {% if launchpadRole == "trainer" %}
-<p class="govuk-body govuk-!-width-two-thirds govuk-!-margin-bottom-2">Customise the settings of this new scenario to add it to your list.</p>
+<p class="govuk-body govuk-!-width-two-thirds govuk-!-margin-bottom-6">Customise the settings of this new scenario to add it to your list.</p>
 {% endif %}
-<form id="launchpad-customise" method="post" autocomplete="off" data-launchpad-interactive hidden>
+<form id="launchpad-customise" method="post" autocomplete="off" data-launchpad-interactive{% if launchpadRole == "trainer" %} data-score-scales="{{ scoreScales | dump | escape }}"{% endif %} hidden>
   {% if launchpadRole == "trainer" %}
-    {% set basedOn %}<strong>This scenario is based on:</strong> <span id="launchpad-customise-base"></span>{% endset %}
+    {% set basedOn %}This new scenario is based on: <strong id="launchpad-customise-base"></strong>{% endset %}
     {{ govukInsetText({ html: basedOn, classes: "govuk-!-margin-top-0 govuk-!-margin-bottom-3" }) }}
   {% endif %}
   <div class="launchpad-customise-header">
@@ -88,21 +108,36 @@
     <div class="govuk-button-group launchpad-actions">
       {% if not launchpadRole %}{{ govukButton({ text: "Create session", name: "action", value: "create" }) }}{% endif %}
       {{ govukButton({ text: "Save as a new scenario", name: "action", value: "save", classes: "govuk-button--secondary" if not launchpadRole else "" }) }}
-      <a class="govuk-link" href="{{ launchpadBase }}/select-a-scenario" data-cancel-edit>Cancel</a>
+      {{ cancelEdit() }}
     </div>
   </div>
-  {% set randomiseLabel = "Randomise all settings" if launchpadRole == "trainer" else "Randomise all details" %}
+  {% set randomiseLabel = "Randomise all details" %}
   {% set randomiseButton = govukButton({ text: randomiseLabel, type: "button", classes: "launchpad-button--blue " ~ ("govuk-!-width-full govuk-!-margin-bottom-3" if launchpadRole == "trainer" else "govuk-!-margin-bottom-0"), attributes: { id: "launchpad-randomise-draft" } }) %}
   {% if launchpadRole != "trainer" %}<p class="govuk-body-s">Based on: <strong id="launchpad-customise-base"></strong></p>{% endif %}
+  {% if launchpadRole == "trainer" %}
+    <div class="launchpad-settings-nav" hidden>
+      {{ mojSubNavigation({
+        label: "Scenario settings",
+        items: [
+          { text: "Scenario", href: "#launchpad-settings-scenario", active: true },
+          { text: "Person", href: "#launchpad-settings-subject" },
+          { text: "Identifiers", href: "#launchpad-settings-identifiers" },
+          { text: "Criminogenic needs", href: "#launchpad-settings-needs" },
+          { text: "Assessment", href: "#launchpad-settings-flags" },
+          { text: "Practitioner", href: "#launchpad-settings-practitioner" }
+        ]
+      }) }}
+    </div>
+  {% endif %}
   <div class="launchpad-workspace">
     <aside class="launchpad-workspace__sidebar" aria-labelledby="launchpad-settings-title">
       <h2 class="govuk-heading-s" id="launchpad-settings-title">Scenario settings</h2>
       {% if launchpadRole == "trainer" %}{{ randomiseButton }}{% endif %}
       <ul class="govuk-list">
         {% for item in [
-          { key: "subject", label: "Subject details", hint: "Name, date of birth, identifiers" },
+          { key: "subject", label: subjectLabel, hint: "Name, date of birth, identifiers" },
           { key: "needs", label: "Criminogenic needs", hint: "Need scores and links to harm" },
-          { key: "flags", label: "Scenario flags", hint: "Features and situations" },
+          { key: "flags", label: flagsLabel, hint: "Features and situations" },
           { key: "practitioner", label: "Practitioner details", hint: "Access and identity" }
         ] %}
           <li>
@@ -114,18 +149,30 @@
       </ul>
     </aside>
     <div class="launchpad-workspace__body">
+      {% if launchpadRole == "trainer" %}
+        <section id="launchpad-settings-scenario" hidden>
+          <h2 class="govuk-heading-m">Scenario details</h2>
+        </section>
+      {% endif %}
       <section id="launchpad-settings-subject">
         {% if launchpadRole == "learner" %}
         <div class="launchpad-customise-header">
-          <h2 class="govuk-heading-m govuk-!-margin-bottom-0">Subject details</h2>
+          <h2 class="govuk-heading-m govuk-!-margin-bottom-0">{{ subjectLabel }}</h2>
           {{ randomiseButton }}
         </div>
         {% else %}
-        <h2 class="govuk-heading-m">Subject details</h2>
+        <h2 class="govuk-heading-m">{{ subjectLabel }}</h2>
         {% endif %}
-        <p class="govuk-body">Set the details of the fictional person on probation or in prison. {% if launchpadRole == "trainer" %}Enter your own details or select “{{ randomiseLabel }}”, then edit the values before saving.{% else %}Select “Random” next to a field to get a new value each time you create a session.{% endif %}</p>
-        <h3 class="govuk-heading-s launchpad-field-heading">Personal information</h3>
-        {{ input("givenName", "Given name", "text", true) }}
+        <div class="launchpad-sidebar-intro">
+          {% if launchpadRole == "trainer" %}
+            <p class="govuk-body">Set the details of a fictional person on probation or in prison.</p>
+            <p class="govuk-body">Edit the details or select '{{ randomiseLabel }}'.</p>
+          {% else %}
+            <p class="govuk-body">Set the details of the fictional person on probation or in prison. Select “Random” next to a field to get a new value each time you create a session.</p>
+          {% endif %}
+          <h3 class="govuk-heading-s launchpad-field-heading">Personal information</h3>
+        </div>
+        {{ input("givenName", "First name" if launchpadRole == "trainer" else "Given name", "text", true) }}
         {{ input("familyName", "Family name", "text", true) }}
         {% if launchpadRole == "trainer" %}
           {{ govukDateInput({
@@ -158,7 +205,8 @@
         {{ radios("location", "Location", [{ value: "Community", text: "Community" }, { value: "Prison", text: "Prison" }, randomChoice]) }}
         {{ radios("sexuallyMotivatedOffenceHistory", "Sexually motivated offence history", yesNo.concat([randomChoice])) }}
         <h3 class="govuk-heading-s launchpad-field-heading">Identifiers</h3>
-        {{ input("crn", "CRN", "text", true, "Case reference number (nDelius)") }}
+        <div data-identifier-fields>
+        {{ input("crn", "Case reference number (CRN)" if launchpadRole == "trainer" else "CRN", "text", true, "This comes from nDelius" if launchpadRole == "trainer" else "Case reference number (nDelius)") }}
         {{ radios("stubbedCrn", "Stubbed CRN", [
           { value: "None", text: "None" },
           { value: "X444444", text: "X444444", hint: { text: "Tier B confirmed. Standard supervision phase, early engagement complete." } },
@@ -168,21 +216,33 @@
           { value: "X888888", text: "X888888", hint: { text: "Tier B confirmed. No supervision package." } },
           { value: "X555555", text: "X555555", hint: { text: "Tier C provisional. In-flight case, OASys review not started." } },
           { value: "X111111", text: "X111111", hint: { text: "Tier B confirmed. In-flight case, OASys review started but not finished." } }
-        ], "Replaces the CRN above with a shared test CRN that has fixed data in local, dev and test, so the About and supervision package pages show that data instead of calling the real services. If you pick one, Sentence Plan shows its canned criminogenic needs, not the ones you set on the Criminogenic Needs tab. The launcher never changes their data.", false) }}
+        ], { html: "Replaces the CRN above with a shared test CRN that has fixed data in local, dev and test, so the About and supervision package pages show that data instead of calling the real services." ~ ("<br>" if launchpadRole == "trainer" else " ") ~ "If you pick one, Sentence Plan shows its canned criminogenic needs, not the ones you set on the Criminogenic Needs tab. The launcher never changes their data." }, false) }}
         {% if launchpadRole == "trainer" %}
           {{ input("pnc", "Police National Computer (PNC) number", "text", true) }}
         {% else %}
           {{ input("pnc", "PNC", "text", true, "Police National Computer (PNC) number", "launchpad-input launchpad-input--wide") }}
         {% endif %}
         {{ input("oasysAssessmentPk", "OASys assessment PK", "text", true, "The 7-digit OASys assessment ID") }}
-        {% set versionHint = "Leave blank to use the current version" %}
-        {{ input("sentencePlanVersion", "Sentence plan version", "text", true, versionHint) }}
-        {{ input("sanAssessmentVersion", "SAN Assessment Version", "text", true, versionHint if launchpadRole == "trainer" else "Unix timestamp in milliseconds (leave blank for current version)") }}
+        {% if launchpadRole != "trainer" %}
+          {{ input("sentencePlanVersion", "Sentence plan version", "text", true, "Leave blank to use the current version") }}
+          {{ input("sanAssessmentVersion", "SAN Assessment Version", "text", true, "Unix timestamp in milliseconds (leave blank for current version)") }}
+        {% endif %}
+        </div>
       </section>
 
+      {% if launchpadRole == "trainer" %}
+        <section id="launchpad-settings-identifiers" hidden>
+          <h2 class="govuk-heading-m">Identifiers</h2>
+        </section>
+      {% endif %}
       <section id="launchpad-settings-needs" hidden>
         <h2 class="govuk-heading-m">Criminogenic needs</h2>
-        <p class="govuk-body">Set the criminogenic need scores and flags for this scenario. Open each need area to change its values. Select "Random" to get a new value each time a session is started.</p>
+        {% if launchpadRole == "trainer" %}
+          <p class="govuk-body launchpad-sidebar-intro">Set the criminogenic need scores for this scenario.<br>
+            Select 'Random' to use a new value for each new session.</p>
+        {% else %}
+          <p class="govuk-body">Set the criminogenic need scores and flags for this scenario. Open each need area to change its values. Select "Random" to get a new value each time a session is started.</p>
+        {% endif %}
         {{ govukCheckboxes({
           idPrefix: "mocked-needs",
           name: "mockedNeeds",
@@ -197,22 +257,29 @@
           ]
         }) }}
         {% for need in needs %}
-          <details class="govuk-details" open>
+          <details class="govuk-details"{% if launchpadRole != "trainer" %} open{% endif %}>
             <summary class="govuk-details__summary"><span class="govuk-details__summary-text">{{ need.label }}</span></summary>
             <div class="govuk-details__text">
               {{ radios(need.key + "Harm", "Linked to harm", yesNo.concat([randomChoice])) }}
               {{ radios(need.key + "Reoffending", "Linked to reoffending", yesNo.concat([randomChoice])) }}
               {{ radios(need.key + "Strengths", "Strengths", yesNo.concat([randomChoice])) }}
               {{ radios(need.key + "Threshold", "High scoring (threshold)", yesNo.concat([randomChoice])) }}
-              {% if need.score %}{{ input(need.key + "Score", "Score", "number", true, "Enter a number from 0 to " ~ need.max, "launchpad-input launchpad-score-input") }}{% endif %}
+              {% if scoreScales[need.key] %}{{ input(need.key + "Score", "Score", "number", true, "Enter a number from 0 to " ~ scoreScales[need.key], "launchpad-input launchpad-score-input", scoreScales[need.key]) }}{% endif %}
             </div>
           </details>
         {% endfor %}
       </section>
 
       <section id="launchpad-settings-flags" hidden>
-        <h2 class="govuk-heading-m">Scenario flags</h2>
-        <p class="govuk-body">Flags switch on features or situations for this scenario. They change how Sentence Plan or Strengths and needs behaves in the session.</p>
+        <h2 class="govuk-heading-m">{{ flagsLabel }}</h2>
+        {% if launchpadRole == "trainer" %}
+          <p class="govuk-body launchpad-sidebar-intro">Change how Sentence Plan (SP) or Strengths and needs (SAN) behave in the scenario.</p>
+          {% set versions = [{ value: "Version 1", text: "Version 1", checked: true }, { value: "Version 2", text: "Version 2" }, randomChoice, { divider: "OR" }, { value: "Do not include", text: "Do not include" }] %}
+          {{ radios("sentencePlanVersion", "Sentence Plan (SP) version", versions) }}
+          {{ radios("sanAssessmentVersion", "Strengths and Needs (SAN) version", versions) }}
+        {% else %}
+          <p class="govuk-body">Flags switch on features or situations for this scenario. They change how Sentence Plan or Strengths and needs behaves in the session.</p>
+        {% endif %}
         {% set mergeOldPkHtml %}
           {{ govukInput({
             id: "mergeOldPk",
@@ -258,15 +325,15 @@
         <p class="govuk-body">These details identify the practitioner using the training session.{% if launchpadRole != "trainer" %} Select "Random" next to a field to get a new value each time a session is started.{% endif %}</p>
         {{ input("practitionerIdentifier", "Practitioner identifier", "text", true, "A unique ID for the practitioner, such as a staff code", "launchpad-input launchpad-practitioner-input") }}
         {{ input("practitionerDisplayName", "Display name", "text", true, "Name shown in the target application", "launchpad-input launchpad-practitioner-input") }}
-        {{ radios("accessMode", "Access mode", accessModes.concat([randomChoice]), "Whether the practitioner can change the assessment or only view it", false) }}
-        {{ radios("planAccessMode", "Plan access mode", accessModes.concat([randomChoice]), "Whether the practitioner can change the plan or only view it", false) }}
+        {{ radios("accessMode", "Access mode", accessModes.concat([randomChoice]), "Whether the practitioner can change the assessment or only view it", launchpadRole == "trainer") }}
+        {{ radios("planAccessMode", "Plan access mode", accessModes.concat([randomChoice]), "Whether the practitioner can change the plan or only view it", launchpadRole == "trainer") }}
       </section>
     </div>
   </div>
   {% if launchpadRole == "learner" or launchpadRole == "trainer" %}
     <div class="govuk-button-group">
       {{ govukButton({ text: "Save as a new scenario", name: "action", value: "save" }) }}
-      <a class="govuk-link" href="{{ launchpadBase }}/select-a-scenario" data-cancel-edit>Cancel</a>
+      {{ cancelEdit() }}
     </div>
   {% else %}
     {{ govukButton({ text: "Create session", name: "action", value: "create" }) }}

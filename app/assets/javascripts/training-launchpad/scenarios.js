@@ -8,6 +8,8 @@ const pncSuffixes = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 const randomNumber = (max) => Math.floor(Math.random() * max)
 const number = (min, max) => min + randomNumber(max - min + 1)
 const pick = (values) => values[randomNumber(values.length)]
+export const versionKeys = ['sentencePlanVersion', 'sanAssessmentVersion']
+const mockVersion = value => value === 'Random' ? pick(['Version 1', 'Version 2']) : ''
 
 const mockFields = {
   givenName: () => pick(firstNames),
@@ -19,22 +21,34 @@ const mockFields = {
   gender: () => pick(['Male', 'Female', 'Not specified']),
   location: () => pick(['Community', 'Prison']),
   sexuallyMotivatedOffenceHistory: () => pick(['Yes', 'No']),
-  sentencePlanVersion: () => '',
-  sanAssessmentVersion: () => '',
+  sentencePlanVersion: mockVersion,
+  sanAssessmentVersion: mockVersion,
   practitionerIdentifier: () => `DEMO-P${number(100, 999)}`,
   practitionerDisplayName: () => `Demo practitioner ${number(10, 99)}`
 }
 
-export function randomiseFields (fields, keys = Object.keys(mockFields)) {
+export function randomiseFields (fields, keys = Object.keys(mockFields), scoreScales) {
   const randomised = { ...fields }
   for (const key of keys) {
     if (Object.hasOwn(mockFields, key)) {
-      randomised[key] = mockFields[key]()
+      randomised[key] = mockFields[key](fields[key])
     } else if (key.endsWith('Score')) {
-      randomised[key] = String(randomNumber(11))
+      randomised[key] = String(number(0, scoreScales?.[key.slice(0, -5)] ?? 10))
     }
   }
   return randomised
+}
+
+export function samplePersonFields (fields, sequence) {
+  return {
+    ...fields,
+    givenName: firstNames[(sequence - 1) % firstNames.length],
+    familyName: `Example ${100 + sequence}`,
+    crn: `DEMO-${200000 + sequence}`,
+    stubbedCrn: 'None',
+    pnc: `1993/${5000000 + sequence}A`,
+    oasysAssessmentPk: String(4000000 + sequence)
+  }
 }
 
 export const needs = [
@@ -105,16 +119,29 @@ export const exampleSessions = [
   ['san-prison', '2026-12-03T14:29:00'],
   ['private-beta', '2026-12-01T15:12:00'],
   ['private-beta', '2026-11-30T09:06:00'],
-  ['private-beta', '2026-06-30T11:15:00'],
-  ['default', '2026-06-30T11:14:00'],
-  ['default', '2026-06-29T15:28:00']
-].map(([presetId, createdAt], i) => {
+  ['private-beta', '2026-06-30T11:15:00', true],
+  ['default', '2026-06-30T11:14:00', true],
+  ['default', '2026-06-29T15:28:00', true]
+].map(([presetId, createdAt, completed = false], i) => {
   const { fields, flags, services } = presets.find(({ id }) => id === presetId)
   return {
     id: `example-${i + 1}`,
     createdAt,
+    completed,
     fields: { ...fields, givenName: firstNames[i], familyName: `Example ${i + 1}`, crn: `DEMO-10001${i}` },
     flags,
     services
   }
 })
+
+export const additionalTrainerSessions = presets.filter(({ id }) =>
+  ['national-rollout', 'entrant-training', 'pom', 'san-community'].includes(id)
+).flatMap((scenario, i) => ['Not started', 'In progress', 'Completed'].map((status, j) => ({
+  id: `trainer-${scenario.id}-sample-${j + 1}`,
+  scenarioId: scenario.id,
+  createdAt: `2026-11-${28 - j * 4 - i}T10:00:00Z`,
+  status,
+  fields: samplePersonFields(scenario.fields, 101 + i * 3 + j),
+  flags: scenario.flags,
+  services: scenario.services
+})))
