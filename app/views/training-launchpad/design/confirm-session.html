@@ -1,0 +1,21 @@
+{% extends "training-launchpad/layout.njk" %}
+{% from "govuk/components/button/macro.njk" import govukButton %}
+{% set launchpadPage = sessionAction %}
+{% set deleteAll = sessionAction == "delete-all-sessions" %}
+{% set verb = "reset" if sessionAction == "reset-session" else "delete" %}
+{% set launchpadTitle = "Are you sure you want to delete all sessions for this scenario?" if deleteAll else "Are you sure you want to " ~ verb ~ " this session?" %}
+
+{% block launchpadContent %}
+<div id="learner-session-confirmation" hidden>
+  <p class="govuk-body" id="learner-session-person"></p>
+  {% if deleteAll %}
+    <p class="govuk-body">This will permanently delete the latest session and its session history for this scenario. Sessions for other scenarios will not change.</p>
+  {% else %}
+    <p class="govuk-body">{{ "This will permanently delete this session. No other sessions will change." if verb == "delete" else "This will mark this session as Not started. It will stay in your session list and no other sessions will change." }}</p>
+  {% endif %}
+  <div class="govuk-button-group launchpad-confirm-actions">
+    {{ govukButton({ text: "Yes, delete all sessions" if deleteAll else "Yes, " ~ verb ~ " session", type: "button", classes: "govuk-button--warning", attributes: { id: "learner-confirm-action" } }) }}
+    {{ govukButton({ text: "Cancel", href: launchpadBase ~ "/select-a-scenario", classes: "govuk-button--secondary", attributes: { id: "learner-cancel-action" } }) }}
+  </div>
+</div>
+{% endblock %}

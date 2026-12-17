@@ -1,11 +1,11 @@
-{% extends "training-launchpad/select-a-scenario.html" %}
+{% extends "training-launchpad/dev/select-a-scenario.html" %}
 {% from "moj/components/sub-navigation/macro.njk" import mojSubNavigation %}
 
 {% set launchpadCaption = "Learners" %}
 
 {% block launchpadBeforeHeading %}
 {% set showDismissLink = true %}
-{% include "training-launchpad/includes/confirmation.njk" %}
+{% include "training-launchpad/dev/includes/confirmation.njk" %}
 {% endblock %}
 
 {% block scenarioHelp %}{% endblock %}

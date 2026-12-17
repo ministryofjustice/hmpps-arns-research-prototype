@@ -960,6 +960,10 @@ $desktop: 48.0625em;
     background: #d2e2f1;
   }
 
+  &__start-card--dev {
+    background: #eee6f5;
+  }
+
   &__start-card-header {
     display: flex;
     align-items: center;

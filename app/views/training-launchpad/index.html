@@ -15,8 +15,8 @@
   <link rel="stylesheet" href="/public/stylesheets/training-launchpad-research.css">
 {% endblock %}
 
-{% macro launchpadCard(label, date, startHref, blueBackground = false, showKeyChangesHeading = true, notes = "Prototype notes will be added here.") %}
-<div class="assessment-research-prototypes__start-card{% if blueBackground %} assessment-research-prototypes__start-card--training{% endif %}">
+{% macro launchpadCard(label, date, startHref, cardModifier = "", showKeyChangesHeading = true, notes = "Prototype notes will be added here.") %}
+<div class="assessment-research-prototypes__start-card{% if cardModifier %} assessment-research-prototypes__start-card--{{ cardModifier }}{% endif %}">
   <div class="assessment-research-prototypes__start-card-header">
     <strong class="govuk-tag assessment-research-prototypes__title-tag assessment-research-prototypes__title-tag--prototype">{{ label }} prototype</strong>
     <div class="assessment-research-prototypes__title-tags">
@@ -48,7 +48,7 @@
 <div class="assessment-home-header assessment-home-header--with-back-link">
   <span class="govuk-caption-xl">Prototypes</span>
   <h1 class="govuk-heading-xl assessment-home-title">Training launchpad</h1>
-  <p class="govuk-hint assessment-home-hint">Reference prototype, research findings and design prototype</p>
+  <p class="govuk-hint assessment-home-hint">Reference prototype, research findings, design prototype and dev prototype</p>
 </div>
 
 {% set researchPanel %}
@@ -63,7 +63,8 @@
   items: [
     { id: "reference", label: "Reference", panel: { html: launchpadCard("Reference", "8 Dec 2026", "/training-launchpad/select-a-scenario", showKeyChangesHeading = false, notes = "This prototype is a replica of the training environment. It has been created as a reference-only prototype for research purposes.") } },
     { id: "research", label: "Research", panel: { html: researchPanel, attributes: { tabindex: "0" } } },
-    { id: "design", label: "Design", panel: { html: launchpadCard("Design", "Dec 2026", "/training-launchpad/design/home", blueBackground = true, notes = "Separate routes for learners to use training sessions and trainers to manage scenarios.") } }
+    { id: "design", label: "Design", panel: { html: launchpadCard("Design", "Dec 2026", "/training-launchpad/design/home", cardModifier = "training", notes = "Separate routes for learners to use training sessions and trainers to manage scenarios.") } },
+    { id: "dev", label: "Dev", panel: { html: launchpadCard("Dev", "Dec 2026", "/training-launchpad/dev/trainer/select-a-scenario", cardModifier = "dev", notes = "This Dev prototype is an illustrative view of the January 2027 release (Release 1).") } }
   ]
 }) }}
 
