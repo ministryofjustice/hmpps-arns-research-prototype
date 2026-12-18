@@ -235,7 +235,7 @@ const applyProgress = (session) => {
     if (!document.querySelector('[data-oa-page], [data-oa-summary], [data-oa-victim-details]')) return
     tag.textContent = label
     tag.classList.toggle('govuk-tag--light-blue', complete)
-    tag.classList.toggle('govuk-tag--light-grey', !complete)
+    tag.classList.toggle('govuk-tag--grey', !complete)
   })
   document.querySelectorAll('[data-san-status-text]').forEach((node) => {
     node.textContent = label

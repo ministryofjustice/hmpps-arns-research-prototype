@@ -142,15 +142,6 @@ const concernSeen = (session, step) => {
   return true
 }
 
-const concernTriggerChanged = (previous, next, step) => {
-  if (step === 'location') return (previous.locationSuitable === 'no') !== (next.locationSuitable === 'no')
-  if (step === 'suitable') {
-    const needs = (value) => ['yes-concerns', 'no'].includes(value)
-    return needs(previous.accommodationSuitable) !== needs(next.accommodationSuitable)
-  }
-  return false
-}
-
 const stepParam = () => new URLSearchParams(window.location.search).get('step') || ''
 
 const stepHref = (page, step, options = {}) => {
@@ -219,9 +210,9 @@ const backHrefForDetail = (session, route, step) => {
   return stepHref('accommodation-details', previous)
 }
 
-const continueAfterDetail = (previous, next, route, step) => {
+const continueAfterDetail = (next, route, step) => {
   const concern = followOnConcern(next, route, step)
-  if (concern && (!fromSummary() || concernTriggerChanged(previous, next, step) || !concernSeen(next, step))) {
+  if (concern && (!fromSummary() || !concernSeen(next, step))) {
     window.location.assign(stepHref('accommodation-concerns', concern, { fromSummary: fromSummary() }))
     return
   }
@@ -621,8 +612,10 @@ const readStepAnswers = (step) => {
   return {}
 }
 
-const patchForStep = (step, answers) => {
+const patchForStep = (step, answers, previous) => {
   const patch = { ...answers, accommodationComplete: false }
+  if (step === 'suitable' && previous.accommodationSuitable !== answers.accommodationSuitable) patch.suitabilityConcernsSeen = false
+  if (step === 'location' && previous.locationSuitable !== answers.locationSuitable) patch.locationConcernsSeen = false
   if (step === 'release-plans' && answers.releasePlans !== 'yes') {
     const empty = emptyDetailAnswers()
     for (const key of ['livingWith', 'livingPartnerDetails', 'livingOtherDetails', 'locationSuitable', 'locationReasons', 'locationOtherDetails', 'accommodationSuitable', 'suitabilityReasons', 'suitabilityOtherDetails', 'locationConcernsSeen', 'suitabilityConcernsSeen']) {
@@ -976,10 +969,10 @@ const initSanAccommodation = () => {
       return
     }
     clearErrors()
-    const patch = patchForStep(step, answers)
+    const patch = patchForStep(step, answers, previous)
     setSanSession(patch)
     const next = { ...previous, ...patch }
-    continueAfterDetail(previous, next, accommodationRoute(next), step)
+    continueAfterDetail(next, accommodationRoute(next), step)
   })
 
   const concernsForm = document.getElementById('san-accommodation-concerns-form')

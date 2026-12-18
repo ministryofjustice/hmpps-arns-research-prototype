@@ -57,13 +57,11 @@
           <h3 class="govuk-heading-m govuk-!-margin-bottom-2">Scenario details</h3>
           {% include "training-launchpad/includes/detail-navigation.njk" %}
           <div data-details></div>
-          <div class="govuk-button-group launchpad-actions" data-delete hidden>
-            {% if launchpadRole == "trainer" %}
+          {% if launchpadRole == "trainer" %}
+            <div class="govuk-button-group launchpad-actions" data-delete hidden>
               {{ govukButton({ text: "Delete scenario", href: launchpadBase ~ "/delete-scenario", classes: "govuk-button--warning", attributes: { "data-delete-link": "" } }) }}
-            {% else %}
-              {{ govukButton({ text: "Delete scenario", type: "button", classes: "govuk-button--warning" }) }}
-            {% endif %}
-          </div>
+            </div>
+          {% endif %}
         </div>
       </details>
     </td>

@@ -7,11 +7,7 @@
 $tablet: 40.0625em;
 $desktop: 48.0625em;
 
-// GOV.UK Frontend 6 removed pale tag colours. Restore them for assessment status.
-.govuk-tag--light-grey {
-  color: govuk-colour("black", $variant: "tint-25");
-  background-color: govuk-colour("black", $variant: "tint-95");
-}
+// Retain the pale blue assessment status colour.
 
 .govuk-tag--light-blue {
   color: govuk-colour("blue", $variant: "shade-50");

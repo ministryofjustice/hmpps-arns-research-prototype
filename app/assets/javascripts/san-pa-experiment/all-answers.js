@@ -141,7 +141,7 @@ const renderSection = (element, sectionKey, session, renderSummary, questionsCom
   const markedComplete = !!session[completeKeys[sectionKey]]
   status.textContent = markedComplete ? 'Complete' : 'Incomplete'
   status.classList.toggle('govuk-tag--light-blue', markedComplete)
-  status.classList.toggle('govuk-tag--light-grey', !markedComplete)
+  status.classList.toggle('govuk-tag--grey', !markedComplete)
 
   if (!questionsComplete(session)) return
 

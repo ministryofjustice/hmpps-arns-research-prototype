@@ -8,7 +8,7 @@
       {% if pageHeadingHtml %}{{ pageHeadingHtml | safe }}{% else %}{{ pageHeading | default("Reoffending predictors assessment") }}{% endif %}{% if statusTag %}<span class="govuk-visually-hidden">, {{ statusTag }}</span>{% endif %}
     </h2>
     {% if statusTag %}
-    <strong class="govuk-tag {% if statusTag == 'Complete' %}govuk-tag--light-blue{% else %}govuk-tag--light-grey{% endif %} assessment-layout__status-tag assessment-layout__status-tag--visible" aria-hidden="true">{{ statusTag }}</strong>
+    <strong class="govuk-tag {% if statusTag == 'Complete' %}govuk-tag--light-blue{% else %}govuk-tag--grey{% endif %} assessment-layout__status-tag assessment-layout__status-tag--visible" aria-hidden="true">{{ statusTag }}</strong>
     {% endif %}
   </div>
   {% if pageSubheadingHtml or pageSubheading %}

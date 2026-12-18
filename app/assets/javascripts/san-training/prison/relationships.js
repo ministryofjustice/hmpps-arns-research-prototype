@@ -416,7 +416,7 @@ const relationshipRows = (session) => {
 
   if (needsCoercive(session) && session.relationshipsCoercive) {
     rows.push(summaryRow(
-      'Is there evidence that Alex has used controlling or coercive behaviour?',
+      'Is there evidence that Alex has perpetrated controlling or coercive behaviour?',
       answerLines(labelled(YES_NO, session.relationshipsCoercive), session.relationshipsCoerciveDetails),
       summaryChangeHref('personal-relationships-domestic-abuse', 'relationships-coercive')
     ))
@@ -1015,7 +1015,7 @@ const validateCoercive = (answers) => {
     return [{
       group: 'relationships-coercive',
       href: '#relationships-coercive',
-      text: 'Select if there is evidence that Alex has used controlling or coercive behaviour'
+      text: 'Select if there is evidence that Alex has perpetrated controlling or coercive behaviour'
     }]
   }
   if (answers.relationshipsCoercive === 'yes' && !answers.relationshipsCoerciveDetails) {

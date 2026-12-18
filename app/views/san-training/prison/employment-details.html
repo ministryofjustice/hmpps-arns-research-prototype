@@ -20,11 +20,10 @@
   </div>
 
   <div class="govuk-form-group" data-ee-question="history" data-san-error-group="history" hidden>
-    <fieldset class="govuk-fieldset" id="history" aria-describedby="history-hint">
+    <fieldset class="govuk-fieldset" id="history">
       <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
         <h2 class="govuk-fieldset__heading">What was Alex's employment history before custody?</h2>
       </legend>
-      <div id="history-hint" class="govuk-hint">Include their current employment.</div>
       <div class="govuk-radios" data-module="govuk-radios">
         {% set historyOptions = [
           { id: "continuous", label: "Continuous employment history", hint: "They may have had a break in employment due to things like redundancy, illness or caring for a family member." },
@@ -90,10 +89,11 @@
   </div>
 
   <div class="govuk-form-group" data-ee-question="skills" data-san-error-group="skills" hidden>
-    <fieldset class="govuk-fieldset" id="skills">
+    <fieldset class="govuk-fieldset" id="skills" aria-describedby="skills-hint">
       <legend class="govuk-fieldset__legend govuk-fieldset__legend--m">
         <h2 class="govuk-fieldset__heading">How would you describe Alex's skills for work?</h2>
       </legend>
+      <div id="skills-hint" class="govuk-hint">This includes any skills gained in custody.</div>
       <div class="govuk-radios" data-module="govuk-radios">
         {% set skillOptions = [
           { id: "strong", label: "Strong work-related skills", hint: "Has completed training, work experience or transferable skills that could help them get or keep a job." },

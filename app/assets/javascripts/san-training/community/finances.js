@@ -47,7 +47,7 @@ const INCOME_LABELS = {
   undeclared: 'Undeclared (includes cash in hand)',
   'work-benefits': 'Work related benefits',
   other: 'Other',
-  none: 'No current source of money'
+  none: 'No money'
 }
 
 const needsOverreliant = (session) => Array.isArray(session.financeIncome) && session.financeIncome.includes('family')

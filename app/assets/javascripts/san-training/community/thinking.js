@@ -73,7 +73,7 @@ const QUESTIONS = [
     significant: 'Yes, regularly'
   }],
   ['thinkingSupervision', 'supervision', 'thinking_supervision', 'Are there indications Alex is willing to engage positively with their sentence?', 'Select if there are indications Alex is willing to engage positively with their sentence', {
-    significant: 'Yes',
+    significant: 'Significant indications',
     some: 'Some indications',
     none: 'No indications'
   }],

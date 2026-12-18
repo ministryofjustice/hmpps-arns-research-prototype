@@ -234,6 +234,10 @@ const helpQuestion = (session) => hasRecentHelpContext(session)
 
 const helpPage = (session) => hasRecentHelpContext(session) ? 'drugs-help.html' : 'drugs-help-past.html'
 
+const afterSummaryEdit = (previous, next) => helpPage(previous) === helpPage(next)
+  ? 'drugs-summary.html'
+  : `${helpPage(next)}?from=summary`
+
 const custodyDrugIndicationsQuestion = 'Are there any indications Alex has used drugs in custody?'
 
 const helpAnswered = (session) => {
@@ -1377,7 +1381,7 @@ const initDrugs = () => {
       : []
     setSanSession({ ...answers, drugLastUsed, extraDrugs: otherExtras, drugComplete: false })
     const next = getSanSession()
-    window.location.assign(fromSummary() && beforeAnswered(next) ? 'drugs-summary.html' : 'drugs-when.html')
+    window.location.assign(fromSummary() && beforeAnswered(next) ? afterSummaryEdit(previous, next) : 'drugs-when.html')
   })
 
   const whenForm = document.getElementById('san-drugs-when-form')
@@ -1410,7 +1414,7 @@ const initDrugs = () => {
       drugComplete: false
     })
     const next = getSanSession()
-    window.location.assign(fromSummary() && beforeAnswered(next) ? 'drugs-summary.html' : 'drugs-before.html')
+    window.location.assign(fromSummary() && beforeAnswered(next) ? afterSummaryEdit(previous, next) : 'drugs-before.html')
   })
 
   const beforeForm = document.getElementById('san-drugs-before-form')
@@ -1436,7 +1440,8 @@ const initDrugs = () => {
       window.location.assign('drugs-injected.html')
       return
     }
-    window.location.assign(fromSummary() ? 'drugs-summary.html' : helpPage(getSanSession()))
+    const next = getSanSession()
+    window.location.assign(fromSummary() ? afterSummaryEdit(current, next) : helpPage(next))
   })
 
   const injectedForm = document.getElementById('san-drugs-injected-form')
@@ -1451,7 +1456,8 @@ const initDrugs = () => {
     }
     clearErrors()
     setSanSession({ ...answers, drugComplete: false })
-    window.location.assign(fromSummary() ? 'drugs-summary.html' : helpPage(getSanSession()))
+    const next = getSanSession()
+    window.location.assign(fromSummary() ? afterSummaryEdit(current, next) : helpPage(next))
   })
 
   const helpForm = document.getElementById('san-drugs-help-form')
