@@ -12,7 +12,7 @@
       </h1>
       <div class="assessment-service-header__actions">
         {% if statusTag %}
-        <strong class="govuk-tag {% if statusTag == 'Complete' %}govuk-tag--light-blue{% else %}govuk-tag--light-grey{% endif %} assessment-layout__status-tag" aria-hidden="true">{{ statusTag }}</strong>
+        <strong class="govuk-tag {% if statusTag == 'Complete' %}govuk-tag--light-blue{% else %}govuk-tag--grey{% endif %} assessment-layout__status-tag" aria-hidden="true">{{ statusTag }}</strong>
         {% endif %}
         {% include returnToOasysButtonInclude | default("includes/03/return-to-oasys-button.html") %}
       </div>

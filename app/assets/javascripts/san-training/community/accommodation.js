@@ -161,15 +161,6 @@ const concernSeen = (session, step) => {
   return true
 }
 
-const concernTriggerChanged = (previous, next, step) => {
-  if (step === 'location') return (previous.locationSuitable === 'no') !== (next.locationSuitable === 'no')
-  if (step === 'suitable') {
-    const needs = (value) => value === 'yes-concerns' || value === 'no'
-    return needs(previous.accommodationSuitable) !== needs(next.accommodationSuitable)
-  }
-  return false
-}
-
 const stepParam = () => new URLSearchParams(window.location.search).get('step') || ''
 
 const stepHref = (page, step, options = {}) => {
@@ -237,9 +228,9 @@ const backHrefForDetail = (session, route, step) => {
   return stepHref('accommodation-details', previous)
 }
 
-const continueAfterDetail = (previous, next, route, step) => {
+const continueAfterDetail = (next, route, step) => {
   const concern = followOnConcern(next, route, step)
-  if (concern && (!fromSummary() || concernTriggerChanged(previous, next, step) || !concernSeen(next, step))) {
+  if (concern && (!fromSummary() || !concernSeen(next, step))) {
     window.location.assign(stepHref('accommodation-concerns', concern, { fromSummary: fromSummary() }))
     return
   }
@@ -656,8 +647,10 @@ const readStepAnswers = (step) => {
   return {}
 }
 
-const patchForStep = (step, answers) => {
+const patchForStep = (step, answers, previous) => {
   const patch = { ...answers, accommodationComplete: false }
+  if (step === 'suitable' && previous.accommodationSuitable !== answers.accommodationSuitable) patch.suitabilityConcernsSeen = false
+  if (step === 'location' && previous.locationSuitable !== answers.locationSuitable) patch.locationConcernsSeen = false
   if (step === 'location' && answers.locationSuitable !== 'no') {
     patch.locationReasons = []
     patch.locationOtherDetails = ''
@@ -1022,9 +1015,9 @@ const initSanAccommodation = () => {
       return
     }
     clearErrors()
-    const patch = patchForStep(step, answers)
+    const patch = patchForStep(step, answers, previous)
     setSanSession(patch)
-    continueAfterDetail(previous, { ...previous, ...patch }, route, step)
+    continueAfterDetail({ ...previous, ...patch }, route, step)
   })
 
   const concernsForm = document.getElementById('san-accommodation-concerns-form')

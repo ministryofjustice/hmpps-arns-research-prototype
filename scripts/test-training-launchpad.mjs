@@ -423,7 +423,7 @@ test('Design Home keeps learners and trainers on their own scenario and session 
   }
 })
 
-test('Dev tab opens trainer scenarios directly and keeps saved scenarios out of Design and Reference', async () => {
+test('Dev stays accessible directly while its tab is hidden and keeps saved scenarios out of Design and Reference', async () => {
   const { chromium } = await import('playwright')
   const browser = await chromium.launch({ headless: true, channel: process.env.PLAYWRIGHT_CHANNEL })
   try {
@@ -433,10 +433,9 @@ test('Dev tab opens trainer scenarios directly and keeps saved scenarios out of 
     await page.goto(`${baseUrl}/training-launchpad/select-a-scenario`)
     const referenceIntroduction = (await introduction()).map(text => text.replace(/\s+/g, ' ').trim())
     await page.goto(`${baseUrl}/training-launchpad#dev`)
-    const panel = page.getByRole('tabpanel', { name: 'Dev', exact: true })
-    await panel.getByText('Dev prototype', { exact: true }).waitFor()
-    await panel.getByRole('button', { name: 'Start training launchpad' }).click()
-    await page.waitForURL(`${dev}/trainer/select-a-scenario`)
+    await page.getByRole('tab', { name: 'Design', exact: true }).waitFor()
+    assert.equal(await page.locator('.launchpad-index-tabs a[href="#dev"], .launchpad-index-tabs #dev').count(), 0)
+    await page.goto(`${dev}/trainer/select-a-scenario`)
     assert.equal(await page.getByRole('link', { name: /^(Back home|Home)$/i }).count(), 0)
     await page.goto(`${dev}/home`)
     assert.equal(page.url(), `${dev}/trainer/select-a-scenario`)
@@ -638,6 +637,31 @@ test('Trainer scenario titles open their own detail page and saved descriptions 
     await page.getByText('Practise the first assessment.', { exact: true }).waitFor()
     await page.getByRole('link', { name: 'Default (Customised)', exact: true }).click()
     await page.getByRole('heading', { level: 1, name: 'Default (Customised)', exact: true }).waitFor()
+    await page.locator('details[data-preview] summary').click()
+    await page.getByRole('button', { name: 'Delete scenario', exact: true }).waitFor()
+    const learnerList = `${baseUrl}/training-launchpad/design/learner/select-a-scenario`
+    await page.goto(learnerList)
+    const customLink = page.getByRole('link', { name: 'Default (Customised)', exact: true })
+    const count = page.locator('.learner-scenario-table__heading').filter({ has: customLink }).locator('[data-session-count]')
+    assert.equal(await count.innerText(), '0 sessions')
+    const id = await count.getAttribute('data-session-count')
+    await customLink.click()
+    await page.locator('details[data-preview] summary').click()
+    assert.equal(await page.getByText('Delete scenario', { exact: true }).count(), 0)
+    await page.goto(`${baseUrl}/training-launchpad/design/learner/delete-scenario?scenario=${id}`)
+    await page.waitForURL(learnerList)
+    await customLink.click()
+    await page.getByRole('button', { name: 'Start a new session' }).click()
+    await page.getByRole('status').filter({ hasText: 'New session created' }).waitFor()
+    await page.evaluate(id => {
+      const state = JSON.parse(localStorage.arnsTrainingLaunchpadDesign)
+      state.learnerSessions[id].push({ ...state.learnerSessions[id][0], id: `${id}-sample-1` })
+      localStorage.arnsTrainingLaunchpadDesign = JSON.stringify(state)
+    }, id)
+    await page.goto(learnerList)
+    assert.equal(await count.innerText(), '1 session')
+    assert.deepEqual(await page.evaluate(id =>
+      JSON.parse(localStorage.arnsTrainingLaunchpadDesign).learnerSessions[id].map(session => session.id === `${id}-sample-1`), id), [false])
   } finally {
     await browser.close()
   }

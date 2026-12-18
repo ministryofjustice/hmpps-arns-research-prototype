@@ -161,7 +161,7 @@ router.get('/training-launchpad/design/:role/:page', (req, res, next) => {
       trainingService: view === 'sentence-plan' ? 'Sentence Plan (SP)' : 'Strengths and Needs (SAN)'
     })
   }
-  if (role === 'learner' && view === 'reset-scenario') {
+  if (role === 'learner' && ['reset-scenario', 'delete-scenario'].includes(view)) {
     return res.redirect('/training-launchpad/design/learner/select-a-scenario')
   }
   if (![
@@ -182,7 +182,7 @@ router.get('/training-launchpad/dev/:role/:page', (req, res, next) => {
   const page = req.params.page.replace(/\.html$/, '')
   const base = 'training-launchpad/dev'
   if (role === 'learner') {
-    if (['my-learning', 'your-sessions', 'reset-sessions', 'delete-session'].includes(page)) {
+    if (['my-learning', 'your-sessions', 'reset-sessions', 'delete-session', 'delete-scenario'].includes(page)) {
       return res.redirect(`/${base}/learner/select-a-scenario`)
     }
     if (['strengths-and-needs', 'sentence-plan'].includes(page)) {

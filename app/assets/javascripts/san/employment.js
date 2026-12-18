@@ -249,7 +249,7 @@ const applyProgress = (session) => {
   document.querySelectorAll('[data-san-status]').forEach((tag) => {
     tag.textContent = label
     tag.classList.toggle('govuk-tag--light-blue', complete)
-    tag.classList.toggle('govuk-tag--light-grey', !complete)
+    tag.classList.toggle('govuk-tag--grey', !complete)
   })
 
   document.querySelectorAll('[data-san-status-text]').forEach((node) => {

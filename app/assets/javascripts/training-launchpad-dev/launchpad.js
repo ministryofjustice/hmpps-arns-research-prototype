@@ -523,7 +523,6 @@ function initialiseScenarioTable (rows) {
     const sanV2 = isSanV2(source.id)
     const availableServices = sanV2 ? ['strengths-and-needs'] : source.services
     section.querySelector('[data-description]').textContent = learnerScenarioDescription(source, availableServices, sanV2)
-    section.querySelector('[data-delete]').hidden = !state.scenarios.includes(source)
     section.querySelector('[data-details]').replaceChildren(scenarioDetails(scenario, { tabularFacts: true }))
     initialiseDetailNavigation(section, source, requestedId === source.id ? params.get('section') : null)
     const reset = section.querySelector('[data-reset-scenario]')
@@ -549,7 +548,6 @@ function initialiseScenarioTable (rows) {
       if (availableServices.includes(service)) button.addEventListener('click', () => launch(service))
       else button.remove()
     }
-    bindScenarioActions(null, section.querySelector('[data-delete] button'), () => scenario)
     rows.append(section)
   }
 }

@@ -173,7 +173,7 @@ for (const variant of variants) {
     await row.getByRole('link', { name: `Change ${heading}`, exact: true }).click()
     await page.waitForURL(/employment(?:\.html)?\?from=summary#employment-status$/)
     assert.equal(await page.locator('main h1:visible').innerText(), heading)
-    assert.equal(await page.locator('#employment-employed-or-self-employed').isChecked(), true)
+    await page.locator('#employment-employed-or-self-employed:checked').waitFor()
     await page.getByRole('button', { name: 'Save and continue', exact: true }).click()
     await page.waitForURL(/employment-summary(?:\.html)?$/)
     assert.equal(await row.locator('dt').innerText(), heading)
@@ -285,7 +285,7 @@ for (const variant of variants) {
       await page.waitForURL(`${prefix}-sexual.html`)
       await page.getByRole('link', { name: 'Back', exact: true }).click()
       await page.waitForURL(`${prefix}-changes.html`)
-      assert.equal(await page.locator('#changes-thinking').isChecked(), true)
+      await page.locator('#changes-thinking:checked').waitFor()
       assert.equal(await page.locator('#changes-thinking-details').inputValue(), 'Considering support with decision making.')
       await submit.click()
       await page.waitForURL(`${prefix}-sexual.html`)
@@ -306,6 +306,7 @@ for (const variant of variants) {
       await page.waitForURL(`${prefix}-summary.html`)
       await page.locator('[data-tb-summary] a[href*="thinking-behaviours-changes"]').click()
       await page.waitForURL(/thinking-behaviours-changes(?:\.html)?\?from=summary#changes$/)
+      await page.locator('#changes-thinking:checked').waitFor()
       assert.equal(await page.getByRole('link', { name: 'Back', exact: true }).getAttribute('href'), 'thinking-behaviours-summary.html')
       await page.locator('#changes-not-present').check()
       await submit.click()
@@ -314,6 +315,7 @@ for (const variant of variants) {
       assert.equal((await savedSession(page, variant.key)).thinkingChangesDetails, '')
       await page.locator('[data-tb-summary] a[href^="thinking-behaviours?"]').first().click()
       await page.waitForURL(/thinking-behaviours\?from=summary#consequences$/)
+      await page.locator('#consequences input:checked').waitFor()
       assert.equal(await page.locator('#changes').count(), 0)
       await submit.click()
       assert.deepEqual(await page.locator('.govuk-error-summary__list a').allTextContents(), [])
@@ -324,7 +326,7 @@ for (const variant of variants) {
       await page.getByRole('button', { name: 'Mark as complete', exact: true }).click()
       await page.reload()
       assert.equal((await savedSession(page, variant.key)).thinkingComplete, true)
-      assert.equal(await page.locator('[data-section-complete="thinking"]').isVisible(), true)
+      await page.locator('[data-section-complete="thinking"]').waitFor()
       assert.equal(await page.locator('[data-section-complete="thinking"] circle').getAttribute('fill'), '#1d70b8')
     }))
   }
@@ -779,6 +781,23 @@ for (const variant of variants) {
     ])
   }))
 
+  test(`${variant.name}: changing drug use timing from the summary opens the newly relevant help page`, async () => withPage(async page => {
+    const prefix = `${baseUrl}/san-training/${variant.name}/drugs`
+    await seedSession(page, variant.key, {
+      drugUse: 'yes', drugTypes: ['heroin'], drugLastUsed: { heroin: 'last-six' },
+      drugFrequency: { heroin: 'occasionally' }, injectedDrugs: ['none'],
+      helpedReduce: 'no', drugChanges: 'no-changes', drugsInCustody: 'no'
+    })
+    await page.goto(`${prefix}-summary`)
+    await page.locator('a[href*="drugs-when"][href$="#last-used-heroin"]').click()
+    await page.locator('#last-used-heroin-more-than-six').check()
+    const save = page.getByRole('button', { name: 'Save and continue', exact: true })
+    await save.click()
+    await page.waitForURL(/drugs-help-past\.html\?from=summary$/)
+    await save.click()
+    await page.waitForURL(/drugs-summary\.html$/)
+  }))
+
   for (const width of [1280, 390]) {
     test(`${variant.name}/${width}: shareable Training tab, refresh and isolated Start`, async () => withPage(async page => {
       const clearRequests = []
@@ -1135,13 +1154,9 @@ for (const variant of variants) {
   for (const hasChildrenAndAbuse of [true, false]) {
     test(`${variant.name} relationships: ${hasChildrenAndAbuse ? 'victim Yes opens who before changes' : 'no children or abuse skips follow-up screens'}`, async () => withPage(async page => {
       await seedSession(page, variant.key, {
-        relationshipsChildren: [hasChildrenAndAbuse ? 'yes' : 'no'],
-        relationshipsChildrenList: hasChildrenAndAbuse ? [{
-          name: 'Example child', age: '10', relationship: 'parent', livesWith: 'no',
-          parentalResponsibility: 'no', contact: 'yes'
-        }] : [],
+        relationshipsChildren: [hasChildrenAndAbuse ? 'lived-with' : 'no'],
         relationshipsHistory: 'mixed', relationshipsPartner: 'apart',
-        relationshipsStatus: 'concerns', relationshipsParenting: 'sometimes',
+        relationshipsStatus: 'concerns', relationshipsParenting: 'yes', relationshipsParentingManagement: 'sometimes',
         relationshipsFamily: 'mixed', relationshipsChildhood: 'some-challenges',
         relationshipsChildhoodBehaviour: 'no', relationshipsBelonging: 'no'
       })
@@ -1151,9 +1166,9 @@ for (const variant of variants) {
         await page.waitForURL(url => url.pathname.replace(/\.html$/, '').endsWith(`/personal-relationships-${screen}`))
       }
       await page.goto(`${prefix}children`)
-      await advance(hasChildrenAndAbuse ? 'children-list' : 'questions')
+      await advance(hasChildrenAndAbuse ? 'child-details' : 'questions')
       if (hasChildrenAndAbuse) {
-        await page.locator('#add-another-child-no').check()
+        await page.locator('input[name="relationships_parenting"]:checked').waitFor()
         await advance('questions')
       }
       await advance('perpetrator')
@@ -1223,6 +1238,28 @@ for (const variant of variants) {
 
     await page.goto(`${prefix}-summary`)
     await page.getByText(unsuitableQuestion, { exact: true }).and(page.locator('dt')).waitFor()
+  }))
+
+  test(`${variant.name}: a summary edit shows the follow-up for the new accommodation suitability answer`, async () => withPage(async page => {
+    const prefix = `${baseUrl}/san-training/${variant.name}/accommodation`
+    await page.goto(`${prefix}-summary?example=complete`)
+    const change = page.locator('a[href^="accommodation-details?step=suitable&"]')
+    const save = page.getByRole('button', { name: 'Save and continue', exact: true })
+    for (const [option, heading] of [
+      ['no', /Why is Alex's accommodation not suitable/],
+      ['concerns', /What are your concerns about the suitability/]
+    ]) {
+      await change.click()
+      await page.locator(`#suitable-${option}`).check()
+      await save.click()
+      await page.getByRole('heading', { level: 1, name: heading }).waitFor()
+      await save.click()
+      await page.waitForURL(/accommodation-summary\.html$/)
+    }
+    await change.click()
+    await page.locator('#suitable-concerns:checked').waitFor()
+    await save.click()
+    await page.waitForURL(/accommodation-summary\.html$/)
   }))
 
   test(`${variant.name} storyboard accommodation titles match the visible training questions, not hidden headings`, async () => withPage(async page => {

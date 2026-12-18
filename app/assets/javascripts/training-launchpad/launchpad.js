@@ -576,12 +576,12 @@ function initialiseScenarioTable (rows) {
     }
     section.querySelector('[data-preview]').open = !single && requestedId === source.id && !params.has('history') && !params.has('created')
     section.querySelector('[data-description]').textContent = designTrainer && state.scenarios.includes(source) ? source.description : learnerScenarioDescription(source, availableServices, sanV2)
-    section.querySelector('[data-delete]').hidden = !state.scenarios.includes(source)
-    const deleteLink = section.querySelector('[data-delete-link]')
-    if (deleteLink) deleteLink.href = `${path}/delete-scenario?${new URLSearchParams({ scenario: source.id })}`
+    if (designTrainer && state.scenarios.includes(source)) {
+      section.querySelector('[data-delete]').hidden = false
+      section.querySelector('[data-delete-link]').href = `${path}/delete-scenario?${new URLSearchParams({ scenario: source.id })}`
+    }
     section.querySelector('[data-details]').replaceChildren(scenarioDetails(scenario, { tabularFacts: true, scales: scoreScales }))
     initialiseDetailNavigation(section, source, requestedId === source.id ? params.get('section') : null)
-    bindScenarioActions(null, section.querySelector('[data-delete] button'), () => scenario)
     rows.append(section)
   }
   if (!single) {
@@ -608,6 +608,16 @@ function initialiseScenarioTable (rows) {
 function initialiseLearnerSessions (scenarios) {
   const missing = scenarios.filter(source => !state.learnerSessions?.[source.id])
   const learnerSessions = { ...state.learnerSessions }
+  let removedCustomExamples = false
+  for (const { id } of state.scenarios) {
+    const history = learnerSessions[id]
+    if (!history) continue
+    const realSessions = history.filter(session => ![1, 2, 3].some(n => session.id === `${id}-sample-${n}`))
+    if (realSessions.length !== history.length) {
+      learnerSessions[id] = realSessions
+      removedCustomExamples = true
+    }
+  }
   const privateBeta = scenarios.find(source => source.id === 'private-beta')
   const seedPrivateBeta = privateBeta && !state.privateBetaExampleSeeded
   let samplePersonSequence = state.samplePersonSequence ?? 0
@@ -619,13 +629,14 @@ function initialiseLearnerSessions (scenarios) {
           : session
       )
     }
-  } else if (!missing.length && !seedPrivateBeta) return true
+  } else if (!missing.length && !seedPrivateBeta && !removedCustomExamples) return true
   const newestFirst = (a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0)
   for (const source of missing) {
     const [active, ...archived] = state.learnerProgress
       ? [state.learnerProgress[source.id], ...(state.learnerHistory?.[source.id] ?? [])]
       : state.sessions.filter(session => !session.status && sessionMatchesScenario(session, source, scenarios))
-    const examples = ['2026-12-03T14:29:00Z', '2026-12-01T15:12:00Z', '2026-11-30T09:06:00Z'].map((createdAt, i) => ({
+    const exampleDates = state.scenarios.includes(source) ? [] : ['2026-12-03T14:29:00Z', '2026-12-01T15:12:00Z', '2026-11-30T09:06:00Z']
+    const examples = exampleDates.map((createdAt, i) => ({
       id: `${source.id}-sample-${i + 1}`,
       fields: samplePersonFields(source.fields, ++samplePersonSequence),
       flags: source.flags,

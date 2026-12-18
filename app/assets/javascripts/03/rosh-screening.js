@@ -1058,7 +1058,7 @@ const initAnswers = () => {
   const statusTag = document.querySelector('.assessment-layout__status-tag')
   if (statusTag && rosh.complete) {
     statusTag.textContent = 'Complete'
-    statusTag.classList.remove('govuk-tag--grey', 'govuk-tag--light-grey')
+    statusTag.classList.remove('govuk-tag--grey')
     statusTag.classList.add('govuk-tag--light-blue')
   }
 
