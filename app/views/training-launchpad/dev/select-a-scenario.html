@@ -36,7 +36,7 @@
     <p id="launchpad-scenario-description" class="govuk-body"></p>
     <div class="govuk-button-group launchpad-actions">
       {{ govukButton({ text: sessionAction, type: "button", attributes: { id: "launchpad-start", "data-default-label": sessionAction } }) }}
-      {{ govukButton({ text: "Customise scenario", href: launchpadBase ~ "/customise-scenario", classes: "govuk-button--secondary", attributes: { id: "launchpad-customise-link", hidden: true } }) }}
+      {{ govukButton({ text: "Customise scenario", href: launchpadBase ~ "/customise-scenario", classes: "govuk-button--secondary", attributes: { id: "launchpad-customise-link" } }) }}
       {% set randomiseLabel = "Randomise all details" if launchpadRole == "trainer" else "Randomise" %}
       {{ govukButton({ html: randomiseLabel if launchpadRole == "trainer" else '<span aria-hidden="true">&#x2684;</span> Randomise', type: "button", classes: "launchpad-button--blue", attributes: { id: "launchpad-randomise", "aria-label": randomiseLabel if launchpadRole == "trainer" else "Randomise scenario details" } }) }}
       <div id="launchpad-delete-scenario"{% if launchpadRole == "trainer" %} class="launchpad-actions__end"{% endif %} hidden>

@@ -243,6 +243,7 @@
         {% else %}
           <p class="govuk-body">Set the criminogenic need scores and flags for this scenario. Open each need area to change its values. Select "Random" to get a new value each time a session is started.</p>
         {% endif %}
+        {% if not launchpadRole %}
         {{ govukCheckboxes({
           idPrefix: "mocked-needs",
           name: "mockedNeeds",
@@ -256,6 +257,7 @@
             }
           ]
         }) }}
+        {% endif %}
         {% for need in needs %}
           <details class="govuk-details"{% if launchpadRole != "trainer" %} open{% endif %}>
             <summary class="govuk-details__summary"><span class="govuk-details__summary-text">{{ need.label }}</span></summary>
@@ -274,9 +276,10 @@
         <h2 class="govuk-heading-m">{{ flagsLabel }}</h2>
         {% if launchpadRole == "trainer" %}
           <p class="govuk-body launchpad-sidebar-intro">Change how Sentence Plan (SP) or Strengths and needs (SAN) behave in the scenario.</p>
-          {% set versions = [{ value: "Version 1", text: "Version 1", checked: true }, { value: "Version 2", text: "Version 2" }, randomChoice, { divider: "OR" }, { value: "Do not include", text: "Do not include" }] %}
-          {{ radios("sentencePlanVersion", "Sentence Plan (SP) version", versions) }}
-          {{ radios("sanAssessmentVersion", "Strengths and Needs (SAN) version", versions) }}
+          {% set version1 = { value: "Version 1", text: "Version 1", checked: true } %}
+          {% set otherChoices = [randomChoice, { divider: "OR" }, { value: "Do not include", text: "Do not include" }] %}
+          {{ radios("sentencePlanVersion", "Sentence Plan (SP) version", [version1].concat(otherChoices)) }}
+          {{ radios("sanAssessmentVersion", "Strengths and Needs (SAN) version", [version1, { value: "Version 2", text: "Version 2" }].concat(otherChoices)) }}
         {% else %}
           <p class="govuk-body">Flags switch on features or situations for this scenario. They change how Sentence Plan or Strengths and needs behaves in the session.</p>
         {% endif %}

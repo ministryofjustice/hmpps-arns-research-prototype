@@ -533,6 +533,7 @@ details[open] > summary > .launchpad-preview-open {
 
 .launchpad-settings-nav #launchpad-randomise-draft {
   margin-left: auto;
+  transform: translateY(-5px);
 }
 
 .launchpad-customise--alternative .launchpad-workspace {
@@ -596,8 +597,7 @@ details[open] > summary > .launchpad-preview-open {
 
 @media (min-width: 40.0625em) {
   .launchpad-customise--alternative #stubbedCrn-hint,
-  .launchpad-customise--alternative .govuk-fieldset:has(> #scenario-flags-hint),
-  .launchpad-customise--alternative .govuk-checkboxes__item:has(> #mocked-needs-item-hint) {
+  .launchpad-customise--alternative .govuk-fieldset:has(> #scenario-flags-hint) {
     max-width: 66.6667%;
   }
 
