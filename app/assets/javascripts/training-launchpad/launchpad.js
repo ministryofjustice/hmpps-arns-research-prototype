@@ -243,7 +243,7 @@ function fillForm () {
     if (field.name === 'flags') field.checked = activeScenario.flags.includes(field.value)
     else if (field.name === 'random') field.checked = activeScenario.random.includes(field.value)
     else if (field.type === 'radio') {
-      if (versionKeys.includes(field.name) && !['Version 1', 'Version 2', 'Random'].includes(activeScenario.fields[field.name])) {
+      if (versionKeys.includes(field.name) && !Array.from(form.elements.namedItem(field.name)).some(option => option.value === activeScenario.fields[field.name])) {
         field.checked = activeScenario.fields[field.name] === null ? field.value === 'Do not include' : field.defaultChecked
         continue
       }

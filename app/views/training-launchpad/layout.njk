@@ -24,7 +24,7 @@
   {% if launchpadPage not in ["reset-scenario", "reset-session", "delete-scenario", "reset-sessions", "delete-session", "delete-all-sessions"] and not (launchpadRole == "trainer" and launchpadPage == "customise") %}
   <nav class="launchpad-navigation" aria-label="Training">
     <div class="govuk-width-container launchpad-navigation__inner">
-      <strong>Training</strong>
+      <strong>{{ "ARNS Training" if launchpadRole or launchpadPage == "home" else "Training" }}</strong>
       {% if launchpadRole or launchpadPage == "home" %}
         <a class="govuk-link govuk-link--no-visited-state" href="{{ designHome }}"{% if launchpadPage == "home" %} aria-current="page"{% endif %}>Home</a>
       {% endif %}

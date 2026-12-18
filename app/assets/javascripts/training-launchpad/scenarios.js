@@ -21,7 +21,7 @@ const mockFields = {
   gender: () => pick(['Male', 'Female', 'Not specified']),
   location: () => pick(['Community', 'Prison']),
   sexuallyMotivatedOffenceHistory: () => pick(['Yes', 'No']),
-  sentencePlanVersion: mockVersion,
+  sentencePlanVersion: value => value === 'Random' ? 'Version 1' : '',
   sanAssessmentVersion: mockVersion,
   practitionerIdentifier: () => `DEMO-P${number(100, 999)}`,
   practitionerDisplayName: () => `Demo practitioner ${number(10, 99)}`
